@@ -2,3 +2,145 @@
 \chapter{Graph theory}
 
 \section{Introduction}
+
+Graph theory is a fundamental branch of discrete mathematics concerned with the study of pairwise relationships among objects.
+Formally, a graph is an ordered pair \( G = (V, E) \), where
+\begin{itemize}
+    \item \( V \) is a finite, non-empty set whose elements are called \emph{vertices} (or nodes), and
+    \item \( E \) is a set of \emph{edges}, each representing a relationship between two vertices.
+\end{itemize}
+
+If $|V|=n$ and $|E|=m$, then $n$ is called the \emph{order} of the graph and $m$ is called its \emph{size}.
+
+For an undirected graph, each edge is an unordered pair of distinct vertices,
+\begin{equation*}
+    E \subseteq \left\{\{u,v\}:u,v\in V,\;u\neq v\right\},
+\end{equation*}
+whereas for a directed graph (or digraph), edges are ordered pairs,
+\(
+    E \subseteq V\times V.
+\).
+
+A graph may therefore represent either symmetric relationships (undirected graphs) or asymmetric relationships (directed graphs).
+
+\section{Terminology}
+
+Let
+\(
+    G=(V,E)
+\)
+be a simple undirected graph.
+
+Two vertices $u,v\in V$ are said to be \emph{adjacent} if
+\(
+    \{u,v\}\in E.
+\)
+Similarly, an edge is said to be incident on its two end vertices.
+
+The \emph{neighbourhood} of a vertex $v$ is defined as
+\begin{equation}
+    N(v)=\{u\in V:\{u,v\}\in E\},
+\end{equation}
+while the closed neighbourhood is
+\begin{equation}
+    N[v]=N(v)\cup\{v\}.
+\end{equation}
+
+The \emph{degree} of a vertex $v$, denoted by $\deg(v)$, is the number of edges incident upon $v$, or equivalently,
+\(
+    \deg(v)=|N(v)|
+\).
+
+Vertices having degree zero are called \emph{isolated vertices}, whereas vertices of degree one are known as \emph{pendant} or \emph{leaf} vertices.
+
+For directed graphs, two degree measures are defined:
+\begin{align}
+    \deg^{-}(v)
+    & =
+    \text{number of incoming edges},
+    \\
+    \deg^{+}(v)
+    & =
+    \text{number of outgoing edges}.
+\end{align}
+
+The total degree satisfies
+\[
+    \deg(v)=\deg^{+}(v)+\deg^{-}(v).
+\]
+
+\begin{theorem}{Handshaking Lemma}{handshake}
+    For every finite undirected graph,
+    \begin{equation}
+        \sum_{v \in V} \deg(v) = 2 \abs{E}
+    \end{equation}
+\end{theorem}
+
+\begin{proof}
+    Each edge contributes one to the degree of each of its two incident vertices.
+\end{proof}
+
+\begin{corollary}{}{oddvertices}
+    Every finite graph contains an even number of vertices of odd degree.
+\end{corollary}
+
+A \emph{walk} in a graph is a sequence of vertices
+\(
+    v_0,v_1,\ldots,v_k,
+\)
+such that
+\(
+    \{v_{i-1},v_i\}\in E
+\)
+for every $1 \leq i \leq k$.
+
+If all edges are distinct, the walk is called a \emph{trail}.
+If all vertices are distinct, except possibly the first and last, it is called a \emph{path}.
+The number of edges contained in the path is called its \emph{length}.
+
+A \emph{cycle} is a closed path of length at least three in which no vertex is repeated except the initial and terminal vertex.
+
+A graph is said to be \emph{connected} if every pair of distinct vertices is joined by at least one path.
+Otherwise, the graph is called \emph{disconnected}.
+The maximal connected subgraphs of a disconnected graph are called its \emph{connected components}.
+
+The distance between two vertices $u$ and $v$, denoted by \( d(u,v) \), is defined as the length of the shortest path connecting them.
+If no such path exists, \( d(u,v) = \infty \).
+
+The \emph{eccentricity} of a vertex $v$ is
+\[
+    e(v)=\max_{u\in V}d(u,v).
+\]
+
+The graph \emph{radius} and \emph{diameter} are respectively defined as
+\begin{align}
+    r(G)&=\min_{v\in V}e(v),\\
+    D(G)&=\max_{v\in V}e(v).
+\end{align}
+
+Vertices whose eccentricity equals the radius constitute the \emph{center} of the graph.
+
+\subsection{Graph classes}
+
+\begin{enumerate}
+    \item \textbf{Complete Graph.}
+        A graph in which every pair of distinct vertices is connected by an edge. The complete graph on $n$ vertices is denoted by $K_n$ and contains $ \frac{n(n-1)}{2} $ edges.
+
+    \item \textbf{Path Graph.}
+        A graph whose vertices form a single simple path. It is denoted by $P_n$.
+
+    \item \textbf{Cycle Graph.}
+        A graph consisting of one cycle containing all vertices. It is denoted by $C_n$.
+
+    \item \textbf{Tree.}
+        A connected graph containing no cycles. Every tree with $n$ vertices has exactly $ n-1 $ edges.
+
+    \item \textbf{Bipartite Graph.}
+        A graph whose vertex set can be partitioned into two disjoint sets
+        \[
+            V=X\cup Y,\qquad X\cap Y=\emptyset,
+        \]
+        such that every edge joins one vertex in $X$ to one vertex in $Y$.
+
+    \item \textbf{Complete Bipartite Graph.} A bipartite graph in which every vertex of one partition is connected to every vertex of the other partition. It is denoted by \( K_{m,n} \).
+\end{enumerate}

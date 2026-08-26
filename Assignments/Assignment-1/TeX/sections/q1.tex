@@ -1,1 +1,20 @@
 \section*{Question 1}
+
+Let $A \in \mathbb{R}^{n \times n}$ be a row-stochastic matrix.
+Suppose the eigenvalue 1 is simple and all other eigenvalues $\lambda$ satisfy $|\lambda|<1$.
+Let $w \in \mathbb{R}^{n}$ satisfy
+\[
+    w \geq 0, \quad \mathds{1}_{n}^{\top} w=1, \quad w^{\top} A=w^{\top} .
+\]
+Consider a vector $b$ satisfying $w^{\top} b=0$ and consider the \textit{affine system}
+\[
+    x(k+1)=A x(k)+b .
+\]
+\begin{itemize}
+    \item[(a)] Specify the set of all fixed points of this system.
+        $\bar{x}$ is a fixed point if $x(0)=\bar{x}$ implies $x(k)=\bar{x}, \forall k \in \mathbb{N}_{0}$.
+    \item[(b)] Show that for any $x(0)=x_{0} \in \mathbb{R}^{n}, x_{\infty}\left(x_{0}\right)=\lim _{k \rightarrow \infty} x(k)$ exists.
+        Specify what $x_{\infty}\left(x_{0}\right)$ is.
+\end{itemize}
+
+\subsection*{Solution}

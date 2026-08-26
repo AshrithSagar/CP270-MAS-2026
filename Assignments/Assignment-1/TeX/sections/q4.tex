@@ -1,1 +1,32 @@
 \section*{Question 4}
+
+Consider a row-stochastic matrix $A \in \mathbb{R}^{n \times n}$ and
+\[
+    x(k+1)=A x(k) .
+\]
+\begin{itemize}
+    \item[(a)] Show that
+        \[
+            x_{j}(k) \in\left[\min _{i} x_{i}(0), \max _{i} x_{i}(0)\right], \quad \forall j \in\{1, \ldots, n\}, \quad \forall k \in \mathbb{N}_{0} .
+        \]
+    \item[(b)] What are the conditions on $A$ and the digraph associated with $A$ under which $x(k)$ asymptotically converges to consensus irrespective of $x(0)$?
+        What is the asymptotic consensus value as a function of $x(0)=x_{0}$?
+    \item[(c)] Now suppose that due to a coding bug, node 1 updates its state only on even time steps $2 k$ based on the data it gets from its neighbors at time $2(k-1)$ whereas $x_{1}(2 k+1)=x_{1}(2 k)$ for all $k \in \mathbb{N}_{0}$.
+        Does the property in (a) still hold?
+        Suppose the sufficient condition on $A$ in part (b) for consensus holds.
+        Is there asymptotic consensus for all initial conditions in the new situation under consideration?
+        What is the consensus value in this new scenario as a function of $x(0)=x_{0}$?
+    \item[(d)] Let
+        \[
+            A:=\left[
+                \begin{array}{llll}
+                    0.4 & 0.6 & 0.0 & 0.0 \\
+                    0.5 & 0.0 & 0.0 & 0.5 \\
+                    0.0 & 0.6 & 0.4 & 0.0 \\
+                    0.0 & 0.0 & 0.8 & 0.2
+            \end{array}\right]
+        \]
+        Verify your results in (c) with this $A$ matrix.
+\end{itemize}
+
+\subsection*{Solution}

@@ -1,1 +1,22 @@
 \section*{Question 2}
+
+\textbf{The Jacobi relaxation in parallel computation}.
+Consider $n$ distributed processors that aim to collectively solve the linear equation $A x=b$, where $b \in \mathbb{R}^{n}$ and $A \in \mathbb{R}^{n \times n}$ is invertible and its diagonal elements $A_{i i}$ are nonzero.
+Each processor stores a variable $x_{i}(k)$ as the discrete-time variable $k$ evolves and applies the following iterative strategy termed Jacobi relaxation.
+At time step $k \in \mathbb{N}$ each processor performs the local computation
+\[
+    x_{i}(k+1)=\frac{1}{A_{i i}}\left(b_{i}-\sum_{j=1, j \neq i}^{n} A_{i j} x_{j}(k)\right), \quad i \in\{1, \ldots, n\} .
+\]
+Next, each processor $i \in\{1, \ldots, n\}$ sends its value $x_{i}(k+1)$ to all other processors $j \in\{1, \ldots, n\}$ with $A_{j i} \neq 0$, and they iteratively repeat the previous computation.
+The initial values of the processors are arbitrary.
+\begin{itemize}
+    \item[(i)] Assume the Jacobi relaxation converges, i.e., assume $\lim _{k \rightarrow \infty} x(k)=x^{*}$.
+        Show that $A x^{*}=b$.
+    \item[(ii)] Give a necessary and sufficient condition for the Jacobi relaxation to converge.
+    \item[(iii)] Use Gersgorin Disks Theorem to show that the Jacobi relaxation converges if the matrix $A$ is strictly row diagonally dominant, that is, if $\left|A_{i i}\right|>\sum_{j=1, j \neq i}^{n}\left|A_{i j}\right|$, for all rows $i \in\{1, \ldots, n\}$.
+    \item[(iv)] Implement the algorithm using a computer language of your choice and test it for different $A$ and $b$.
+        Illustrate the convergence to the solution of $A x=b$ through plots.
+        (Will not be graded.)
+\end{itemize}
+
+\subsection*{Solution}

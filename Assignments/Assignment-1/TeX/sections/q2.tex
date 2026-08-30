@@ -23,8 +23,52 @@ The initial values of the processors are arbitrary.
 
 \subsection*{(i)}
 
-Assuming the Jacobi relaxation converges to \( x^\ast \), we have that it satisfies,
+Taking the limit as \( k \to \infty \) on both sides of the update equation, we get
+\begin{align*}
+    \lim_{k \to \infty}
+    x_i(k+1)
+    & =
+    \lim_{k \to \infty}
+    \frac{1}{A_{ii}}
+    \left(
+        b_i
+        -
+        \sum_{j = 1, j \neq i}^{n}
+        A_{ij} x_j(k)
+    \right),
+    \quad
+    i \in \{ 1, 2, \dots n \}
+    \\ & =
+    \frac{1}{A_{ii}}
+    \left(
+        b_i
+        -
+        \sum_{j = 1, j \neq i}^{n}
+        A_{ij}
+        \lim_{k \to \infty}
+        x_j(k)
+    \right)
+\end{align*}
 \begin{equation*}
+    \because
+    \lim_{k \to \infty}
+    x(k)
+    =
+    x^\ast
+    \implies
+    \lim_{k \to \infty}
+    x_i(k+1)
+    =
+    x_i^\ast,
+    \quad
+    \lim_{k \to \infty}
+    x_j(k)
+    =
+    x_j^\ast
+\end{equation*}
+\begin{align*}
+    \implies
+    &
     x_i^\ast
     =
     \frac{1}{A_{ii}}
@@ -33,11 +77,7 @@ Assuming the Jacobi relaxation converges to \( x^\ast \), we have that it satisf
         -
         \sum_{j = 1, j \neq i}^{n}
         A_{ij} x_j^\ast
-    \right),
-    \quad
-    i \in \{ 1, 2, \dots n \}
-\end{equation*}
-\begin{equation*}
+    \right)
     \implies
     A_{ii} x_i^\ast
     =
@@ -45,13 +85,24 @@ Assuming the Jacobi relaxation converges to \( x^\ast \), we have that it satisf
     -
     \sum_{j = 1, j \neq i}^{n}
     A_{ij} x_j^\ast
+    \\
+    \implies
+    &
+    A_{ii} x_i^\ast
+    +
+    \sum_{j = 1, j \neq i}^{n}
+    A_{ij} x_j^\ast
+    =
+    b_i
     \implies
     \sum_{j = 1}^{n}
     A_{ij} x_j^\ast
     =
     b_i
     \implies
-    A x^\ast
-    =
-    b
-\end{equation*}
+    \boxed{
+        A x^\ast
+        =
+        b
+    }
+\end{align*}

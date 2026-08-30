@@ -20,3 +20,38 @@ The initial values of the processors are arbitrary.
 \end{itemize}
 
 \subsection*{Solution}
+
+\subsection*{(i)}
+
+Assuming the Jacobi relaxation converges to \( x^\ast \), we have that it satisfies,
+\begin{equation*}
+    x_i^\ast
+    =
+    \frac{1}{A_{ii}}
+    \left(
+        b_i
+        -
+        \sum_{j = 1, j \neq i}^{n}
+        A_{ij} x_j^\ast
+    \right),
+    \quad
+    i \in \{ 1, 2, \dots n \}
+\end{equation*}
+\begin{equation*}
+    \implies
+    A_{ii} x_i^\ast
+    =
+    b_i
+    -
+    \sum_{j = 1, j \neq i}^{n}
+    A_{ij} x_j^\ast
+    \implies
+    \sum_{j = 1}^{n}
+    A_{ij} x_j^\ast
+    =
+    b_i
+    \implies
+    A x^\ast
+    =
+    b
+\end{equation*}

@@ -8,3 +8,101 @@ Prove the following statements are equivalent:
 \end{itemize}
 
 \subsection*{Solution}
+
+Let \( G \) be a weighted digraph with Laplacian matrix \( L \) and adjacency matrix \( A \), and let \( \bar{G} \) denote the associated weighted undirected graph with Laplacian matrix \( \bar{L} \) and adjacency matrix \( \bar{A} \triangleq A + A^\top \).
+
+The out-degree and in-degree matrices of \( G \) are defined as
+\begin{equation*}
+    D_{\text{out}}
+    \triangleq
+    \operatorname{diag}{\left( \sum_{j} A_{1j}, \dots, \sum_{j} A_{nj} \right)}
+    , \qquad
+    D_{\text{in}}
+    \triangleq
+    \operatorname{diag}{\left( \sum_{j} A_{j1}, \dots, \sum_{j} A_{jn} \right)}
+\end{equation*}
+while the degree matrix of \( \bar{G} \) is given by
+\begin{equation*}
+    D
+    \triangleq
+    \operatorname{diag}{\left( \sum_{j} (A_{1j} + A_{j1}), \dots, \sum_{j} (A_{nj} + A_{jn}) \right)}
+    =
+    D_{\text{out}}
+    +
+    D_{\text{in}}
+\end{equation*}
+
+Now, consider
+\begin{equation*}
+    L + L^\top
+    =
+    (D_{\text{out}} - A)
+    +
+    {(D_{\text{out}} - A)}^\top
+    =
+    (D_{\text{out}} + {D_{\text{out}}}^\top)
+    -
+    (A + A^\top)
+    =
+    2 D_{\text{out}}
+    -
+    (A + A^\top)
+\end{equation*}
+where we used \( D_{\text{out}} = {D_{\text{out}}}^\top \), since \( D_{\text{out}} \) is a diagonal matrix.
+
+\subsection*{(i) \( \implies \) (ii)}
+
+Given: \( G \) is weight-balanced.
+To show: \( \bar{L} = L + L^\top \).
+
+\begin{proof}
+    Since \( G \) is weight-balanced, we have that \( D_{\text{out}} = D_{\text{in}} \).
+    Now,
+    \begin{equation*}
+        \bar{L}
+        =
+        D - \bar{A}
+        =
+        (D_{\text{out}} + D_{\text{in}})
+        -
+        (A + A^\top)
+        =
+        2 D_{\text{out}}
+        -
+        (A + A^\top)
+        =
+        L + L^\top
+    \end{equation*}
+
+    Hence, shown.
+\end{proof}
+
+\subsection*{(ii) \( \implies \) (i)}
+
+Given: \( \bar{L} = L + L^\top \).
+To show: \( G \) is weight-balanced.
+
+\begin{proof}
+    Again,
+    \begin{align*}
+        \bar{L}
+        & =
+        D - \bar{A}
+        =
+        (D_{\text{out}} + D_{\text{in}})
+        -
+        (A + A^\top)
+        \\ & =
+        L + L^\top
+        =
+        2 D_{\text{out}}
+        -
+        (A + A^\top)
+        \implies
+        D_{\text{out}}
+        =
+        D_{\text{in}}
+    \end{align*}
+
+    Hence, \( G \) is weight-balanced.
+\end{proof}

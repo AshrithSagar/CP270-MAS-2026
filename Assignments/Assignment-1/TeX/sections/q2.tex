@@ -106,3 +106,22 @@ Taking the limit as \( k \to \infty \) on both sides of the update equation, we 
         b
     }
 \end{align*}
+
+\subsection*{(ii)}
+
+\subsection*{(iii)}
+
+Gersgorin Disks Theorem states that, for any square matrix \( A \in \mathbb{R}^{n \times n} \), we have its spectrum,
+\begin{equation*}
+    \operatorname{spec}{(A)}
+    \subset
+    \bigcup_{i \in \{ 1, \dots, n \} }
+    \left\{
+        z \in \mathbb{C}
+        \;\bigg|\;
+        \lvert z - A_{ii} \rvert
+        \leq
+        \sum_{j = 1, j \neq i}^{n}
+        \lvert A_{ij} \rvert
+    \right\}
+\end{equation*}

@@ -33,3 +33,96 @@ Supposing \( \bar{x} \) is a fixed point of the system \( x(k+1) = A x(k) + b \)
     =
     b
 \end{equation*}
+
+\subsection*{(b)}
+
+Again, supposing \( \bar{x} \) is a fixed point of the system \( x(k+1) = A x(k) + b \), define
+\begin{equation*}
+    y(k)
+    \triangleq
+    x(k)
+    -
+    \bar{x}
+\end{equation*}
+which yields the following equivalent system
+\begin{equation*}
+    y(k+1)
+    =
+    x(k+1)
+    -
+    \bar{x}
+    =
+    A x(k)
+    +
+    b
+    -
+    \bar{x}
+    =
+    A (y(k) + \bar{x})
+    +
+    b
+    -
+    \bar{x}
+    =
+    A y(k)
+    +
+    \cancel{
+        A \bar{x}
+        +
+        b
+    }
+    -
+    \cancel{
+        \bar{x}
+    }
+    =
+    A y(k)
+\end{equation*}
+\begin{equation*}
+    \therefore
+    y(k+1)
+    =
+    A y(k)
+    \implies
+    y(k)
+    =
+    A^k y(0)
+    =
+    A^k (x(0) - \bar{x})
+    =
+    A^k (x_0 - \bar{x})
+\end{equation*}
+
+Now, since the eigenvalue 1 is simple and all other eigenvalues \( \lambda \) satisfy \( |\lambda| < 1 \), we have
+\begin{equation*}
+    \lim_{k \to \infty} A^k
+    =
+    \mathds{1}_n \omega^\top
+\end{equation*}
+
+Taking the limit as \( k \to \infty \) on both sides gives us
+\begin{equation*}
+    \implies
+    \lim_{k \to \infty} y(k)
+    =
+    \lim_{k \to \infty} A^k (x_0 - \bar{x})
+    =
+    \mathds{1}_n \omega^\top
+    (x_0 - \bar{x})
+    =
+    \lim_{k \to \infty}
+    (x(k) - \bar{x})
+    =
+    x_\infty(x_0) - \bar{x}
+\end{equation*}
+\begin{equation*}
+    \therefore
+    \boxed{
+        x_\infty(x_0)
+        =
+        \mathds{1}_n \omega^\top
+        (x_0 - \bar{x})
+        +
+        \bar{x}
+    }
+\end{equation*}

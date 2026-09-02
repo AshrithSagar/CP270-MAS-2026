@@ -199,6 +199,43 @@ def is_aperiodic(A: Matrix) -> bool:
     return period == 1
 
 
+## ── Part (d) ─────────────────────────────────────────────────────────────────
+
+
+def condensation_graph(A: Matrix) -> Matrix:
+    n: int = A.shape[0]
+
+    # Find strongly connected components
+    unassigned: set[int] = set(range(n))
+    components: list[set[int]] = []
+    while unassigned:
+        u: int = next(iter(unassigned))
+        reachable_from_u: set[int] = reachable(A, u)
+        component: set[int] = {
+            v for v in unassigned if v in reachable_from_u and u in reachable(A, v)
+        }
+        components.append(component)
+        unassigned -= component
+
+    # Map each original node -> component number
+    component_of: dict[int, int] = {}
+    for i, component in enumerate(components):
+        for v in component:
+            component_of[v] = i
+
+    # Build condensation adjacency matrix
+    m: int = len(components)
+    C = np.zeros((m, m), dtype=npDType)
+    for u in range(n):
+        for v in range(n):
+            if A[u, v] == 1:
+                cu: int = component_of[u]
+                cv: int = component_of[v]
+                if cu != cv:
+                    C[cu, cv] = 1
+    return Matrix(C, dtype=npDType)
+
+
 ## ── Test ─────────────────────────────────────────────────────────────────────
 
 
@@ -216,12 +253,15 @@ if __name__ == "__main__":
     for i, A in enumerate(As, start=1):
         console.rule(f"Graph {i}")
         visualise_graph(A)
-        console.print(f"A: {A}")
+        console.print(f"Binary adjacency matrix:\n{A}")
         console.print(f"Strongly connected: {is_strongly_connected(A)}")
         console.print(
             f"Globally reachable nodes: {globally_reachable_nodes(A) or None}"
         )
         console.print(f"Aperiodic: {is_aperiodic(A)}")
+        cgA = condensation_graph(A)
+        console.print(f"Condensation adjacency matrix:\n{cgA}")
+        visualise_graph(cgA)
 
 
 ## ─────────────────────────────────────────────────────────────────────────────

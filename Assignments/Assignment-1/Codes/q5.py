@@ -65,10 +65,10 @@ def visualise_graph(
 
     from textual_image.renderable import Image
 
-    n = A.shape[0]
+    n: int = A.shape[0]
 
     # Build Graphviz DOT
-    dot_lines = [
+    dot_lines: list[str] = [
         "digraph G {",
         (
             f"    graph ["
@@ -110,17 +110,17 @@ def visualise_graph(
             if A[u, v] == 1:
                 dot_lines.append(f"    {u} -> {v};")
     dot_lines.append("}")
-    dot = "\n".join(dot_lines)
+    dot: str = "\n".join(dot_lines)
 
     # Find Graphviz
-    dot_executable = shutil.which("dot")
+    dot_executable: str | None = shutil.which("dot")
     if dot_executable is None:
         raise RuntimeError("Graphviz is required but `dot` was not found on PATH.")
 
     # Render Graphviz -> PNG
     with tempfile.TemporaryDirectory() as tmp:
-        image_path = Path(tmp) / "graph.png"
-        subprocess.run(
+        image_path: Path = Path(tmp) / "graph.png"
+        _ = subprocess.run(
             [dot_executable, "-Tpng", f"-Gdpi={dpi}", "-o", str(image_path)],
             input=dot,
             text=True,
@@ -133,11 +133,12 @@ def visualise_graph(
 
 
 def reachable(A: Matrix, start: int) -> set[int]:
-    visited = {start}
-    stack = [start]
+    n: int = A.shape[0]
+    visited: set[int] = {start}
+    stack: list[int] = [start]
     while stack:
-        u = stack.pop()
-        for v in range(A.shape[0]):
+        u: int = stack.pop()
+        for v in range(n):
             if A[u, v] == 1 and v not in visited:
                 visited.add(v)
                 stack.append(v)
@@ -145,7 +146,7 @@ def reachable(A: Matrix, start: int) -> set[int]:
 
 
 def is_strongly_connected(A: Matrix) -> bool:
-    n = A.shape[0]
+    n: int = A.shape[0]
     for start in range(n):
         if len(reachable(A, start)) != n:
             return False
@@ -155,12 +156,12 @@ def is_strongly_connected(A: Matrix) -> bool:
 ## ── Part (b) ─────────────────────────────────────────────────────────────────
 
 
-def globally_reachable_nodes(A: Matrix) -> set[int] | None:
-    n = A.shape[0]
+def globally_reachable_nodes(A: Matrix) -> set[int]:
+    n: int = A.shape[0]
     nodes: set[int] = set(range(n))
     for i in range(n):
         nodes.intersection_update(reachable(A, i))
-    return nodes or None
+    return nodes
 
 
 ## ── Test ─────────────────────────────────────────────────────────────────────
@@ -182,7 +183,9 @@ if __name__ == "__main__":
         visualise_graph(A)
         console.print(f"A: {A}")
         console.print(f"Strongly connected: {is_strongly_connected(A)}")
-        console.print(f"Globally reachable nodes: {globally_reachable_nodes(A)}")
+        console.print(
+            f"Globally reachable nodes: {globally_reachable_nodes(A) or None}"
+        )
 
 
 ## ─────────────────────────────────────────────────────────────────────────────

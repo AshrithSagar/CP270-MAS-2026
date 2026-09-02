@@ -15,6 +15,7 @@ Your code will also be tested on some randomly chosen digraphs.
 ## ── Imports ──────────────────────────────────────────────────────────────────
 
 import random
+from math import gcd
 from typing import Final, Literal, TypeAlias, TypeVar
 
 import numpy as np
@@ -164,6 +165,40 @@ def globally_reachable_nodes(A: Matrix) -> set[int]:
     return nodes
 
 
+## ── Part (c) ─────────────────────────────────────────────────────────────────
+
+
+def cycles(A: Matrix) -> set[tuple[int, ...]]:
+    n: int = A.shape[0]
+    found: set[tuple[int, ...]] = set()
+
+    def canonicalise(path: list[int]) -> tuple[int, ...]:
+        start_idx: int = path.index(min(path))
+        canonical: list[int] = path[start_idx:] + path[0:start_idx]
+        return tuple(canonical)
+
+    def dfs(start: int, current: int, path: list[int]) -> None:
+        for nxt in range(n):
+            if A[current, nxt] != 1:
+                continue
+            if nxt == start:
+                found.add(canonicalise(path))
+            elif nxt in path:
+                continue
+            else:
+                dfs(start, nxt, path + [nxt])
+
+    for start in range(n):
+        dfs(start, start, [start])
+    return found
+
+
+def is_aperiodic(A: Matrix) -> bool:
+    cycle_lengths: set[int] = {len(cycle) for cycle in cycles(A)}
+    period: int = gcd(*cycle_lengths)
+    return period == 1
+
+
 ## ── Test ─────────────────────────────────────────────────────────────────────
 
 
@@ -186,6 +221,7 @@ if __name__ == "__main__":
         console.print(
             f"Globally reachable nodes: {globally_reachable_nodes(A) or None}"
         )
+        console.print(f"Aperiodic: {is_aperiodic(A)}")
 
 
 ## ─────────────────────────────────────────────────────────────────────────────

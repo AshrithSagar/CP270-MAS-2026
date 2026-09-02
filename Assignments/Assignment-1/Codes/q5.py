@@ -1,0 +1,188 @@
+"""
+Question-5
+=======
+Write a program that accepts a binary adjacency matrix and:
+(a) says whether the graph is strongly connected
+(b) gives the set of globally reachable nodes
+(c) says whether the graph is aperiodic
+(d) constructs the condensation graph and its adjacency matrix
+
+Do not use built-in functions that may compute this.
+Test the code on at least three digraphs, each with at least 6 nodes.
+Your code will also be tested on some randomly chosen digraphs.
+"""
+
+## ── Imports ──────────────────────────────────────────────────────────────────
+
+import random
+from typing import Final, Literal, TypeAlias, TypeVar
+
+import numpy as np
+from rich.console import Console
+from typingkit.numpy import TypedNDArray
+
+# ── Typings ───────────────────────────────────────────────────────────────────
+
+npDType = np.int64
+N = TypeVar("N", bound=int, default=int)
+Vector: TypeAlias = TypedNDArray[tuple[N], np.dtype[npDType]]
+Matrix: TypeAlias = TypedNDArray[tuple[N, N], np.dtype[npDType]]
+
+# ── Utils ─────────────────────────────────────────────────────────────────────
+
+console: Final[Console] = Console()
+
+SEED: Final[int] = 2026
+random.seed(SEED)
+np.random.seed(SEED)
+
+
+def visualise_graph(
+    A: Matrix,
+    *,
+    node_fill_color: str = "#89CFF0",
+    node_border_color: str = "#247BA0",
+    node_text_color: str = "#000000",
+    edge_color: str = "#D62828",
+    background_color: str = "transparent",
+    rankdir: Literal["LR", "RL", "TB", "BT"] = "LR",
+    node_penwidth: float = 2.0,
+    edge_penwidth: float = 2.2,
+    arrow_size: float = 0.9,
+    dpi: int = 180,
+    font_size: int = 18,
+    pad: float = 0.05,
+    margin: float = 0.02,
+    nodesep: float = 0.15,
+    ranksep: float = 0.25,
+) -> None:
+    """Render a directed graph represented by an adjacency matrix."""
+
+    import shutil
+    import subprocess
+    import tempfile
+    from pathlib import Path
+
+    from textual_image.renderable import Image
+
+    n = A.shape[0]
+
+    # Build Graphviz DOT
+    dot_lines = [
+        "digraph G {",
+        (
+            f"    graph ["
+            f"layout=dot, "
+            f"rankdir={rankdir}, "
+            f'bgcolor="{background_color}", '
+            f"pad={pad}, "
+            f"margin={margin}, "
+            f"nodesep={nodesep}, "
+            f"ranksep={ranksep}, "
+            f"ratio=compress"
+            f"];"
+        ),
+        (
+            f"    node ["
+            f"shape=circle, "
+            f'style="filled", '
+            f'fillcolor="{node_fill_color}", '
+            f'color="{node_border_color}", '
+            f'fontcolor="{node_text_color}", '
+            f"penwidth={node_penwidth}, "
+            f'fontname="Helvetica", '
+            f"fontsize={font_size}, "
+            f"margin=0.03"
+            f"];"
+        ),
+        (
+            f"    edge ["
+            f'color="{edge_color}", '
+            f"penwidth={edge_penwidth}, "
+            f"arrowsize={arrow_size}"
+            f"];"
+        ),
+    ]
+    for node in range(n):
+        dot_lines.append(f'    {node} [label="{node}"];')
+    for u in range(n):
+        for v in range(n):
+            if A[u, v] == 1:
+                dot_lines.append(f"    {u} -> {v};")
+    dot_lines.append("}")
+    dot = "\n".join(dot_lines)
+
+    # Find Graphviz
+    dot_executable = shutil.which("dot")
+    if dot_executable is None:
+        raise RuntimeError("Graphviz is required but `dot` was not found on PATH.")
+
+    # Render Graphviz -> PNG
+    with tempfile.TemporaryDirectory() as tmp:
+        image_path = Path(tmp) / "graph.png"
+        subprocess.run(
+            [dot_executable, "-Tpng", f"-Gdpi={dpi}", "-o", str(image_path)],
+            input=dot,
+            text=True,
+            check=True,
+        )
+        console.print(Image(image_path))
+
+
+## ── Part (a) ─────────────────────────────────────────────────────────────────
+
+
+def reachable(A: Matrix, start: int) -> set[int]:
+    visited = {start}
+    stack = [start]
+    while stack:
+        u = stack.pop()
+        for v in range(A.shape[0]):
+            if A[u, v] == 1 and v not in visited:
+                visited.add(v)
+                stack.append(v)
+    return visited
+
+
+def is_strongly_connected(A: Matrix) -> bool:
+    n = A.shape[0]
+    for start in range(n):
+        if len(reachable(A, start)) != n:
+            return False
+    return True
+
+
+## ── Part (b) ─────────────────────────────────────────────────────────────────
+
+
+def globally_reachable_nodes(A: Matrix) -> set[int] | None:
+    n = A.shape[0]
+    nodes: set[int] = set(range(n))
+    for i in range(n):
+        nodes.intersection_update(reachable(A, i))
+    return nodes or None
+
+
+## ── Test ─────────────────────────────────────────────────────────────────────
+
+
+def generate_random_binary_adjacency_matrix(
+    n: int = 6, p: float = 0.3, allow_self_loops: bool = True
+) -> Matrix:
+    A = (np.random.rand(n, n) < p).astype(int)
+    if not allow_self_loops:
+        np.fill_diagonal(A, 0)
+    return Matrix(A, dtype=npDType)
+
+
+if __name__ == "__main__":
+    As: list[Matrix] = [generate_random_binary_adjacency_matrix() for _ in range(10)]
+    for i, A in enumerate(As, start=1):
+        console.rule(f"Graph {i}")
+        visualise_graph(A)
+        console.print(f"A: {A}")
+        console.print(f"Strongly connected: {is_strongly_connected(A)}")
+        console.print(f"Globally reachable nodes: {globally_reachable_nodes(A)}")
+
+
+## ─────────────────────────────────────────────────────────────────────────────

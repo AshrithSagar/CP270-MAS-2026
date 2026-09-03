@@ -34,6 +34,173 @@ Supposing \( \bar{x} \) is a fixed point of the system \( x(k+1) = A x(k) + b \)
     b
 \end{equation*}
 
+Since \( A \) is row-stochastic, which have that \( (I - A) \mathds{1}_n = 0 \), thereby \( (I - A) \) is singular.
+
+Since the eigenvalue 1 is simple, we have that the null space of \( (I - A) \) is one-dimensional, and since \( (I - A) \mathds{1}_n = 0 \), we can see that \( \mathds{1}_n \in \ker(I - A) \), thereby,
+\begin{equation*}
+    \ker(I - A)
+    =
+    \operatorname{span}{\{ \mathds{1}_n \}}
+\end{equation*}
+
+Thereby, given some particular solution \( \bar{x}_p \) of \( (I - A) \bar{x} = b \), the set of all fixed points of the system \( x(k+1) = A x(k) + b \) is given by
+\begin{equation*}
+    \bar{X}
+    =
+    \{
+        \bar{x}_p
+        +
+        c \mathds{1}_n
+        \;\big|\;
+        c \in \mathbb{R}
+    \}
+\end{equation*}
+
+Now, consider \( M \triangleq (I - A + \mathds{1}_n w^\top) \).
+We can see that \( M \) is invertible, since, for some \( v \in \mathbb{R}^n \), if we have
+\begin{align*}
+    M v
+    =
+    0
+    &
+    \implies
+    (I - A + \mathds{1}_n w^\top) v
+    =
+    0
+    =
+    (I - A) v
+    +
+    \mathds{1}_n w^\top v
+    \\ &
+    \text{Now, left multiplying by \( w^\top \), we get}
+    \\ &
+    \implies
+    w^\top (I - A) v
+    +
+    w^\top \mathds{1}_n w^\top v
+    =
+    0
+    =
+    \cancel{(w^\top - w^\top A) v}
+    +
+    w^\top \mathds{1}_n w^\top v
+    \\ &
+    \implies
+    w^\top \mathds{1}_n w^\top v
+    =
+    0
+    \implies
+    w^\top v
+    =
+    0
+    \\ &
+    \implies
+    \because
+    (I - A) v
+    +
+    \mathds{1}_n \cancel{w^\top v}
+    =
+    0
+    \implies
+    (I - A) v
+    =
+    0
+    \\ &
+    \implies
+    v \in \ker(I - A)
+    =
+    \operatorname{span}{\{ \mathds{1}_n \}}
+    \implies
+    v = c \mathds{1}_n
+    \\ &
+    \implies
+    \because
+    w^\top v
+    =
+    0
+    \implies
+    w^\top (c \mathds{1}_n)
+    =
+    0
+    \implies
+    c (w^\top \mathds{1}_n)
+    =
+    0
+    \implies
+    c
+    =
+    0
+    \implies
+    v
+    =
+    0
+\end{align*}
+\( \therefore M v = 0 \iff v = 0 \), and hence \( M \) is invertible.
+
+Now, consider \( x_p = M^{-1} b \), which we can verify  to be a particular solution to the fixed point equation \( (I - A) \bar{x} = b \) as follows,
+\begin{align*}
+    x_p
+    =
+    M^{-1} b
+    &
+    \implies
+    M x_p
+    =
+    b
+    \implies
+    (I - A + \mathds{1}_n w^\top) x_p
+    =
+    b
+    \implies
+    (I - A) x_p
+    +
+    \mathds{1}_n w^\top x_p
+    =
+    b
+    \\ &
+    \text{Now, left multiplying by \( w^\top \), we get}
+    \\ &
+    \underbrace{w^\top (I - A)}_{= 0} x_p
+    +
+    \underbrace{w^\top \mathds{1}_n}_{= 1} w^\top x_p
+    =
+    \underbrace{w^\top b}_{= 0}
+    =
+    0
+    \implies
+    w^\top x_p
+    =
+    0
+    \\ &
+    \implies
+    \because
+    (I - A) x_p
+    +
+    \mathds{1}_n \underbrace{w^\top x_p}_{= 0}
+    =
+    b
+    \implies
+    (I - A) x_p
+    =
+    b
+\end{align*}
+\( \therefore x_p = M^{-1} b \) satisfies the fixed point equation \( (I - A) \bar{x} = b \), and thereby is a (particular) fixed point of the system \( x(k+1) = A x(k) + b \).
+
+Hence, the set of all fixed points of the system \( x(k+1) = A x(k) + b \) is given by
+\begin{equation*}
+    \bar{X}
+    =
+    \boxed{
+        \left\{
+            {(I - A + \mathds{1}_n w^\top)}^{-1} b
+            +
+            c \mathds{1}_n
+            \;\Big|\;
+            c \in \mathbb{R}
+        \right\}
+    }
+\end{equation*}
+
 \subsection*{(b)}
 
 Again, supposing \( \bar{x} \) is a fixed point of the system \( x(k+1) = A x(k) + b \), define

@@ -194,9 +194,44 @@ def cycles(A: Matrix) -> set[tuple[int, ...]]:
 
 
 def is_aperiodic(A: Matrix) -> bool:
-    cycle_lengths: set[int] = {len(cycle) for cycle in cycles(A)}
-    period: int = gcd(*cycle_lengths)
-    return period == 1
+    n: int = A.shape[0]
+
+    # 1. Identify all SCCs
+    unassigned: set[int] = set(range(n))
+    components: list[set[int]] = []
+    while unassigned:
+        u: int = next(iter(unassigned))
+        reachable_from_u: set[int] = reachable(A, u)
+        component: set[int] = {
+            v for v in unassigned if v in reachable_from_u and u in reachable(A, v)
+        }
+        components.append(component)
+        unassigned -= component
+
+    # 2. Find sink components (components with no outgoing edges to other components)
+    all_cycles: set[tuple[int, ...]] = cycles(A)
+    for comp in components:
+        # Check if component is a sink SCC
+        is_sink: bool = True
+        for u in comp:
+            for v in range(n):
+                if A[u, v] == 1 and v not in comp:
+                    is_sink = False
+                    break
+            if not is_sink:
+                break
+
+        if is_sink:
+            # Get lengths of cycles contained strictly within this component
+            comp_cycles = [c for c in all_cycles if set(c).issubset(comp)]
+            if not comp_cycles:
+                return False  # A sink without cycles cannot be aperiodic/stochastic
+
+            comp_period = gcd(*{len(c) for c in comp_cycles})
+            if comp_period != 1:
+                return False
+
+    return True
 
 
 ## ── Part (d) ─────────────────────────────────────────────────────────────────
@@ -216,6 +251,7 @@ def condensation_graph(A: Matrix) -> Matrix:
         }
         components.append(component)
         unassigned -= component
+    components.sort(key=lambda comp: min(comp))
 
     # Map each original node -> component number
     component_of: dict[int, int] = {}

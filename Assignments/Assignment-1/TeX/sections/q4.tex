@@ -290,3 +290,27 @@ which at last, gives us
 as required.
 
 Hence, the statement holds true for all \( k \in \mathbb{N}_0 \).
+
+\subsection*{(b)}
+
+\paragraph{Conditions on \( A \):}
+The eigenvalue 1 is simple and all other eigenvalues \( \mu \) satisfy \( \lvert \mu \rvert < 1 \).
+
+\paragraph{Conditions on \( G \):}
+\( G \) contains a globally reachable node and the subgraph of globally reachable nodes is aperiodic.
+
+\paragraph{Asymptotic consensus value:}
+\begin{equation*}
+    \lim_{k \to \infty} x(k)
+    =
+    \mathds{1}_n w^\top x(0)
+\end{equation*}
+where,
+\( w \) is a left eigenvector of \( A \), such that
+\begin{equation*}
+    w \geq 0
+    , \quad
+    \mathds{1}_n^\top w = 1
+    , \quad
+    w^\top A = A
+\end{equation*}

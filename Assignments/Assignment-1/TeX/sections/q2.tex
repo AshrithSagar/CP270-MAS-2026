@@ -239,3 +239,17 @@ Since \( A \) is strictly row diagonally dominant, we have that the radius of ea
 \end{equation*}
 
 And hence, following from the necessary and sufficient condition seen in the above section, we have that the Jacobi relaxation converges if the matrix \( A \) is strictly row diagonally dominant.
+
+\subsection*{(iv)}
+
+\paragraph{Implementation and Convergence Numerical Tests:}
+Please refer to the attached code file for the same.
+The algorithm was evaluated across three distinct matrix configurations:
+\begin{enumerate}
+    \item \textbf{Case 1 (Strictly Row Diagonally Dominant):} A $4 \times 4$ strictly diagonally dominant matrix $A$. Here, $\rho(I - D^{-1}A) < 1$, guaranteeing exponential convergence to $x^*$.
+    \item \textbf{Case 2 (Non-Diagonally Dominant, Convergent):} A matrix $A$ where diagonal dominance fails for certain rows, yet the spectral radius satisfies $\rho(I - D^{-1}A) = 0.866 < 1$. The method successfully converges to $x^*$.
+    \item \textbf{Case 3 (Non-Convergent System):} A matrix $A$ where $\rho(I - D^{-1}A) = 1.414 > 1$. As predicted by the necessary and sufficient condition in part (ii), the iteration diverges.
+\end{enumerate}
+
+\paragraph{Convergence Results:}
+The state component evolution $x_i(k)$ and the logarithmic residual norm trajectory $\|A x(k) - b\|_2$ demonstrate rapid linear convergence in logarithmic scale when $\rho < 1$, verifying $A x^* = b$.

@@ -405,3 +405,67 @@ where \( w \) is the left eigenvector of \( [A_{\text{even}} A_{\text{odd}}] \),
     , \qquad
     \mathds{1}_n^\top w = 1
 \end{equation*}
+
+\subsection*{(d)}
+
+Given
+\begin{equation*}
+    A
+    =
+    \begin{bmatrix}
+        0.4 & 0.6 & 0.0 & 0.0 \\
+        0.5 & 0.0 & 0.0 & 0.5 \\
+        0.0 & 0.6 & 0.4 & 0.0 \\
+        0.0 & 0.0 & 0.8 & 0.2
+    \end{bmatrix}
+    \implies
+    A_{\text{odd}}
+    =
+    \begin{bmatrix}
+        1.0 & 0.0 & 0.0 & 0.0 \\
+        0.5 & 0.0 & 0.0 & 0.5 \\
+        0.0 & 0.6 & 0.4 & 0.0 \\
+        0.0 & 0.0 & 0.8 & 0.2
+    \end{bmatrix}
+    , \quad
+    A_{\text{even}}
+    =
+    A
+\end{equation*}
+\begin{equation*}
+    \implies
+    [A_{\text{even}} A_{\text{odd}}]
+    =
+    \begin{bmatrix}
+        0.4 & 0.6 & 0.0 & 0.0 \\
+        0.5 & 0.0 & 0.0 & 0.5 \\
+        0.0 & 0.6 & 0.4 & 0.0 \\
+        0.0 & 0.0 & 0.8 & 0.2
+    \end{bmatrix}
+    \begin{bmatrix}
+        1.0 & 0.0 & 0.0 & 0.0 \\
+        0.5 & 0.0 & 0.0 & 0.5 \\
+        0.0 & 0.6 & 0.4 & 0.0 \\
+        0.0 & 0.0 & 0.8 & 0.2
+    \end{bmatrix}
+    =
+    \begin{bmatrix}
+        0.7 & 0.0 & 0.0 & 0.3 \\
+        0.5 & 0.0 & 0.4 & 0.1 \\
+        0.3 & 0.24 & 0.16 & 0.3 \\
+        0.0 & 0.48 & 0.32 & 0.2
+    \end{bmatrix}
+\end{equation*}
+and it's corresponding left eigenvector satisfying the given contraints can be found out to be
+\begin{equation*}
+    w^\top
+    =
+    \frac{1}{381}
+    \begin{bmatrix}
+        164 & 60 & 64 & 93
+    \end{bmatrix}
+    \approx
+    \begin{bmatrix}
+        0.4304 & 0.1575 & 0.1680 & 0.2441
+    \end{bmatrix}
+\end{equation*}

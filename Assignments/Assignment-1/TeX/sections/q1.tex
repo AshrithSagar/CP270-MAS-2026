@@ -21,6 +21,7 @@ Consider a vector $b$ satisfying $w^{\top} b=0$ and consider the \textit{affine 
 
 \subsection*{(a)}
 
+\paragraph{Fixed point equation:}
 Supposing \( \bar{x} \) is a fixed point of the system \( x(k+1) = A x(k) + b \), then we have that
 \begin{equation*}
     \bar{x}
@@ -34,6 +35,7 @@ Supposing \( \bar{x} \) is a fixed point of the system \( x(k+1) = A x(k) + b \)
     b
 \end{equation*}
 
+\paragraph{Set of all fixed points:}
 Since \( A \) is row-stochastic, which have that \( (I - A) \mathds{1}_n = 0 \), thereby \( (I - A) \) is singular.
 
 Since the eigenvalue 1 is simple, we have that the null space of \( (I - A) \) is one-dimensional, and since \( (I - A) \mathds{1}_n = 0 \), we can see that \( \mathds{1}_n \in \ker(I - A) \), thereby,
@@ -41,6 +43,8 @@ Since the eigenvalue 1 is simple, we have that the null space of \( (I - A) \) i
     \ker(I - A)
     =
     \operatorname{span}{\{ \mathds{1}_n \}}
+    =
+    \{ c \mathds{1}_n \;\big|\; c \in \mathbb{R} \}
 \end{equation*}
 
 Thereby, given some particular solution \( \bar{x}_p \) of \( (I - A) \bar{x} = b \), the set of all fixed points of the system \( x(k+1) = A x(k) + b \) is given by
@@ -56,6 +60,7 @@ Thereby, given some particular solution \( \bar{x}_p \) of \( (I - A) \bar{x} = 
     \}
 \end{equation*}
 
+\paragraph{Particular fixed point:}
 Now, consider \( M \triangleq (I - A + \mathds{1}_n w^\top) \).
 We can see that \( M \) is invertible, since, for some \( v \in \mathbb{R}^n \), if we have
 \begin{align*}
@@ -186,7 +191,8 @@ Now, consider \( x_p = M^{-1} b \), which we can verify  to be a particular solu
 \end{align*}
 \( \therefore x_p = M^{-1} b \) satisfies the fixed point equation \( (I - A) \bar{x} = b \), and thereby is a (particular) fixed point of the system \( x(k+1) = A x(k) + b \).
 
-Hence, the set of all fixed points of the system \( x(k+1) = A x(k) + b \) is given by
+\paragraph{Conclusion:}
+The set of all fixed points of the system \( x(k+1) = A x(k) + b \) is given by
 \begin{equation*}
     \bar{X}
     =

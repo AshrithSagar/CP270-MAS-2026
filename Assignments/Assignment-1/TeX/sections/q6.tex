@@ -5,3 +5,36 @@ Summarize the ideas and results in this literature in a few paragraphs with cita
 Describe one of the basic problem formulations in this literature.
 
 \subsection*{Solution}
+
+\paragraph{Literature Summary:}
+Consensus algorithms under state quantization address scenarios where agents must reach an agreement over a network using finite-bandwidth, discrete, or digital communication channels. When continuous state values are discretized (quantized) before transmission, standard linear consensus models break down due to non-smooth rounding errors, information loss, and potential chatter around equilibrium points \cite{carli2010gossip, frasca2009average}. Early foundational literature primarily categorized quantization into two approaches: \textbf{uniform static quantization} and \textbf{logarithmic or dynamic adaptive quantization}.
+
+Under \textbf{static or uniform quantization}, states are mapped to an integer grid or fixed discrete set. A key observation by Carli et al. \cite{carli2010gossip} and Frasca et al. \cite{frasca2009average} is that strict pointwise consensus is generally impossible to guarantee for general initial conditions. Instead, states typically converge in finite time to a bounded set containing the average, or to a \textit{chattering cycle} (where states oscillate within a single quantization step $\Delta$). To mitigate this, Kashyap et al. \cite{kashyap2007quantized} introduced randomized gossip-based integer consensus protocols, proving that under stochastic transitions, states converge almost surely to a state where all node values differ by at most $1$ (termed \textit{quantized consensus} or \textit{max-min consensus}).
+
+To achieve exact asymptotic consensus despite digital limitations, researchers developed \textbf{dynamic or adaptive quantization schemes}. Li et al. \cite{li2011distributed} and Carli et al. \cite{carli2008quantized} introduced time-varying scaling parameters that zoom in on the state estimation error as consensus approaches. By dynamically decreasing the quantization step size $\Delta(k) \to 0$ over time $k$, these protocols guarantee asymptotic convergence to the exact continuous average, effectively bridging the gap between discrete digital channels and ideal continuous consensus dynamics.
+
+\paragraph{Basic Problem Formulation (Uniform Static Quantization):}
+A classic problem formulation (e.g., \cite{carli2010gossip, frasca2009average}) is structured as follows:
+
+Consider a network modeled as a directed or undirected graph $\mathcal{G} = (\mathcal{V}, \mathcal{E})$ with $n$ agents. Let $x_i(k) \in \mathbb{R}$ be the state of agent $i$ at discrete time step $k \in \mathbb{N}_0$.
+
+\begin{enumerate}
+    \item \textbf{Quantizer Definition:} Define a uniform round-off quantizer $q: \mathbb{R} \to \Delta \cdot \mathbb{Z}$ with fixed step size $\Delta > 0$:
+        \[
+            q(y) = \Delta \cdot \left\lfloor \frac{y}{\Delta} + \frac{1}{2} \right\rfloor
+        \]
+    \item \textbf{System Dynamics:} Agents update their continuous states based on the quantized information received from their neighbors:
+        \[
+            x_i(k+1) = x_i(k) + \epsilon \sum_{j \in \mathcal{N}_i} a_{ij} \left( q(x_j(k)) - q(x_i(k)) \right)
+        \]
+        where $A = [a_{ij}]$ is a row-stochastic adjacency matrix, $\mathcal{N}_i$ denotes the neighbor set of node $i$, and $\epsilon > 0$ is a step-size parameter.
+
+    \item \textbf{Core Objectives \& Convergence Guarantees:}
+        \begin{itemize}
+            \item \textit{Boundedness:} Prove that the error vector $e(k) = x(k) - \bar{x}(0)\mathbf{1}$ remains bounded for all $k \ge 0$, where $\bar{x}(0) = \frac{1}{n}\sum_{i=1}^n x_i(0)$.
+            \item \textit{Finite-Time Set Convergence:} Show that $x(k)$ enters a sub-consensus set in finite time $K_0 < \infty$:
+                \[
+                    \mathcal{C}_\Delta = \left\{ x \in \mathbb{R}^n \;\middle|\; |x_i - x_j| \le \Delta, \;\forall i, j \in \mathcal{V} \right\}
+                \]
+        \end{itemize}
+\end{enumerate}

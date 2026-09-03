@@ -16,7 +16,7 @@ Your code will also be tested on some randomly chosen digraphs.
 
 import random
 from math import gcd
-from typing import Final, Literal, TypeAlias, TypeVar
+from typing import Final, Literal, TypeAlias, TypeVar, cast
 
 import numpy as np
 from rich.console import Console
@@ -284,8 +284,65 @@ def generate_random_binary_adjacency_matrix(
     return Matrix(A, dtype=npDType)
 
 
+def get_explicit_binary_adjacency_matrices() -> list[Matrix]:
+    # Test 1:
+    # Strongly Connected & Aperiodic (Self-loop on node 0)
+    A1 = Matrix(
+        [
+            [1, 1, 0, 0, 0, 0],
+            [0, 0, 1, 0, 0, 0],
+            [0, 0, 0, 1, 0, 0],
+            [0, 0, 0, 0, 1, 0],
+            [0, 0, 0, 0, 0, 1],
+            [1, 0, 0, 0, 0, 0],
+        ],
+        dtype=npDType,
+    )
+
+    # Test 2:
+    # Periodic Directed Cycle (Period = 6, not aperiodic)
+    A2 = Matrix(
+        [
+            [0, 1, 0, 0, 0, 0],
+            [0, 0, 1, 0, 0, 0],
+            [0, 0, 0, 1, 0, 0],
+            [0, 0, 0, 0, 1, 0],
+            [0, 0, 0, 0, 0, 1],
+            [1, 0, 0, 0, 0, 0],
+        ],
+        dtype=npDType,
+    )
+
+    # Test 3:
+    # Multiple SCCs with Condensation structure
+    A3 = Matrix(
+        [
+            [0, 1, 0, 0, 0, 0],
+            [1, 0, 1, 0, 0, 0],
+            [0, 0, 0, 1, 0, 0],
+            [0, 0, 1, 0, 1, 0],
+            [0, 0, 0, 0, 0, 1],
+            [0, 0, 0, 0, 1, 0],
+        ],
+        dtype=npDType,
+    )
+
+    return [A1, A2, A3]
+
+
 if __name__ == "__main__":
-    As: list[Matrix] = [generate_random_binary_adjacency_matrix() for _ in range(10)]
+    type Choice = Literal["RANDOM", "EXPLICIT"]
+    choice: Choice = cast(
+        Choice, "EXPLICIT"
+    )  # Please change here accordingly for the choice
+
+    As: list[Matrix]
+    match choice:
+        case "EXPLICIT":
+            As = get_explicit_binary_adjacency_matrices()
+        case "RANDOM":
+            As = [generate_random_binary_adjacency_matrix() for _ in range(10)]
+
     for i, A in enumerate(As, start=1):
         console.rule(f"Graph {i}")
         visualise_graph(A)

@@ -273,29 +273,38 @@ Now, since the eigenvalue 1 is simple and all other eigenvalues \( \lambda \) sa
     \mathds{1}_n w^\top
 \end{equation*}
 
-Taking the limit as \( k \to \infty \) on both sides gives us
-\begin{equation*}
+Taking the limit as \( k \to \infty \) on both sides of \( y(k) = A^k (x_0 - \bar{x}) \) gives us
+\begin{align*}
     \implies
     \lim_{k \to \infty} y(k)
-    =
+    & =
     \lim_{k \to \infty} A^k (x_0 - \bar{x})
-    =
-    \mathds{1}_n w^\top
-    (x_0 - \bar{x})
-    =
+    \\
+    \implies
     \lim_{k \to \infty}
     (x(k) - \bar{x})
-    =
-    x_\infty(x_0) - \bar{x}
-\end{equation*}
+    & =
+    \mathds{1}_n w^\top
+    (x_0 - \bar{x})
+    \\
+    \implies
+    \lim_{k \to \infty} x(k)
+    & =
+    \bar{x}
+    +
+    \mathds{1}_n w^\top
+    (x_0 - \bar{x})
+\end{align*}
+Thereby, \underline{the limit exists}, and is given by
 \begin{equation*}
     \therefore
     \boxed{
         x_\infty(x_0)
         =
+        \bar{x}
+        +
         \mathds{1}_n w^\top
         (x_0 - \bar{x})
-        +
-        \bar{x}
     }
 \end{equation*}
+where \( \bar{x} \) is any fixed point to the system \( x(k+1) = A x(k) + b \).

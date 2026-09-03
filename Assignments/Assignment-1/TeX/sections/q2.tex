@@ -109,6 +109,45 @@ Taking the limit as \( k \to \infty \) on both sides of the update equation, we 
 
 \subsection*{(ii)}
 
+Decompose \( A \) into a diagonal matrix and a matrix with off-diagonal elements, i.e., as
+\begin{equation*}
+    A
+    =
+    D
+    -
+    [A - D]
+    , \qquad
+    D
+    =
+    \operatorname{diag}{\left( {\{ A_{ii} \}}_{i = 1}^{n} \right)}
+\end{equation*}
+
+Now, the iteration equation in vector form is given by
+\begin{align*}
+    x(k + 1)
+    & =
+    D^{-1} b
+    -
+    D^{-1} [A - D] x(k)
+    \\ & =
+    D^{-1} b
+    +
+    (I - D^{-1} A) x(k)
+\end{align*}
+
+In a similar fashion to Q1b, consider \( y(k) \triangleq x(k) - x^\ast \), and we obtain the homogeneous system,
+\begin{equation*}
+    y(k + 1)
+    =
+    (I - D^{-1} A) y(k)
+    \implies
+    y(k)
+    =
+    {(I - D^{-1} A)}^k
+    y(0)
+\end{equation*}
+for which to converge, the necessary and sufficient condition is for the spectral radius \( \rho \) of \( (I - D^{-1} A) \) to satisfy \( \boxed{ \rho < 1 } \).
+
 \subsection*{(iii)}
 
 Gersgorin Disks Theorem states that, for any square matrix \( A \in \mathbb{R}^{n \times n} \), we have its spectrum,

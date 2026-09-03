@@ -150,7 +150,7 @@ for which to converge, the necessary and sufficient condition is for the spectra
 
 \subsection*{(iii)}
 
-Gersgorin Disks Theorem states that, for any square matrix \( A \in \mathbb{R}^{n \times n} \), we have its spectrum,
+Ger\^sgorin disks theorem states that, for any square matrix \( A \in \mathbb{R}^{n \times n} \), we have its spectrum,
 \begin{equation*}
     \operatorname{spec}{(A)}
     \subset
@@ -164,3 +164,78 @@ Gersgorin Disks Theorem states that, for any square matrix \( A \in \mathbb{R}^{
         \lvert A_{ij} \rvert
     \right\}
 \end{equation*}
+
+Let \( M \triangleq (I - D^{-1} A) \) denote the Jacobi iteration matrix.
+The entries of \( M \) are given by
+\begin{equation*}
+    M_{ij}
+    =
+    \begin{cases}
+        0, & \text{if } i = j \\
+        -\frac{A_{ij}}{A_{ii}}, & \text{if } i \neq j
+    \end{cases}
+\end{equation*}
+
+By Ger\^sgorin disks theorem, every eigenvalue \( \lambda \) of \( M \) lies in at least one disk \( D_i \), where
+\begin{equation*}
+    D_i
+    =
+    \left\{
+        z \in \mathbb{C}
+        \;\Big|\;
+        \lvert z - M_{ii} \rvert
+        \leq
+        \sum_{j \neq i}
+        \lvert M_{ij} \rvert
+    \right\}
+    \implies
+    D_i
+    =
+    \left\{
+        z \in \mathbb{C}
+        \;\Big|\;
+        \lvert z \rvert
+        \leq
+        \sum_{j \neq i}
+        \left\lvert -\frac{A_{ij}}{A_{ii}} \right\rvert
+    \right\}
+\end{equation*}
+
+Since \( A \) is strictly row diagonally dominant, we have that the radius of each disk is strictly less than 1, as
+\begin{equation*}
+    \left\lvert A_{ii} \right\rvert
+    >
+    \sum_{j = 1, j \neq i}^{n}
+    \left\lvert A_{ij} \right\rvert
+    \implies
+    \sum_{j = 1, j \neq i}^{n}
+    \left\lvert \frac{A_{ij}}{A_{ii}} \right\rvert
+    <
+    1
+\end{equation*}
+
+\begin{equation*}
+    \implies
+    \lvert \lambda \rvert
+    \leq
+    \sum_{j \neq i}
+    \left\lvert \frac{A_{ij}}{A_{ii}} \right\rvert
+    <
+    1,
+    \quad
+    \forall \lambda \in \operatorname{spec}{(M)}
+\end{equation*}
+
+\begin{equation*}
+    \implies
+    \rho
+    =
+    \max_{\lambda \in \operatorname{spec}{(M)}}
+    \lvert \lambda \rvert
+    \implies
+    \rho
+    <
+    1
+\end{equation*}
+
+And hence, following from the necessary and sufficient condition seen in the above section, we have that the Jacobi relaxation converges if the matrix \( A \) is strictly row diagonally dominant.

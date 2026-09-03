@@ -30,3 +30,215 @@ Consider a row-stochastic matrix $A \in \mathbb{R}^{n \times n}$ and
 \end{itemize}
 
 \subsection*{Solution}
+
+\subsection*{(a)}
+
+Define \( m(k) \triangleq \min_{i} x_i(k) \) and \( M(k) \triangleq \max_{i} x_i(k) \).
+We proceed to prove the statement through mathematical induction over \( k \).
+
+To show:
+\begin{equation*}
+    x_j(k)
+    \in
+    [m(0), M(0)]
+    , \quad
+    \forall j \in \{ 1, \dots, n \}
+    , \quad
+    \forall k \in \mathbb{N}_0
+\end{equation*}
+
+\paragraph{Base case:}
+For \( k = 0 \), the statement trivially holds true, from definition.
+\begin{equation*}
+    \underbrace{
+        \min_{i} x_i(0)
+    }_{= m(0)}
+    \leq
+    x_j(0)
+    \leq
+    \underbrace{
+        \max_{i} x_i(0)
+    }_{= M(0)}
+    , \quad
+    \forall j \in \{ 1, \dots, n \}
+\end{equation*}
+
+\paragraph{Induction hypothesis:}
+Assuming the statement holds true for some \( k \), we intend to show that it holds true for \( k + 1 \) as well, i.e., given
+\(
+    x_j(k)
+    \in
+    [m(0), M(0)]
+    , \;
+    \forall j \in \{ 1, \dots, n \}
+\),
+we want to show that
+\(
+    x_j(k + 1)
+    \in
+    [m(0), M(0)]
+    , \;
+    \forall j \in \{ 1, \dots, n \}
+\).
+
+Since \( A \) is row stochastic, we have that
+\begin{align*}
+    A_{ij}
+    \geq
+    0
+    , \qquad
+    \forall i, j \in \{ 1, \dots, n \}
+    \\
+    \sum_{j = 1}^{n} A_{ij}
+    =
+    1
+    , \qquad
+    \forall i \in \{ 1, \dots, n \}
+\end{align*}
+
+Now, we have from the system equation that
+\begin{equation*}
+    x_i(k + 1)
+    =
+    \sum_{j = 1}^{n} A_{ij} x_j(k)
+    , \qquad
+    \forall i \in \{ 1, \dots, n \}
+\end{equation*}
+and we can see that
+\begin{align*}
+    \because
+    \quad
+    \underbrace{
+        \min_{i} x_i(k)
+    }_{= m(k)}
+    & \leq
+    x_j(k)
+    \leq
+    \underbrace{
+        \max_{i} x_i(k)
+    }_{= M(k)}
+    , \qquad
+    \forall j \in \{ 1, \dots, n \}
+    \\
+    \implies
+    \sum_{j = 1}^{n} A_{ij} m(k)
+    & \leq
+    \underbrace{
+        \sum_{j = 1}^{n} A_{ij} x_j(k)
+    }_{= x_i(k + 1)}
+    \leq
+    \sum_{j = 1}^{n} A_{ij} M(k)
+    , \qquad
+    \forall i \in \{ 1, \dots, n \}
+    \\
+    \implies
+    m(k) \underbrace{ \sum_{j = 1}^{n} A_{ij} }_{= 1}
+    & \leq
+    x_i(k + 1)
+    \leq
+    M(k) \underbrace{ \sum_{j = 1}^{n} A_{ij} }_{= 1}
+    , \qquad
+    \forall i \in \{ 1, \dots, n \}
+    \\
+    \therefore
+    m(k)
+    & \leq
+    x_i(k + 1)
+    \leq
+    M(k)
+    , \qquad
+    \forall i \in \{ 1, \dots, n \}
+\end{align*}
+
+Now, taking the maximum and minimum over all \( i \), we get
+\begin{equation*}
+    \implies
+    m(k)
+    \leq
+    \underbrace{
+        \min_{i} x_i(k + 1)
+    }_{= m(k + 1)}
+    \leq
+    M(k)
+    \implies
+    m(k)
+    \leq
+    m(k + 1)
+    \leq
+    M(k)
+\end{equation*}
+\begin{equation*}
+    \implies
+    m(k)
+    \leq
+    \underbrace{
+        \max_{i} x_i(k + 1)
+    }_{= M(k + 1)}
+    \leq
+    M(k)
+    \implies
+    m(k)
+    \leq
+    M(k + 1)
+    \leq
+    M(k)
+\end{equation*}
+and since \( m(k + 1) \leq M(k + 1) \), we finally have that
+\begin{equation*}
+    \therefore
+    \quad
+    m(k)
+    \leq
+    m(k + 1)
+    \leq
+    M(k + 1)
+    \leq
+    M(k)
+\end{equation*}
+
+Now, from the induction hypothesis, we have
+\begin{equation*}
+    \because
+    \quad
+    m(0)
+    \leq
+    m(k)
+    \leq
+    x_j(k)
+    \leq
+    M(k)
+    \leq
+    M(0)
+    , \qquad
+    \forall j \in \{ 1, \dots, n \}
+\end{equation*}
+thereby, we get that
+\begin{equation*}
+    \implies
+    m(0)
+    \leq
+    m(k)
+    \leq
+    m(k + 1)
+    \leq
+    M(k + 1)
+    \leq
+    M(k)
+    \leq
+    M(0)
+\end{equation*}
+which gives
+\begin{equation*}
+    \therefore
+    \quad
+    m(0)
+    \leq
+    x_j(k + 1)
+    \leq
+    M(0)
+    , \qquad
+    \forall j \in \{ 1, \dots, n \}
+\end{equation*}
+as required.
+
+Hence, the statement holds true for all \( k \in \mathbb{N}_0 \).

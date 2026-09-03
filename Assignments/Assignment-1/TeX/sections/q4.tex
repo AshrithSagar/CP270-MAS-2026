@@ -198,21 +198,45 @@ and since \( m(k + 1) \leq M(k + 1) \), we finally have that
 
 Now, from the induction hypothesis, we have
 \begin{equation*}
-    \because
-    \quad
     m(0)
     \leq
-    m(k)
-    \leq
     x_j(k)
-    \leq
-    M(k)
     \leq
     M(0)
     , \qquad
     \forall j \in \{ 1, \dots, n \}
 \end{equation*}
-thereby, we get that
+and taking the maximum and minimum over all \( j \), we get
+\begin{equation*}
+    \implies
+    m(0)
+    \leq
+    \underbrace{
+        \min_{j} x_j(k)
+    }_{= m(k)}
+    \leq
+    x_j(k)
+    \leq
+    \underbrace{
+        \max_{j} x_j(k)
+    }_{= M(k)}
+    \leq
+    M(0)
+    , \qquad
+    \forall j \in \{ 1, \dots, n \}
+\end{equation*}
+\begin{equation*}
+    \therefore
+    m(0)
+    \leq
+    m(k)
+    \leq
+    M(k)
+    \leq
+    M(0)
+\end{equation*}
+
+Thereby, we finally have
 \begin{equation*}
     \implies
     m(0)
@@ -227,7 +251,31 @@ thereby, we get that
     \leq
     M(0)
 \end{equation*}
-which gives
+and since
+\begin{equation*}
+    \underbrace{
+        \min_{i} x_i(k + 1)
+    }_{= m(k + 1)}
+    \leq
+    x_j(k + 1)
+    \leq
+    \underbrace{
+        \max_{i} x_i(k + 1)
+    }_{= M(k + 1)}
+    , \qquad
+    \forall j \in \{ 1, \dots, n \}
+\end{equation*}
+\begin{equation*}
+    \implies
+    m(k + 1)
+    \leq
+    x_j(k + 1)
+    \leq
+    M(k + 1)
+    , \qquad
+    \forall j \in \{ 1, \dots, n \}
+\end{equation*}
+which at last, gives us
 \begin{equation*}
     \therefore
     \quad

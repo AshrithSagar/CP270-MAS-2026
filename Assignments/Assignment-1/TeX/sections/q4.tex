@@ -314,3 +314,94 @@ where,
     , \quad
     w^\top A = A
 \end{equation*}
+
+\subsection*{(c)}
+
+The given situation can be represented as the following system
+\begin{equation*}
+    \forall k \in \mathbb{N}_0
+    \quad
+    \begin{cases}
+        x_1(2k + 1)
+        =
+        x_1(2k),
+        \\
+        x_1(2k + 2)
+        =
+        \sum_{j = 1}^{n} A_{1j} x_j(2k),
+        \\
+        x_i(k + 1)
+        =
+        \sum_{j = 1}^{n} A_{ij} x_j(k),
+        \;\;
+        \forall i \in \{ 2, \dots, n \}
+    \end{cases}
+\end{equation*}
+or equivalently, as
+\begin{equation*}
+    x_i(k + 1)
+    =
+    \begin{cases}
+        \sum_{j = 1}^{n} A_{ij} x_j(k),
+        & \text{if } i \neq 1 \\
+        x_i(k),
+        & \text{if } i = 1, \; k \text{ even} \\
+        \sum_{j = 1}^{n} A_{ij} x_j(k - 1),
+        & \text{if } i = 1, \; k \text{ odd}
+    \end{cases}
+\end{equation*}
+
+\paragraph{Property (a):}
+We can see that on odd time steps \( (2k + 1) \), all updates are convex combinations of \( x(2k) \), thereby, \( x(2k + 1) \) remains within \( [m(2k), M(2k)] \subseteq [m(0), M(0)] \).
+Similarly, for even time steps \( (2k + 2) \), all updates are convex combinations of \( x(2k) \), thereby, all components remain bounded within \( [m(0), M(0)] \).
+
+Thereby, yes, the property in (a) still holds in this case.
+
+\paragraph{Asymptotic consensus:}
+
+We can model the process across a two-step block (\( k \to k + 2 \)) as a time-invariant system, as follows.
+\begin{align*}
+    x(2k + 1)
+    & =
+    A_{\text{odd}} x(2k)
+    \\
+    \implies
+    x(2k + 2)
+    & =
+    A_{\text{even}} x(2k + 1)
+    =
+    A_{\text{even}} A_{\text{odd}} x(2k)
+    \\
+    \text{With }
+    y(k)
+    & \triangleq
+    x(2k)
+    \\
+    \implies
+    y(k + 1)
+    & =
+    [A_{\text{even}} A_{\text{odd}}] y(k)
+\end{align*}
+where \( A_{\text{odd}} \) replaces row 1 of \( A \) with \( e_1^\top = [1, 0, \dots, 0] \), and \( A_{\text{even}} = A \).
+Since \( A_{\text{even}} \) and \( A_{\text{odd}} \) are row-stochastic, \( [A_{\text{even}} A_{\text{odd}}] \) is also row-stochastic, thereby the system with \( y(k) \) converges based on the assumptions seen above.
+
+Thereby, yes, asymptotic consensus is achieved for all initial conditions.
+
+\paragraph{Consensus value:}
+
+The state converges to,
+\begin{equation*}
+    \lim_{k \to \infty} y(k)
+    =
+    \mathds{1}_n w^\top y(0)
+    =
+    \mathds{1}_n w^\top x(0)
+\end{equation*}
+where \( w \) is the left eigenvector of \( [A_{\text{even}} A_{\text{odd}}] \), and
+\begin{equation*}
+    w^\top [A_{\text{even}} A_{\text{odd}}] = w^\top
+    , \qquad
+    w^\top \geq 0
+    , \qquad
+    \mathds{1}_n^\top w = 1
+\end{equation*}

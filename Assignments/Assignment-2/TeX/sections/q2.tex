@@ -1,3 +1,40 @@
 \section*{Question 2}
 
+Consider the discrete-time dynamic average consensus algorithm
+\[
+    x(k+1)=A x(k)+u(k+1)-u(k), \quad \mathds{1}^{\top} x(0)=\mathds{1}^{\top} u(0),
+\]
+where $x(k), u(k) \in \mathbb{R}^{n}$.
+Assume that $A$ is doubly stochastic and
+\[
+    A^{k} \longrightarrow \frac{1}{n} \mathds{1} \mathds{1}^{\top}.
+\]
+\begin{itemize}
+    \item[(a)] Show that the average of the agents' estimates $x(k)$ is equal to the average of the reference signals $u(k)$ at every time $k \in \mathbb{N}_{0}$.
+    \item[(b)] Define the disagreement vector
+        \[
+            e(k):=(I-J) x(k), \quad J:=\frac{1}{n} \mathds{1}^{\top} .
+        \]
+        Show that
+        \[
+            e(k+1)=(A-J) e(k)+(I-J)(u(k+1)-u(k)) .
+        \]
+        Explain briefly why the average of slowly varying reference signals is easier to track than the average of rapidly varying reference signals.
+
+    \item[(c)] Now, suppose that
+        \[
+            \rho:=\|A-J\|_{2}<1, \quad\|(I-J)(u(k+1)-u(k))\|_{2} \leq \delta, \quad \forall k \in \mathbb{N}_{0}
+        \]
+        for some $\delta \geq 0$.
+        Show that
+        \[
+            \|e(k)\|_{2} \leq \rho^{k}\|e(0)\|_{2}+\delta \sum_{\ell=0}^{k-1} \rho^{\ell}
+        \]
+        Hence show that
+        \[
+            \limsup _{k \rightarrow \infty}\|e(k)\|_{2} \leq \frac{\delta}{1-\rho} .
+        \]
+        Interpret the roles of $\delta$ and $\rho$ in this bound.
+\end{itemize}
+
 \subsection*{Solution}

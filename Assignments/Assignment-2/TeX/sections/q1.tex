@@ -1,3 +1,24 @@
 \section*{Question 1}
 
+Let $G=(V, E)$ be a connected undirected graph.
+At every time step $k$, an edge $\{i, j\} \in E$ is chosen independently and uniformly at random.
+Then, agents $i$ and $j$ update their states to their average, while all other agents retain their states at time step $k$.
+\begin{itemize}
+    \item[(a)] Show that the update matrix associated with edge $\{i, j\}$ is
+        \[
+            A_{i j}=I-\frac{1}{2}\left(e_{i}-e_{j}\right){\left(e_{i}-e_{j}\right)}^{\top} .
+        \]
+    \item[(b)] Prove that the average is invariant for every sample path.
+    \item[(c)] For
+        \[
+            V(k)=\|x(k)-\bar{x} \mathbb{1}\|^{2},
+        \]
+        show that
+        \[
+            \mathbb{E}[V(k+1) \mid x(k)]=V(k)-\frac{1}{2|E|} {x(k)}^{\top} L x(k) .
+        \]
+    \item[(d)] Use $\lambda_{2}(L)$ to obtain an exponentially decaying bound on $\mathbb{E}[V(k)]$.
+        As a consequence, show that $\mathbb{E}[V(k)]$ converges to 0 asymptotically.
+\end{itemize}
+
 \subsection*{Solution}

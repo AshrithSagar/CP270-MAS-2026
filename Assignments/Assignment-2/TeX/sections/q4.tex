@@ -1,3 +1,25 @@
 \section*{Question 4}
 
+Consider $m$ clients with
+\[
+    f_{i}(x)=\frac{1}{2}{\left(x-a_{i}\right)}^{\top} H_{i}\left(x-a_{i}\right), \quad H_{i} \succ 0, \quad i \in\{1, \ldots, m\} .
+\]
+At round $k+1$, every client starts with the common server model $y(k)=\frac{1}{m} \sum_{i=1}^{m} x_{i}(k)$, performs one local gradient descent step with stepsize $\eta$, and sends its update $x_{i}(k+1)$ to the server.
+\begin{itemize}
+    \item[(a)] Show that the central server model $y(k)$ in FedAvg evolves as
+        \[
+            y(k+1)=M y(k)+c .
+        \]
+    \item[(b)] Find its fixed point and compare the fixed point with the minimizer of $\sum_{i} f_{i}(x)$.
+    \item[(c)] Now, suppose that client 1 is strategic and wants the central server model to converge to the minimizer of its own function.
+        Suggest a method for modifying the update rule for client 1 to help it achieve its objective.
+        Suppose that the server has a basic safeguard that if $\left\|x_{i}(k+1)-y(k)\right\|$ is beyond a certain threshold, which depends on $y(k)$, then the update from client $i$ is rejected and instead averages over only the remaining clients' updates.
+        Show analytically that your method achieves a lower value of $f_{1}$ than the method in the base problem.
+        Is it possible to steer $y$ to the minimizer of $f_{1}$?
+        Also, explore through simulations this problem for different quadratic $f_{i}$'s of the given form.
+        Report your observations.
+    \item[(d)] Explore part (c) through simulations for some standard federated learning data sets (see FedAvg paper for some pointers).
+        (Won't be graded.)
+\end{itemize}
+
 \subsection*{Solution}

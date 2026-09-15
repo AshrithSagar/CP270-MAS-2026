@@ -1,3 +1,58 @@
 \section*{Question 3}
 
+Consider $n$ agents with scalar opinions $x_{i}(k) \in \mathbb{R}$ evolving according to
+\[
+    x(k+1)=A x(k),
+\]
+where $A=\left[a_{i j}\right] \in \mathbb{R}^{n \times n}$ satisfies
+\[
+    \sum_{j=1}^{n}\left|a_{i j}\right|=1, \quad a_{i i}>0, \quad i=1, \ldots, n .
+\]
+Assume that the underlying unsigned graph associated with $A$ has a globally reachable node and the subgraph of globally reachable nodes is aperiodic.
+Suppose the signed graph is structurally balanced, i.e., the agents can be partitioned into two nonempty sets $V_{+}$and $V_{-}$such that
+\[
+    a_{i j} \geq 0 \quad \text { if } i, j \in V_{+} \text {or } i, j \in V_{-},
+\]
+and
+\[
+    a_{i j} \leq 0 \quad \text { if } i \in V_{+}, j \in V_{-} \text {or } i \in V_{-}, j \in V_{+} .
+\]
+Define
+\[
+    s_{i}
+    =
+    \begin{cases}
+        1, & i \in V_{+}, \\
+        -1, & i \in V_{-},
+    \end{cases}
+    \quad \text{ and } \quad
+    S := \operatorname{diag}\left(s_{1}, \ldots, s_{n}\right)
+\]
+
+\begin{itemize}
+    \item[(a)] Show that $s_{i} a_{i j} s_{j}=\left|a_{i j}\right|$ for every $i, j$. Hence show that
+        \[
+            B:=S A S
+        \]
+        is a nonnegative row-stochastic matrix.
+    \item[(b)] Define
+        \[
+            z(k):=S x(k) .
+        \]
+        Show that
+        \[
+            z(k+1)=B z(k) .
+        \]
+        Explain why this transforms the antagonistic opinion dynamics into an ordinary consensus process.
+    \item[(c)] Show that as $k \rightarrow \infty$
+        \[
+            x_{i}(k) \longrightarrow
+            \begin{cases}c, & i \in V_{+}, \\ -c, & i \in V_{-} .
+            \end{cases}
+        \]
+        What is $c$?
+        Interpret this limiting behavior.
+    \item[(d)] Explore this problem through simulations on various graphs. (Won't be graded.)
+\end{itemize}
+
 \subsection*{Solution}

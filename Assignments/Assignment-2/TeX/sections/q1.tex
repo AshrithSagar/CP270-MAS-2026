@@ -11,7 +11,7 @@ Then, agents $i$ and $j$ update their states to their average, while all other a
     \item[(b)] Prove that the average is invariant for every sample path.
     \item[(c)] For
         \[
-            V(k)=\|x(k)-\bar{x} \mathbb{1}\|^{2},
+            V(k)=\|x(k)-\bar{x} \mathds{1}\|^{2},
         \]
         show that
         \[
@@ -22,3 +22,28 @@ Then, agents $i$ and $j$ update their states to their average, while all other a
 \end{itemize}
 
 \subsection*{Solution}
+
+\subsection*{(a)}
+
+Supposing edge \( \{ i, j \} \in E \) is chosen uniformly random at time step \( k \), we have the associated update matrix \( A_{ij} \) as
+\begin{equation*}
+    x(k + 1)
+    =
+    A_{ij} \, x(k)
+\end{equation*}
+and that
+\begin{align*}
+    x_i(k + 1)
+    & =
+    \frac{1}{2} \left( x_i(k) + x_j(k) \right)
+    \\
+    x_j(k + 1)
+    & =
+    \frac{1}{2} \left( x_i(k) + x_j(k) \right)
+    \\
+    x_l(k + 1)
+    & =
+    x_l(k),
+    \quad
+    \forall \, l \in V \setminus \{ i, j \}
+\end{align*}

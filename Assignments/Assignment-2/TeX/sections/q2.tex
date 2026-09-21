@@ -38,3 +38,61 @@ Assume that $A$ is doubly stochastic and
 \end{itemize}
 
 \subsection*{Solution}
+
+\subsubsection*{(a)}
+
+We will show that \( \mathds{1}^\top x(k) = \mathds{1}^\top u(k) \) by mathematical induction on \( k \in \mathbb{N}_0 \).
+
+\paragraph{Base case:}
+For \( k = 0 \), we are already given that
+\begin{equation*}
+    \mathds{1}^\top x(0)
+    =
+    \mathds{1}^\top u(0)
+\end{equation*}
+Hence, the base case holds true.
+
+\paragraph{Induction hypothesis:}
+Assuming the result holds true for \( k \), we want to show it for \( k + 1 \).
+Now, consider
+\begin{align*}
+    \mathds{1}^\top x(k + 1)
+    & =
+    \mathds{1}^\top \left[ A \, x(k) + u(k + 1) - u(k) \right]
+    =
+    \mathds{1}^\top A \, x(k)
+    +
+    \mathds{1}^\top u(k + 1)
+    -
+    \mathds{1}^\top u(k)
+    \\ & =
+    \cancel{
+        \mathds{1}^\top \, x(k)
+    }
+    +
+    \mathds{1}^\top u(k + 1)
+    -
+    \cancel{
+        \mathds{1}^\top u(k)
+    }
+    =
+    \mathds{1}^\top u(k + 1)
+\end{align*}
+where we used the fact that \( A \) is doubly stochastic, i.e., \( \mathds{1}^\top A = \mathds{1}^\top \).
+
+Thereby, the result holds true for \( k + 1 \), and the induction hypothesis holds.
+\\
+Hence, we have that
+\begin{equation*}
+    \boxed{
+        \therefore
+        \quad
+        \frac{1}{n}
+        \mathds{1}^\top x(k)
+        =
+        \frac{1}{n}
+        \mathds{1}^\top u(k),
+        \quad
+        \forall k \in \mathbb{N}_0
+    }
+\end{equation*}

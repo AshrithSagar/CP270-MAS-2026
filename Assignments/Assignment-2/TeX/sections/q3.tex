@@ -156,3 +156,34 @@ Hence,
     \forall i, j \in V
 \end{equation*}
 With \( B \triangleq S A S \), we can see that the elements of \( B \) are given by \( b_{ij} = s_i a_{ij} s_j = \vert a_{ij} \vert \), and since \( \sum_{j = 1}^{n} \vert a_{ij} \vert = 1 \), we have that \underline{\( B \) is a non-nonnegative row stochastic matrix}.
+
+\subsubsection*{(b)}
+
+Note that \( S^2 = S S = I \), thereby \( S^{-1} = S \), since
+\begin{equation*}
+    S^2
+    =
+    S S
+    =
+    \operatorname{diag}(s_1, \dots, s_n) \, \operatorname{diag}(s_1, \dots, s_n)
+    =
+    \operatorname{diag}(s_1^2, \dots, s_n^2)
+    =
+    \operatorname{diag}(1, \dots, 1)
+    =
+    I
+\end{equation*}
+Now,
+\begin{equation*}
+    z(k + 1)
+    =
+    S x(k + 1)
+    =
+    S A x(k)
+    =
+    S A \underbrace{ I }_{= S S} x(k)
+    =
+    \underbrace{ S A S }_{= B} \underbrace{ S x(k) }_{= z(k)}
+    =
+    B z(k)
+\end{equation*}

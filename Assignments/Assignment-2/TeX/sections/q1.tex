@@ -47,3 +47,32 @@ and that
     \quad
     \forall \, l \in V \setminus \{ i, j \}
 \end{align*}
+\begin{align*}
+    \implies
+    x(k + 1)
+    & =
+    x(k)
+    -
+    \frac{1}{2} \left( x_i(k) - x_j(k) \right) e_i
+    -
+    \frac{1}{2} \left( x_j(k) - x_i(k) \right) e_j
+    \\ & =
+    x(k)
+    -
+    \frac{1}{2} (e_i - e_j) \left( x_i(k) - x_j(k) \right)
+    =
+    x(k)
+    -
+    \frac{1}{2} (e_i - e_j) {(e_i - e_j)}^\top x(k)
+    \\ & =
+    \left[ I - \frac{1}{2} (e_i - e_j) {(e_i - e_j)}^\top \right] x(k)
+    \\
+    \therefore
+    &
+    \quad
+    \boxed{
+        A_{ij}
+        =
+        I - \frac{1}{2} (e_i - e_j) {(e_i - e_j)}^\top
+    }
+\end{align*}

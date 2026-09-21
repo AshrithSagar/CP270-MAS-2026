@@ -99,31 +99,10 @@ Hence, we have that
 
 \subsubsection*{(b)}
 
-Now,
-\begin{equation*}
-    \implies
-    [I - J] A
-    =
-    A
-    -
-    J A
-    =
-    A
-    -
-    \frac{1}{n} \mathds{1} \underbrace{ \mathds{1}^\top A }_{= \mathds{1}^\top}
-    =
-    A
-    -
-    \frac{1}{n} \mathds{1} \mathds{1}^\top
-    =
-    A
-    -
-    J
-\end{equation*}
-\begin{equation*}
-    \implies
+Since \( A \) is doubly stochastic, we have that
+\begin{align*}
     A J
-    =
+    & =
     A \left[ \frac{1}{n} \mathds{1} \mathds{1}^\top \right]
     =
     \frac{1}{n}
@@ -132,14 +111,22 @@ Now,
     \frac{1}{n} \mathds{1} \mathds{1}^\top
     =
     J
-\end{equation*}
-Now, \( J \) is idempotent, since
-\begin{equation*}
-    \implies
+    \\
+    J A
+    & =
+    \left[ \frac{1}{n} \mathds{1} \mathds{1}^\top \right] A
+    =
+    \frac{1}{n}
+    \mathds{1} \underbrace{ \mathds{1}^\top A }_{= \mathds{1}^\top}
+    =
+    \frac{1}{n} \mathds{1} \mathds{1}^\top
+    =
+    J
+    \\
     J^2
     =
     J J
-    =
+    & =
     \left[
         \frac{1}{n}
         \mathds{1} \mathds{1}^\top
@@ -159,10 +146,9 @@ Now, \( J \) is idempotent, since
     \mathds{1} \mathds{1}^\top
     =
     J
-\end{equation*}
-Now,
+\end{align*}
+Now, observe the following,
 \begin{align*}
-    \implies
     [A - J] \, e(k)
     & =
     [A - J] \, [I - J] \, x(k)
@@ -173,6 +159,15 @@ Now,
     =
     [A - J] \, x(k)
 \end{align*}
+
+and that
+\begin{equation*}
+    [I - J] A
+    =
+    A - J A
+    =
+    A - J
+\end{equation*}
 Thereby,
 \begin{align*}
     \implies
@@ -194,8 +189,6 @@ Thereby,
     +
     [I - J] \left[ u(k + 1) - u(k) \right]
 \end{align*}
-
-Hence,
 \begin{equation*}
     \boxed{
         \therefore

@@ -76,3 +76,55 @@ and that
         I - \frac{1}{2} (e_i - e_j) {(e_i - e_j)}^\top
     }
 \end{align*}
+
+\subsection*{(b)}
+
+Consider the following,
+\begin{equation*}
+    \mathds{1}^\top (e_i - e_j)
+    =
+    \mathds{1}^\top e_i - \mathds{1}^\top e_j
+    =
+    1 - 1
+    =
+    0
+    \implies
+    \mathds{1}^\top (e_i - e_j) {(e_i - e_j)}^\top
+    =
+    0^\top,
+    \quad
+    \forall \, i, j \in V
+\end{equation*}
+\begin{align*}
+    \implies
+    \mathds{1}^\top x(k + 1)
+    & =
+    \mathds{1}^\top [A_{ij} \, x(k)]
+    =
+    \mathds{1}^\top \left[ \left[ I - \frac{1}{2} (e_i - e_j) {(e_i - e_j)}^\top \right] x(k) \right]
+    \\ & =
+    \mathds{1}^\top x(k)
+    -
+    \frac{1}{2}
+    \mathds{1}^\top (e_i - e_j) {(e_i - e_j)}^\top x(k)
+    =
+    \mathds{1}^\top x(k)
+    -
+    \frac{1}{2}
+    \cancel{
+        0^\top x(k)
+    }
+    =
+    \mathds{1}^\top x(k)
+\end{align*}
+
+Thereby, the average at each step satisfies
+\begin{equation*}
+    \frac{1}{n}
+    \mathds{1}^\top x(k + 1)
+    =
+    \frac{1}{n}
+    \mathds{1}^\top x(k)
+\end{equation*}
+
+Hence, the \underline{average is invariant for every sample path}.

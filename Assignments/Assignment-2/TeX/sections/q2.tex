@@ -13,7 +13,7 @@ Assume that $A$ is doubly stochastic and
     \item[(a)] Show that the average of the agents' estimates $x(k)$ is equal to the average of the reference signals $u(k)$ at every time $k \in \mathbb{N}_{0}$.
     \item[(b)] Define the disagreement vector
         \[
-            e(k):=(I-J) x(k), \quad J:=\frac{1}{n} \mathds{1}^{\top} .
+            e(k):=(I-J) x(k), \quad J:=\frac{1}{n} \mathds{1} \mathds{1}^{\top} .
         \]
         Show that
         \[
@@ -94,5 +94,116 @@ Hence, we have that
         \mathds{1}^\top u(k),
         \quad
         \forall k \in \mathbb{N}_0
+    }
+\end{equation*}
+
+\subsubsection*{(b)}
+
+Now,
+\begin{equation*}
+    \implies
+    [I - J] A
+    =
+    A
+    -
+    J A
+    =
+    A
+    -
+    \frac{1}{n} \mathds{1} \underbrace{ \mathds{1}^\top A }_{= \mathds{1}^\top}
+    =
+    A
+    -
+    \frac{1}{n} \mathds{1} \mathds{1}^\top
+    =
+    A
+    -
+    J
+\end{equation*}
+\begin{equation*}
+    \implies
+    A J
+    =
+    A \left[ \frac{1}{n} \mathds{1} \mathds{1}^\top \right]
+    =
+    \frac{1}{n}
+    \underbrace{ A \mathds{1} }_{= \mathds{1}} \mathds{1}^\top
+    =
+    \frac{1}{n} \mathds{1} \mathds{1}^\top
+    =
+    J
+\end{equation*}
+Now, \( J \) is idempotent, since
+\begin{equation*}
+    \implies
+    J^2
+    =
+    J J
+    =
+    \left[
+        \frac{1}{n}
+        \mathds{1} \mathds{1}^\top
+    \right]
+    \left[
+        \frac{1}{n}
+        \mathds{1} \mathds{1}^\top
+    \right]
+    =
+    \frac{1}{n^2}
+    \mathds{1} \underbrace{ \mathds{1}^\top \mathds{1} }_{= n} \mathds{1}^\top
+    =
+    \frac{n}{n^2}
+    \mathds{1} \mathds{1}^\top
+    =
+    \frac{1}{n}
+    \mathds{1} \mathds{1}^\top
+    =
+    J
+\end{equation*}
+Now,
+\begin{align*}
+    \implies
+    [A - J] \, e(k)
+    & =
+    [A - J] \, [I - J] \, x(k)
+    =
+    \left[ A - J - \underbrace{ A J }_{= J} + \underbrace{ J^2 }_{= J} \right] \, x(k)
+    \\ & =
+    [A - \cancel{J} - J + \cancel{J}] \, x(k)
+    =
+    [A - J] \, x(k)
+\end{align*}
+Thereby,
+\begin{align*}
+    \implies
+    e(k + 1)
+    & =
+    [I - J] x(k + 1)
+    =
+    [I - J] \left[ A \, x(k) + u(k + 1) - u(k) \right]
+    \\ & =
+    \underbrace{ [I - J] A }_{= A - J} \, x(k)
+    +
+    [I - J] \left[ u(k + 1) - u(k) \right]
+    \\ & =
+    [A - J] \, x(k)
+    +
+    [I - J] \left[ u(k + 1) - u(k) \right]
+    \\ & =
+    [A - J] \, e(k)
+    +
+    [I - J] \left[ u(k + 1) - u(k) \right]
+\end{align*}
+
+Hence,
+\begin{equation*}
+    \boxed{
+        \therefore
+        \quad
+        e(k + 1)
+        =
+        [A - J] \, e(k)
+        +
+        [I - J] \left[ u(k + 1) - u(k) \right]
     }
 \end{equation*}

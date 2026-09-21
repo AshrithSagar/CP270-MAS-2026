@@ -56,3 +56,103 @@ Define
 \end{itemize}
 
 \subsection*{Solution}
+
+\subsubsection*{(a)}
+
+Define the \( \operatorname{sign}(\cdot) \) function for \( s \in \mathbb{R} \setminus \{ 0 \} \) as
+\begin{equation*}
+    \operatorname{sign}(s)
+    \triangleq
+    \frac{s}{\vert s \vert}
+    =
+    \frac{\vert s \vert}{s}
+    =
+    \begin{cases}
+        +1, & \text{if } s > 0 \\
+        -1, & \text{if } s < 0
+    \end{cases}
+\end{equation*}
+Now, observe that
+\begin{equation*}
+    s_i s_j
+    =
+    \begin{cases}
+        (+1)(+1), & \text{if } i \in V_+, \; j \in V_+ \\
+        (-1)(+1), & \text{if } i \in V_-, \; j \in V_+ \\
+        (+1)(-1), & \text{if } i \in V_+, \; j \in V_- \\
+        (-1)(-1), & \text{if } i \in V_-, \; j \in V_-
+    \end{cases}
+    =
+    \begin{cases}
+        +1, & \text{if } i, j \in V_+ \text{ or } i, j \in V_- \\
+        -1, & \text{if } i \in V_+, \; j \in V_- \text{ or } i \in V_-, \; j \in V_+ \\
+    \end{cases}
+\end{equation*}
+and since the graph is structurally balanced, we have that, for \( a_{ij} \neq 0 \),
+\begin{align*}
+    &
+    \begin{cases}
+        \text{if } i, j \in V_+ \text{ or } i, j \in V_-
+        &
+        \implies
+        a_{ij}
+        >
+        0
+        \implies
+        \operatorname{sign}(a_{ij})
+        =
+        +1
+        \\
+        \text{if } i \in V_+, \; j \in V_- \text{ or } i \in V_-, \; j \in V_+
+        &
+        \implies
+        a_{ij}
+        <
+        0
+        \implies
+        \operatorname{sign}(a_{ij})
+        =
+        -1
+    \end{cases}
+    \\ &
+    \implies
+    \operatorname{sign}(a_{ij})
+    =
+    \begin{cases}
+        +1, & \text{if } i, j \in V_+ \text{ or } i, j \in V_- \\
+        -1, & \text{if } i \in V_+, \; j \in V_- \text{ or } i \in V_-, \; j \in V_+ \\
+    \end{cases}
+\end{align*}
+Thereby, we have that, for \( a_{ij} \neq 0 \),
+\begin{equation*}
+    \implies
+    s_i s_j
+    =
+    \operatorname{sign}(a_{ij})
+    =
+    \frac{\vert a_{ij} \vert}{a_{ij}}
+    \implies
+    s_i a_{ij} s_j
+    =
+    \vert a_{ij} \vert
+\end{equation*}
+For \( a_{ij} = 0 \), we have \(
+    s_i a_{ij} s_j
+    =
+    0
+    =
+    \vert a_{ij} \vert
+\).
+Hence,
+\begin{equation*}
+    \therefore
+    \quad
+    \boxed{
+        s_i a_{ij} s_j
+        =
+        \vert a_{ij} \vert
+    },
+    \quad
+    \forall i, j \in V
+\end{equation*}
+With \( B \triangleq S A S \), we can see that the elements of \( B \) are given by \( b_{ij} = s_i a_{ij} s_j = \vert a_{ij} \vert \), and since \( \sum_{j = 1}^{n} \vert a_{ij} \vert = 1 \), we have that \underline{\( B \) is a non-nonnegative row stochastic matrix}.

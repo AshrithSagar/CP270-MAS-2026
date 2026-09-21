@@ -196,3 +196,122 @@ Thereby,
         [I - J] \left[ u(k + 1) - u(k) \right]
     }
 \end{equation*}
+
+\subsubsection*{(c)}
+
+\begin{align*}
+    \because
+    \quad
+    e(k + 1)
+    & =
+    [A - J] \, e(k)
+    +
+    [I - J] \left[ u(k + 1) - u(k) \right]
+    \\
+    \implies
+    {\Vert e(k + 1) \Vert}_2
+    & \leq
+    {\Vert [A - J] \, e(k) \Vert}_2
+    +
+    {\Vert [I - J] \left[ u(k + 1) - u(k) \right] \Vert}_2
+    \tag{Triangle inequality}
+    \\ & \leq
+    {\Vert A - J \Vert}_2 \, {\Vert e(k) \Vert}_2
+    +
+    \delta
+    \tag{Sub-multiplicative norm \( {\Vert \cdot \Vert}_{2} \)}
+    \\ & =
+    \rho \, {\Vert e(k) \Vert}_2
+    +
+    \delta
+    \\
+    \therefore
+    \quad
+    &
+    {\Vert e(k + 1) \Vert}_2
+    \leq
+    \rho \, {\Vert e(k) \Vert}_2
+    +
+    \delta,
+    \quad
+    \forall k \in \mathbb{N}_0
+\end{align*}
+Recursively applying this inequality to itself, we get that
+\begin{align*}
+    \implies
+    {\Vert e(k) \Vert}_2
+    & \leq
+    \rho \, {\Vert e(k - 1) \Vert}_2
+    +
+    \delta
+    \leq
+    \rho \big[ \rho \, {\Vert e(k - 2) \Vert}_2 + \delta \big]
+    +
+    \delta
+    =
+    \rho^2 {\Vert e(k - 2) \Vert}_2
+    +
+    \rho \delta
+    +
+    \delta
+    \\ & \leq
+    \rho^2 \big[ \rho \, {\Vert e(k - 3) \Vert}_2 + \delta \big]
+    +
+    \rho \delta
+    +
+    \delta
+    =
+    \rho^3 {\Vert e(k - 3) \Vert}_2
+    +
+    \rho^2 \delta
+    +
+    \rho \delta
+    +
+    \delta
+    \\ &
+    \quad
+    \vdots
+    \\
+    \therefore
+    &
+    \quad
+    \boxed{
+        {\Vert e(k) \Vert}_2
+        \leq
+        \rho^k {\Vert e(0) \Vert}_2
+        +
+        \delta \sum_{l = 0}^{k - 1} \rho^l
+    }
+    =
+    \rho^k {\Vert e(0) \Vert}_2
+    +
+    \delta \frac{1 - \rho^k}{1 - \rho},
+    \quad
+    \forall k \in \mathbb{N}_0
+\end{align*}
+
+Since \( \rho < 1 \), we have
+\begin{equation*}
+    \implies
+    \limsup_{k \to \infty}
+    {\Vert e(k) \Vert}_2
+    \leq
+    \lim_{k \to \infty}
+    \left[
+        \rho^k {\Vert e(0) \Vert}_2
+        +
+        \delta \frac{1 - \rho^k}{1 - \rho}
+    \right]
+    =
+    \frac{\delta}{1 - \rho}
+\end{equation*}
+\begin{equation*}
+    \therefore
+    \quad
+    \boxed{
+        \limsup_{k \to \infty}
+        {\Vert e(k) \Vert}_2
+        \leq
+        \frac{\delta}{1 - \rho}
+    }
+\end{equation*}

@@ -73,3 +73,65 @@ and the central server model updates as
         \frac{\eta}{m} \sum_{i = 1}^{m} H_i a_i
     }
 \end{equation*}
+
+\subsubsection*{(b)}
+
+The fixed point \( y^\ast \) of the above central server model update is given by
+\begin{equation*}
+    y^\ast
+    =
+    M y^\ast
+    +
+    c
+    \implies
+    y^\ast
+    =
+    \left[ I - \frac{\eta}{m} \sum_{i = 1}^{m} H_i \right] y^\ast
+    +
+    \frac{\eta}{m} \sum_{i = 1}^{m} H_i a_i
+    \implies
+    \boxed{
+        y^\ast
+        =
+        {\left[ \sum_{i = 1}^{m} H_i \right]}^{-1}
+        \left[ \sum_{i = 1}^{m} H_i a_i \right]
+    }
+\end{equation*}
+For the minimiser \( x^\ast \) of \( F(x) \triangleq \sum_{i} f_i(x) \), we have the gradient of \( F(x) \) as
+\begin{equation*}
+    \nabla
+    F(x)
+    =
+    \nabla
+    \sum_{i = 1}^{m} f_i(x)
+    =
+    \sum_{i = 1}^{m} \nabla f_i(x)
+    =
+    \sum_{i = 1}^{m} H_i (x - a_i)
+\end{equation*}
+\begin{equation*}
+    \implies
+    \nabla
+    F(x^\ast)
+    =
+    0
+    \implies
+    \sum_{i = 1}^{m} H_i (x^\ast - a_i)
+    =
+    0
+    \implies
+    \sum_{i = 1}^{m} H_i x^\ast
+    =
+    \sum_{i = 1}^{m} H_i a_i
+\end{equation*}
+\begin{equation*}
+    \therefore
+    \quad
+    \boxed{
+        x^\ast
+        =
+        {\left[ \sum_{i = 1}^{m} H_i \right]}^{-1}
+        \left[ \sum_{i = 1}^{m} H_i a_i \right]
+    }
+\end{equation*}
+Hence, the fixed point \( y^\ast \) of \texttt{FedAvg} with local gradient descent on quadratic objectives exactly matches the global minimizer \( x^\ast \), i.e., \underline{\( y^\ast = x^\ast \)}.

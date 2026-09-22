@@ -209,19 +209,100 @@ The new server update is
     \right]
 \end{align*}
 and it's fixed point \( y^\ast \) is given by
-\begin{equation*}
-    y^\ast
+\begin{align*}
+    y^\ast(\alpha)
+    & =
+    {
+        \Bigg[
+            \alpha H_1
+            +
+            \underbrace{ \sum_{i = 2}^{m} H_i }_{\triangleq H_{-1}}
+        \Bigg]
+    }^{-1}
+    \Bigg[
+        \alpha H_1 a_1
+        +
+        \underbrace{ \sum_{i = 2}^{m} H_i a_i }_{\triangleq b}
+    \Bigg]
     =
     {
         \left[
             \alpha H_1
             +
-            \sum_{i = 2}^{m} H_i
+            H_{-1}
         \right]
     }^{-1}
     \left[
         \alpha H_1 a_1
         +
-        \sum_{i = 2}^{m} H_i a_i
+        b
     \right]
-\end{equation*}
+    \\ & =
+    {
+        \left[
+            \alpha H_1
+            +
+            H_{-1}
+        \right]
+    }^{-1}
+    \left[
+        (\alpha H_1 + H_{-1}) a_1
+        +
+        b
+        -
+        H_{-1} a_1
+    \right]
+    =
+    a_1
+    +
+    {
+        \left[
+            \alpha H_1
+            +
+            H_{-1}
+        \right]
+    }^{-1}
+    \left[
+        b
+        -
+        H_{-1} a_1
+    \right]
+\end{align*}
+\begin{align*}
+    \implies
+    f_1(y^\ast(\alpha))
+    & =
+    \frac{1}{2}
+    {[y^\ast(\alpha) - a_1]}^\top H_1 \, [y^\ast(\alpha) - a_1]
+    \\ & =
+    \frac{1}{2}
+    {\left[
+            {
+                \left[
+                    \alpha H_1
+                    +
+                    H_{-1}
+                \right]
+            }^{-1}
+            \left[
+                b
+                -
+                H_{-1} a_1
+            \right]
+    \right]}^\top
+    H_1
+    \left[
+        {
+            \left[
+                \alpha H_1
+                +
+                H_{-1}
+            \right]
+        }^{-1}
+        \left[
+            b
+            -
+            H_{-1} a_1
+        \right]
+    \right]
+\end{align*}

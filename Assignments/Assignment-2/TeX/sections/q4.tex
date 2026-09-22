@@ -135,3 +135,93 @@ For the minimiser \( x^\ast \) of \( F(x) \triangleq \sum_{i} f_i(x) \), we have
     }
 \end{equation*}
 Hence, the fixed point \( y^\ast \) of \texttt{FedAvg} with local gradient descent on quadratic objectives exactly matches the global minimizer \( x^\ast \), i.e., \underline{\( y^\ast = x^\ast \)}.
+
+\subsubsection*{(c)}
+
+For the minimiser \( x_i^\ast\) of a particular client \( i \in V \), we have
+\begin{equation*}
+    \nabla
+    f_i(x)
+    =
+    H_i (x - a_i)
+    \implies
+    \nabla
+    f_i(x_i^\ast)
+    =
+    0
+    \implies
+    H_i (x_i^\ast - a_i)
+    =
+    0
+    \implies
+    x_i^\ast = a_i
+\end{equation*}
+Since client 1 wants to push \( y(k + 1) \) towards \( x_1^\ast = a_1 \), thereby, one such possible way is for it to send a biased update \( \tilde{x}_1(k + 1) \) such that
+\begin{equation*}
+    \tilde{x}_1(k + 1)
+    =
+    y(k)
+    -
+    \eta \alpha H_1 (y(k) - a_1)
+\end{equation*}
+where \( \alpha > 1 \) is chosen as large as possible such that
+\begin{equation*}
+    {\Vert \tilde{x}_1(k + 1) - y(k) \Vert}_{2}
+    \leq
+    \tau(y(k))
+\end{equation*}
+holds, so that the central server doesn't reject it's update.
+The new server update is
+\begin{align*}
+    y(k + 1)
+    & =
+    \frac{1}{m} \left[
+        \tilde{x}_1(k + 1)
+        +
+        \sum_{i = 2}^{m} x_i(k + 1)
+    \right]
+    \\ & =
+    \frac{1}{m} [I - \eta \alpha H_1] \, y(k)
+    +
+    \frac{1}{m} \sum_{i = 2}^{m} [I - \eta H_i] \, y(k)
+    +
+    \frac{\eta \alpha}{m} H_1 a_1
+    +
+    \frac{\eta}{m} \sum_{i = 2}^{m} H_i a_i
+    \\ & =
+    \left[
+        I
+        -
+        \frac{\eta}{m}
+        \left[
+            \alpha H_1
+            +
+            \sum_{i = 2}^{m} H_i
+        \right]
+    \right]
+    y(k)
+    +
+    \frac{\eta}{m}
+    \left[
+        \alpha H_1 a_1
+        +
+        \sum_{i = 2}^{m} H_i a_i
+    \right]
+\end{align*}
+and it's fixed point \( y^\ast \) is given by
+\begin{equation*}
+    y^\ast
+    =
+    {
+        \left[
+            \alpha H_1
+            +
+            \sum_{i = 2}^{m} H_i
+        \right]
+    }^{-1}
+    \left[
+        \alpha H_1 a_1
+        +
+        \sum_{i = 2}^{m} H_i a_i
+    \right]
+\end{equation*}

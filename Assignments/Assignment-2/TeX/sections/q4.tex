@@ -23,3 +23,53 @@ At round $k+1$, every client starts with the common server model $y(k)=\frac{1}{
 \end{itemize}
 
 \subsection*{Solution}
+
+\subsubsection*{(a)}
+
+At round \( k + 1 \), the local updates are given by
+\begin{align*}
+    x_i(k + 1)
+    & =
+    y(k)
+    -
+    \eta \nabla f_i(y(k))
+    =
+    y(k)
+    -
+    \eta H_i (y(k) - a_i)
+    \\ & =
+    [I - \eta H_i] \, y(k)
+    +
+    \eta H_i a_i,
+    \quad
+    \forall i \in \{ 1, \dots, m \}
+\end{align*}
+and the central server model updates as
+\begin{equation*}
+    y(k + 1)
+    =
+    \frac{1}{m} \sum_{i = 1}^{m} x_i(k + 1)
+    =
+    \underbrace{ \frac{1}{m} \sum_{i = 1}^{m} [I - \eta H_i] }_{\triangleq M} \, y(k)
+    +
+    \underbrace{ \frac{\eta}{m} \sum_{i = 1}^{m} H_i a_i }_{\triangleq c}
+\end{equation*}
+\begin{equation*}
+    \therefore
+    \quad
+    \boxed{
+        y(k + 1)
+        =
+        M y(k)
+        +
+        c,
+        \quad
+        M
+        =
+        I - \frac{\eta}{m} \sum_{i = 1}^{m} H_i,
+        \quad
+        c
+        =
+        \frac{\eta}{m} \sum_{i = 1}^{m} H_i a_i
+    }
+\end{equation*}

@@ -514,3 +514,30 @@ Now, supposing there were no server safeguard constraints, we can calculate
 \end{equation*}
 Hence, without the server safeguard constraints, we would have that \( y^\ast \to a_1 \) as \( \alpha \to \infty \).
 Thereby, if the server didn't have the safeguard constraints, client 1 could hypothetically steer \( y \) to the minimiser of \( f_1 \).
+
+But since the server enforces the safeguard, we have
+\begin{equation*}
+    {\Vert \tilde{x}_1(k + 1) - y(k) \Vert}_{2}
+    \leq
+    \tau(y(k))
+    , \qquad
+    \tilde{x}_1(k + 1)
+    =
+    y(k)
+    -
+    \eta \alpha H_1 (y(k) - a_1)
+\end{equation*}
+\begin{equation*}
+    \implies
+    \alpha
+    \leq
+    \frac{
+        \tau(y(k))
+    }{
+        \eta \,
+        {\Vert H_1 (y(k) - a_1) \Vert}_{2}
+    }
+\end{equation*}
+and since \( \tau(y(k)) \) is finite, \( \alpha \) is strictly bounded above by a finite upper bound \( \alpha_{\max} < \infty \).
+Thereby, it is impossible to fully steer \( y^\ast \) to \( a_1 \) under the safeguard threshold (unless \( a_1 \) was already the global minimiser).
+Hence, client 1 can only achieve a partial shift towards the minimiser of \( f_1 \).

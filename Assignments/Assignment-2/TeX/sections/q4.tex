@@ -158,13 +158,15 @@ For the minimiser \( x_i^\ast\) of a particular client \( i \in V \), we have
 \end{equation*}
 Since client 1 wants to push \( y(k + 1) \) towards \( x_1^\ast = a_1 \), thereby, one such possible way is for it to send a biased update \( \tilde{x}_1(k + 1) \) such that
 \begin{equation*}
-    \tilde{x}_1(k + 1)
-    =
-    y(k)
-    -
-    \eta \alpha H_1 (y(k) - a_1)
+    \boxed{
+        \tilde{x}_1(k + 1)
+        =
+        y(k)
+        -
+        \eta \alpha H_1 (y(k) - a_1)
+    }
 \end{equation*}
-where \( \alpha > 1 \) is chosen as large as possible such that
+where \( \alpha \in \mathbb{R} \) is chosen as large as possible such that
 \begin{equation*}
     {\Vert \tilde{x}_1(k + 1) - y(k) \Vert}_{2}
     \leq
@@ -256,53 +258,195 @@ and it's fixed point \( y^\ast \) is given by
     a_1
     +
     {
-        \left[
-            \alpha H_1
-            +
-            H_{-1}
-        \right]
-    }^{-1}
-    \left[
-        b
-        -
-        H_{-1} a_1
-    \right]
-\end{align*}
-\begin{align*}
-    \implies
-    f_1(y^\ast(\alpha))
-    & =
-    \frac{1}{2}
-    {[y^\ast(\alpha) - a_1]}^\top H_1 \, [y^\ast(\alpha) - a_1]
-    \\ & =
-    \frac{1}{2}
-    {\left[
-            {
-                \left[
-                    \alpha H_1
-                    +
-                    H_{-1}
-                \right]
-            }^{-1}
-            \left[
-                b
-                -
-                H_{-1} a_1
-            \right]
-    \right]}^\top
-    H_1
-    \left[
-        {
+        \underbrace{
             \left[
                 \alpha H_1
                 +
                 H_{-1}
             \right]
-        }^{-1}
+        }_{\triangleq P(\alpha)}
+    }^{-1}
+    \underbrace{
         \left[
             b
             -
             H_{-1} a_1
         \right]
-    \right]
+    }_{\triangleq v}
 \end{align*}
+\begin{equation*}
+    \implies
+    y^\ast(\alpha)
+    =
+    a_1
+    +
+    \left[ {P(\alpha)}^{-1} \right] v
+    \implies
+    y^\ast(\alpha)
+    -
+    a_1
+    =
+    \left[ {P(\alpha)}^{-1} \right] v
+\end{equation*}
+Since \( H_i \succ 0, \forall i \in \{ 1, \dots, m \} \), it follows that \( H_{-1} \succ 0 \).
+For \( \alpha \geq 0 \), we have that \( P(\alpha) \succ 0 \).
+Now,
+\begin{align*}
+    f_1(y^\ast(\alpha))
+    & =
+    \frac{1}{2}
+    {[y^\ast(\alpha) - a_1]}^\top H_1 \, [y^\ast(\alpha) - a_1]
+    =
+    \frac{1}{2}
+    {\Big[
+            \left[ {P(\alpha)}^{-1} \right] v
+    \Big]}^\top
+    H_1
+    \Big[
+        \left[ {P(\alpha)}^{-1} \right] v
+    \Big]
+    \\ & =
+    \frac{1}{2}
+    {v}^\top
+    \underbrace{
+        {\left[ {P(\alpha)}^{-1} \right]}^\top
+    }_{= \left[ {P(\alpha)}^{-1} \right]}
+    H_1
+    \left[ {P(\alpha)}^{-1} \right]
+    v
+    =
+    \frac{1}{2}
+    {v}^\top
+    \underbrace{
+        \left[ {P(\alpha)}^{-1} \right]
+        H_1
+        \left[ {P(\alpha)}^{-1} \right]
+    }_{\triangleq Q(\alpha)}
+    v
+\end{align*}
+\begin{equation*}
+    \implies
+    \frac{d}{d \alpha} f_1(y^\ast(\alpha))
+    =
+    \frac{1}{2}
+    {v}^\top
+    \left[
+        \frac{d}{d \alpha} Q(\alpha)
+    \right]
+    v
+\end{equation*}
+Now, with the matrix inverse derivative rule
+\begin{equation*}
+    \frac{d}{d t} \left[ {X(t)}^{-1} \right]
+    =
+    -
+    \left[ {X(t)}^{-1} \right]
+    \left[ \frac{d X(t)}{d t} \right]
+    \left[ {X(t)}^{-1} \right]
+\end{equation*}
+we have
+\begin{equation*}
+    \implies
+    \frac{d}{d \alpha} \left[ {P(\alpha)}^{-1} \right]
+    =
+    -
+    \left[ {P(\alpha)}^{-1} \right]
+    \left[ \frac{d P(\alpha)}{d \alpha} \right]
+    \left[ {P(\alpha)}^{-1} \right]
+    =
+    -
+    \left[ {P(\alpha)}^{-1} \right]
+    H_1
+    \left[ {P(\alpha)}^{-1} \right]
+\end{equation*}
+\begin{align*}
+    \implies
+    \frac{d}{d \alpha} Q(\alpha)
+    & =
+    \frac{d}{d \alpha}
+    \Big[
+        \left[ {P(\alpha)}^{-1} \right]
+        H_1
+        \left[ {P(\alpha)}^{-1} \right]
+    \Big]
+    \\ & =
+    \left[
+        \frac{d}{d \alpha} \left[ {P(\alpha)}^{-1} \right]
+    \right]
+    \Big[
+        H_1 \left[ {P(\alpha)}^{-1} \right]
+    \Big]
+    +
+    \left[ {P(\alpha)}^{-1} \right]
+    \left[
+        \frac{d}{d \alpha}
+        \Big[
+            H_1 \left[ {P(\alpha)}^{-1} \right]
+        \Big]
+    \right]
+    \\ & =
+    \left[
+        \frac{d}{d \alpha} \left[ {P(\alpha)}^{-1} \right]
+    \right]
+    H_1
+    \left[ {P(\alpha)}^{-1} \right]
+    +
+    \left[ {P(\alpha)}^{-1} \right]
+    H_1
+    \left[
+        \frac{d}{d \alpha} \left[ {P(\alpha)}^{-1} \right]
+    \right]
+    \\ &
+    \!\!\!\!\!\!
+    =
+    -
+    \left[ {P(\alpha)}^{-1} \right]
+    H_1
+    \left[ {P(\alpha)}^{-1} \right]
+    H_1
+    \left[ {P(\alpha)}^{-1} \right]
+    -
+    \left[ {P(\alpha)}^{-1} \right]
+    H_1
+    \left[ {P(\alpha)}^{-1} \right]
+    H_1
+    \left[ {P(\alpha)}^{-1} \right]
+    \\ & =
+    -2
+    \underbrace{
+        \left[ {P(\alpha)}^{-1} \right]
+        H_1
+    }
+    \underbrace{
+        \left[ {P(\alpha)}^{-1} \right]
+        H_1
+    }
+    \left[ {P(\alpha)}^{-1} \right]
+    =
+    -2
+    {\Big[
+            \left[ {P(\alpha)}^{-1} \right]
+            H_1
+    \Big]}^{2}
+    \left[ {P(\alpha)}^{-1} \right]
+\end{align*}
+Finally,
+\begin{equation*}
+    \implies
+    \frac{d}{d \alpha} Q(\alpha)
+    \prec
+    0
+    \implies
+    \frac{d}{d \alpha} f_1(y^\ast(\alpha))
+    \prec
+    0
+\end{equation*}
+\begin{equation*}
+    \implies
+    f_1(y^\ast(\alpha))
+    <
+    f_1(y^\ast(1)),
+    \quad
+    \forall \alpha > 1
+\end{equation*}
+Hence, the above method achieves a lower value of \( f_1 \) than the method in the base problem.

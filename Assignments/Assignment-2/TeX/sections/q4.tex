@@ -450,3 +450,67 @@ Finally,
     \forall \alpha > 1
 \end{equation*}
 Hence, the above method achieves a lower value of \( f_1 \) than the method in the base problem.
+
+\newpage
+Now, supposing there were no server safeguard constraints, we can calculate
+\begin{equation*}
+    y^\ast(\infty)
+    =
+    \lim_{\alpha \to \infty}
+    \Big[
+        a_1
+        +
+        \left[ {P(\alpha)}^{-1} \right] v
+    \Big]
+    =
+    a_1
+    +
+    \left[
+        \lim_{\alpha \to \infty}
+        \left[ {P(\alpha)}^{-1} \right]
+    \right]
+    v
+\end{equation*}
+\begin{align*}
+    \implies
+    \lim_{\alpha \to \infty}
+    \left[ {P(\alpha)}^{-1} \right]
+    & =
+    \lim_{\alpha \to \infty}
+    {\left[
+            \alpha H_1
+            +
+            H_{-1}
+    \right]}^{-1}
+    =
+    \lim_{\alpha \to \infty}
+    {\Bigg[
+            \alpha
+            \left[
+                H_1
+                +
+                \frac{1}{\alpha}
+                H_{-1}
+            \right]
+    \Bigg]}^{-1}
+    \\ & =
+    \lim_{\alpha \to \infty}
+    \frac{1}{\alpha}
+    {\left[
+            H_1
+            +
+            \frac{1}{\alpha}
+            H_{-1}
+    \right]}^{-1}
+    =
+    0
+\end{align*}
+\begin{equation*}
+    \therefore
+    \quad
+    y^\ast(\infty)
+    =
+    a_1
+\end{equation*}
+Hence, without the server safeguard constraints, we would have that \( y^\ast \to a_1 \) as \( \alpha \to \infty \).
+Thereby, if the server didn't have the safeguard constraints, client 1 could hypothetically steer \( y \) to the minimiser of \( f_1 \).

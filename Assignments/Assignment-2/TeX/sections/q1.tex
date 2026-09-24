@@ -392,3 +392,163 @@ Now,
         x(k)
     }
 \end{equation*}
+
+\subsection*{(d)}
+
+Now,
+\begin{equation*}
+    \because
+    L \mathds{1}
+    =
+    0
+    \implies
+    {\left[ \bar{x} \mathds{1} \right]}^\top
+    L \,
+    \left[ \bar{x} \mathds{1} \right]
+    =
+    0
+\end{equation*}
+\begin{equation*}
+    \implies
+    {x(k)}^\top
+    L \,
+    x(k)
+    =
+    {\left[ x(k) - \bar{x} \mathds{1} \right]}^\top
+    L \,
+    \left[ x(k) - \bar{x} \mathds{1} \right]
+\end{equation*}
+and by the Rayleigh Quotient property for symmetric Laplacian matrices, we have that
+\begin{equation*}
+    z^\top L z
+    \geq
+    \lambda_2(L) \;
+    {\Vert z \Vert}^2,
+    \quad
+    \forall z \in \mathbb{R}^n
+\end{equation*}
+Taking \( z = x(k) - \bar{x} \mathds{1} \), we have
+\begin{equation*}
+    \implies
+    {\left[ x(k) - \bar{x} \mathds{1} \right]}^\top
+    L \,
+    \left[ x(k) - \bar{x} \mathds{1} \right]
+    \geq
+    \lambda_2(L) \;
+    {\Vert x(k) - \bar{x} \mathds{1} \Vert}^2
+    =
+    \lambda_2(L) \; V(k)
+\end{equation*}
+and thereby, from part (c), we get
+\begin{align*}
+    \implies
+    \mathbb{E} \left[ V(k + 1) \mid x(k) \right]
+    & =
+    V(k)
+    -
+    \frac{1}{2 \vert E \vert}
+    {x(k)}^\top
+    L \,
+    x(k)
+    \\ & \leq
+    V(k)
+    -
+    \frac{1}{2 \vert E \vert}
+    \lambda_2(L) \; V(k)
+    =
+    \left[
+        1
+        -
+        \frac{\lambda_2(L)}{2 \vert E \vert}
+    \right]
+    V(k)
+\end{align*}
+Taking total expectation on both sides, and by the law of total expectation, we get that
+\begin{align*}
+    \implies
+    \mathbb{E} \Big[
+        \mathbb{E} \left[ V(k + 1) \mid x(k) \right]
+    \Big]
+    & \leq
+    \mathbb{E} \left[
+        \left[
+            1
+            -
+            \frac{\lambda_2(L)}{2 \vert E \vert}
+        \right]
+        V(k)
+    \right]
+    \\
+    \implies
+    \mathbb{E}[V(k + 1)]
+    & \leq
+    \underbrace{
+        \left[
+            1
+            -
+            \frac{\lambda_2(L)}{2 \vert E \vert}
+        \right]
+    }_{\triangleq \rho}
+    \mathbb{E}[V(k)]
+    \\
+    \implies
+    \mathbb{E}[V(k + 1)]
+    & \leq
+    \rho \;
+    \mathbb{E}[V(k)]
+    \\
+    \implies
+    \mathbb{E}[V(k)]
+    & \leq
+    \rho^k \;
+    \mathbb{E}[V(0)]
+    \\
+    \therefore
+    \quad
+    \mathbb{E}[V(k)]
+    & \leq
+    \rho^k \;
+    V(0),
+    \quad
+    \forall k \in \mathbb{N}_0
+\end{align*}
+Since \( G \) is connected, we have that \( \lambda_2(L) > 0 \), and
+\begin{equation*}
+    \lambda_2(L)
+    \leq
+    \lambda_{\max}(L)
+    \leq
+    2 d_{\max}
+    \leq
+    2 (n - 1)
+    \leq
+    2 \vert E \vert
+    \implies
+    \frac{\lambda_2(L)}{2 \vert E \vert}
+    \leq
+    1
+    \implies
+    0
+    <
+    1
+    -
+    \frac{\lambda_2(L)}{2 \vert E \vert}
+    <
+    1
+\end{equation*}
+where \( d_{\max} \) is the maximum degree over all vertices.
+
+Taking \( k \to \infty \), we get
+\begin{equation*}
+    \implies
+    \lim_{k \to \infty}
+    \mathbb{E}[V(k)]
+    \leq
+    \lim_{k \to \infty}
+    \rho^k \;
+    V(0)
+    =
+    0
+\end{equation*}
+
+Hence, \underline{\( \mathbb{E}[V(k)] \) converges to 0 exponentially fast}.

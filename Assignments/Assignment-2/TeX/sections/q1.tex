@@ -128,3 +128,267 @@ Thereby, the average at each step satisfies
 \end{equation*}
 
 Hence, the \underline{average is invariant for every sample path}.
+
+\subsection*{(c)}
+
+Let \(
+    J
+    \triangleq
+    \frac{1}{n} \mathds{1} \mathds{1}^\top
+\), then we have that
+\begin{equation*}
+    \because
+    \bar{x}
+    =
+    \frac{1}{n} \mathds{1}^\top x(k)
+    \implies
+    \bar{x} \mathds{1}
+    =
+    \frac{1}{n} \mathds{1} \mathds{1}^\top x(k)
+    =
+    J x(k)
+\end{equation*}
+Note that,
+\begin{equation*}
+    J^2
+    =
+    J J
+    =
+    \left[
+        \frac{1}{n}
+        \mathds{1} \mathds{1}^\top
+    \right]
+    \left[
+        \frac{1}{n}
+        \mathds{1} \mathds{1}^\top
+    \right]
+    =
+    \frac{1}{n^2}
+    \mathds{1} \underbrace{ \mathds{1}^\top \mathds{1} }_{= n} \mathds{1}^\top
+    =
+    \frac{n}{n^2}
+    \mathds{1} \mathds{1}^\top
+    =
+    \frac{1}{n}
+    \mathds{1} \mathds{1}^\top
+    =
+    J
+\end{equation*}
+Now,
+\begin{align*}
+    \implies
+    V(k)
+    & =
+    {\Vert x(k) - \bar{x} \mathds{1} \Vert}^{2}
+    =
+    {\Vert [I - J] \, x(k) \Vert}^{2}
+    =
+    {\big[ [I - J] \, x(k) \big]}^\top
+    \big[ [I - J] \, x(k) \big]
+    \\ & =
+    {x(k)}^\top
+    {[I - J]}^2
+    x(k)
+    =
+    {x(k)}^\top
+    [I - 2J + \underbrace{ J^2 }_{= J}]
+    x(k)
+    =
+    {x(k)}^\top
+    [I - 2J + J]
+    x(k)
+\end{align*}
+\begin{equation*}
+    \therefore
+    V(k)
+    =
+    {x(k)}^\top
+    [I - J]
+    x(k)
+\end{equation*}
+Now,
+\begin{align*}
+    \implies
+    V(k + 1)
+    & =
+    {x(k + 1)}^\top
+    [I - J]
+    x(k + 1)
+    =
+    {\left[ A_{ij} x(k) \right]}^\top
+    [I - J]
+    \left[ A_{ij} x(k) \right]
+    \\ & =
+    {x(k)}^\top
+    {A_{ij}}^\top
+    [I - J]
+    A_{ij}
+    x(k)
+    =
+    {x(k)}^\top
+    A_{ij}
+    [I - J]
+    A_{ij}
+    x(k)
+    \\
+    \implies
+    A_{ij}
+    [I - J]
+    A_{ij}
+    & =
+    [A_{ij} - A_{ij} J]
+    A_{ij}
+    =
+    [A_{ij} - J]
+    A_{ij}
+    =
+    A_{ij}^2 - J A_{ij}
+    =
+    A_{ij}^2 - J
+    =
+    A_{ij} - J
+    \\
+    \implies
+    V(k + 1)
+    & =
+    {x(k)}^\top
+    [A_{ij} - J]
+    x(k)
+\end{align*}
+Now, note that the graph Laplacian \( L \) satisfies
+\begin{equation*}
+    L
+    =
+    \sum_{\{ i, j \} \in E}
+    (e_i - e_j) {(e_i - e_j)}^\top
+\end{equation*}
+Now,
+\begin{align*}
+    \mathbb{E}[A_{ij} \mid x(k)]
+    & =
+    \frac{1}{\vert E \vert}
+    \sum_{\{ i, j \} \in E}
+    A_{ij}
+    =
+    \frac{1}{\vert E \vert}
+    \sum_{\{ i, j \} \in E}
+    \left[
+        I - \frac{1}{2} (e_i - e_j) {(e_i - e_j)}^\top
+    \right]
+    \\ & =
+    \frac{1}{\cancel{ \vert E \vert }}
+    \big[ \cancel{ \vert E \vert } I \big]
+    -
+    \frac{1}{2 \vert E \vert}
+    \sum_{\{ i, j \} \in E}
+    (e_i - e_j) {(e_i - e_j)}^\top
+    =
+    I
+    -
+    \frac{1}{2 \vert E \vert} L
+\end{align*}
+\begin{align*}
+    \implies
+    \mathbb{E} \left[ V(k + 1) \mid x(k) \right]
+    & =
+    \mathbb{E} \left[
+        {x(k)}^\top
+        [A_{ij} - J]
+        x(k)
+        \;\Big|\;
+        x(k)
+    \right]
+    =
+    {x(k)}^\top
+    \mathbb{E} \left[
+        A_{ij} - J
+        \;\big|\;
+        x(k)
+    \right]
+    x(k)
+    \\ & =
+    {x(k)}^\top
+    \mathbb{E} \left[
+        A_{ij}
+        \;\big|\;
+        x(k)
+    \right]
+    x(k)
+    -
+    {x(k)}^\top
+    \mathbb{E} \left[
+        J
+        \;\big|\;
+        x(k)
+    \right]
+    x(k)
+    \\ & =
+    {x(k)}^\top
+    \left[
+        I
+        -
+        \frac{1}{2 \vert E \vert} L
+    \right]
+    x(k)
+    -
+    {x(k)}^\top
+    J
+    x(k)
+    \\ & =
+    {x(k)}^\top
+    \left[
+        I
+        -
+        \frac{1}{2 \vert E \vert} L
+        -
+        J
+    \right]
+    x(k)
+    =
+    {x(k)}^\top
+    \left[
+        I
+        -
+        J
+        -
+        \frac{1}{2 \vert E \vert} L
+    \right]
+    x(k)
+    \\ & =
+    \underbrace{
+        {x(k)}^\top
+        \left[
+            I
+            -
+            J
+        \right]
+        x(k)
+    }_{= V(k)}
+    -
+    {x(k)}^\top
+    \left[
+        \frac{1}{2 \vert E \vert} L
+    \right]
+    x(k)
+    \\ & =
+    V(k)
+    -
+    \frac{1}{2 \vert E \vert}
+    {x(k)}^\top
+    L \,
+    x(k)
+\end{align*}
+\begin{equation*}
+    \therefore
+    \quad
+    \boxed{
+        \mathbb{E} \left[ V(k + 1) \mid x(k) \right]
+        =
+        V(k)
+        -
+        \frac{1}{2 \vert E \vert}
+        {x(k)}^\top
+        L \,
+        x(k)
+    }
+\end{equation*}

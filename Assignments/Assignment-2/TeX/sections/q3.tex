@@ -123,7 +123,7 @@ and since the graph is structurally balanced, we have that, for \( a_{ij} \neq 0
         -1, & \text{if } i \in V_+, \; j \in V_- \text{ or } i \in V_-, \; j \in V_+ \\
     \end{cases}
 \end{align*}
-Thereby, we have that, for \( a_{ij} \neq 0 \),
+Thereby, comparing the above expressions, we have that, for \( a_{ij} \neq 0 \),
 \begin{equation*}
     \implies
     s_i s_j
@@ -142,7 +142,7 @@ For \( a_{ij} = 0 \), we have \(
     0
     =
     \vert a_{ij} \vert
-\).
+\), that holds trivially.
 Hence,
 \begin{equation*}
     \therefore
@@ -155,11 +155,12 @@ Hence,
     \quad
     \forall i, j \in V
 \end{equation*}
-With \( B \triangleq S A S \), we can see that the elements of \( B \) are given by \( b_{ij} = s_i a_{ij} s_j = \vert a_{ij} \vert \), and since \( \sum_{j = 1}^{n} \vert a_{ij} \vert = 1 \), we have that \underline{\( B \) is a non-negative row stochastic matrix}.
+With \( B \triangleq S A S \), we can see that the elements of \( B \) are given by \( b_{ij} = s_i a_{ij} s_j \), and from above, we get that \( b_{ij} = \vert a_{ij} \vert \), thereby \( b_{ij} \geq 0, \; \forall i, j \in V \).
+Since \( \sum_{j = 1}^{n} b_{ij} = \sum_{j = 1}^{n} \vert a_{ij} \vert = 1 \), we have that \underline{\( B \) is a non-negative row stochastic matrix}.
 
 \subsubsection*{(b)}
 
-Note that \( S^2 = S S = I \), thereby \( S^{-1} = S \), since
+Note that
 \begin{equation*}
     S^2
     =
@@ -173,6 +174,7 @@ Note that \( S^2 = S S = I \), thereby \( S^{-1} = S \), since
     =
     I
 \end{equation*}
+thereby, we get that \( S^{-1} = S \).
 Now,
 \begin{equation*}
     z(k + 1)
@@ -186,18 +188,24 @@ Now,
     \underbrace{ S A S }_{= B} \underbrace{ S x(k) }_{= z(k)}
     =
     B z(k)
+    \,\,
+    \therefore
+    \boxed{
+        z(k + 1)
+        =
+        B z(k)
+    }
 \end{equation*}
 
 \subsubsection*{(c)}
 
-Since \( B \) is a non-negative row stochastic matrix with a globally reachable node and aperiodic structure, we have that
+Since \( B \) is a non-negative row stochastic matrix with a globally reachable node and aperiodic structure, we know that
 \begin{equation*}
     \lim_{k \to \infty} B^k
     =
     \mathds{1} \omega^\top
 \end{equation*}
-where \( \omega^\top \) is some non-negative left eigenvector of \( B \), and satisfying \( \mathds{1}^\top \omega = 1 \).
-
+where \( \omega \) is the non-negative left eigenvector of \( B \) corresponding to the eigenvalue 1, and satisfying \( \mathds{1}^\top \omega = 1 \).
 Thereby,
 \begin{equation*}
     \implies
@@ -221,7 +229,6 @@ Thereby,
     =
     S \mathds{1} \omega^\top S x(0)
 \end{equation*}
-
 Let \(
     s
     \triangleq

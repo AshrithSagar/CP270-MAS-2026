@@ -155,7 +155,7 @@ Hence,
     \quad
     \forall i, j \in V
 \end{equation*}
-With \( B \triangleq S A S \), we can see that the elements of \( B \) are given by \( b_{ij} = s_i a_{ij} s_j = \vert a_{ij} \vert \), and since \( \sum_{j = 1}^{n} \vert a_{ij} \vert = 1 \), we have that \underline{\( B \) is a non-nonnegative row stochastic matrix}.
+With \( B \triangleq S A S \), we can see that the elements of \( B \) are given by \( b_{ij} = s_i a_{ij} s_j = \vert a_{ij} \vert \), and since \( \sum_{j = 1}^{n} \vert a_{ij} \vert = 1 \), we have that \underline{\( B \) is a non-negative row stochastic matrix}.
 
 \subsubsection*{(b)}
 
@@ -186,4 +186,81 @@ Now,
     \underbrace{ S A S }_{= B} \underbrace{ S x(k) }_{= z(k)}
     =
     B z(k)
+\end{equation*}
+
+\subsubsection*{(c)}
+
+Since \( B \) is a non-negative row stochastic matrix with a globally reachable node and aperiodic structure, we have that
+\begin{equation*}
+    \lim_{k \to \infty} B^k
+    =
+    \mathds{1} \omega^\top
+\end{equation*}
+where \( \omega^\top \) is some non-negative left eigenvector of \( B \), and satisfying \( \mathds{1}^\top \omega = 1 \).
+
+Thereby,
+\begin{equation*}
+    \implies
+    \lim_{k \to \infty}
+    z(k)
+    =
+    \lim_{k \to \infty}
+    B^k z(0)
+    =
+    \mathds{1} \omega^\top z(0)
+\end{equation*}
+\begin{equation*}
+    \implies
+    \lim_{k \to \infty}
+    x(k)
+    =
+    \lim_{k \to \infty}
+    S z(k)
+    =
+    S \mathds{1} \omega^\top z(0)
+    =
+    S \mathds{1} \omega^\top S x(0)
+\end{equation*}
+
+Let \(
+    s
+    \triangleq
+    S \mathds{1}
+    =
+    {
+        \begin{bmatrix}
+            s_1 & s_2 & \dots & s_n
+        \end{bmatrix}
+    }^\top
+\)
+\begin{align*}
+    \implies
+    \lim_{k \to \infty}
+    x(k)
+    & =
+    s \omega^\top S x(0)
+    =
+    \left[ \omega^\top S x(0) \right]
+    s
+    \\
+    \implies
+    \lim_{k \to \infty}
+    x_i(k)
+    & =
+    \left[ \omega^\top S x(0) \right]
+    s_i
+    =
+    \begin{cases}
+        \omega^\top S x(0), & \text{if } i \in V_+ \\
+        -\omega^\top S x(0), & \text{if } i \in V_-
+    \end{cases}
+\end{align*}
+\begin{equation*}
+    \therefore
+    \quad
+    \boxed{
+        c
+        =
+        \omega^\top S x(0)
+    }
 \end{equation*}

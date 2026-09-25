@@ -541,3 +541,50 @@ But since the server enforces the safeguard, we have
 and since \( \tau(y(k)) \) is finite, \( \alpha \) is strictly bounded above by a finite upper bound \( \alpha_{\max} < \infty \).
 Thereby, it is impossible to fully steer \( y^\ast \) to \( a_1 \) under the safeguard threshold (unless \( a_1 \) was already the global minimiser).
 Hence, client 1 can only achieve a partial shift towards the minimiser of \( f_1 \).
+
+\newpage
+\paragraph{Simulations:}
+Random matrices and vectors were initialised for \( H_i \)'s and \( a_i \)'s, for \( m = 5 \) clients, with step size \( \eta = 0.05 \) and scaling multiplier \( \alpha = 2.5 \).
+The simulations were run for 150 rounds.
+
+\paragraph{Observations:}
+Effect of $\alpha$ on Fixed Point Drift: As $\alpha$ increases from $1$ to $\alpha_{\max}$, $y^*$ moves along a continuous path from the global minimizer $x^*$ toward $a_1$.
+
+\begin{figure}[h]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/4-1.png}
+        \caption{\scriptsize Comparison of final Client 1 loss $f_1(y_T)$ between Base FedAvg and Strategic FedAvg ($\alpha = 2.5$).}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/4-2.png}
+        \caption{\scriptsize Comparison of final distance $\|y_T - a_1\|_2$ to Client 1's minimizer.}
+    \end{minipage}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{figures/4-4.png}
+    \caption{\scriptsize Verification of the server safeguard threshold: update norm $\|x_1(k+1) - y(k)\|_2$ remains strictly within the accepted region across all rounds.}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{figures/4-3.png}
+    \caption{Server model trajectory $y(k)$ in 2D parameter space, showing convergence toward Client 1's target $a_1$.}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{figures/4-5.png}
+    \caption{Convergence profiles of $f_1(y_k)$, distance $\|y_k - a_1\|_2$, and gradient norm $\|\nabla f_1(y_k)\|_2$ over 150 communication rounds.}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{figures/4-6.png}
+    \caption{Sensitivity analysis of final convergence metrics across varying values of the strategic scaling factor $\alpha$.}
+\end{figure}

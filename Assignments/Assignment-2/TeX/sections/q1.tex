@@ -259,9 +259,29 @@ Now, note that the graph Laplacian \( L \) satisfies
 \begin{equation*}
     L
     =
+    D
+    -
+    A
+    =
+    \sum_{\{ i,j \} \in E}
+    \left[
+        e_i e_i^\top
+        +
+        e_j e_j^\top
+    \right]
+    -
+    \sum_{\{ i,j \} \in E}
+    \left[
+        e_i e_j^\top
+        +
+        e_j e_i^\top
+    \right]
+    =
     \sum_{\{ i, j \} \in E}
     (e_i - e_j) {(e_i - e_j)}^\top
 \end{equation*}
+where, for each vertex \( i \), the term \( e_i e_i^\top \) appears once for every edge incident to \( i \), and hence contributes \( \deg(i) \) to the \( (i, i) \)-entry, giving \( D \); similarly, each edge \( \{ i, j \} \) contributes \( -1 \) to the \( (i, j) \) and \( (j, i) \) entries, giving \( -A \).
+\\
 Now,
 \begin{align*}
     \mathbb{E}[A_{ij} \mid x(k)]

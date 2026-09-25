@@ -138,7 +138,7 @@ class FederatedSimulator[State]:
 
 
 @dataclass(frozen=True)
-class QuadraticObjective(Generic[N]):
+class QuadraticObjective(ObjectiveFunction[Vector[N]]):
     """Quadratic loss function f_i(x) = 0.5 * (x - a_i)^T H_i (x - a_i)."""
 
     hessian: Matrix[N]
@@ -153,7 +153,7 @@ class QuadraticObjective(Generic[N]):
 
 
 @dataclass
-class StandardGradientStrategy(Generic[N]):
+class StandardGradientStrategy(UpdateStrategy[Vector[N]]):
     """Unbiased local gradient descent step with encapsulated step_size."""
 
     step_size: Scalar = 0.05
@@ -168,7 +168,7 @@ class StandardGradientStrategy(Generic[N]):
 
 
 @dataclass
-class ScaledGradientStrategy(Generic[N]):
+class ScaledGradientStrategy(UpdateStrategy[Vector[N]]):
     """Strategy scaling steps based on a multiplier and threshold condition."""
 
     step_size: Scalar = 0.05
@@ -187,7 +187,7 @@ class ScaledGradientStrategy(Generic[N]):
 
 
 @dataclass
-class RelativeSafeguard[State: Vector[Any]]:
+class RelativeSafeguard[State: Vector[Any]](SafeguardRule[State]):
     """
     Validates updates against a dynamic threshold function threshold(y_k):
     Checks: ||x_i(k+1) - y(k)|| <= threshold(y(k))
@@ -205,7 +205,7 @@ class RelativeSafeguard[State: Vector[Any]]:
         return deviation <= allowed_threshold
 
 
-class MeanAggregator(Generic[N]):
+class MeanAggregator(AggregationStrategy[Vector[N]]):
     """Aggregates valid client updates via arithmetic mean."""
 
     def aggregate(
@@ -218,9 +218,9 @@ class MeanAggregator(Generic[N]):
             return Vector[N](np.mean(client_updates, axis=0))
 
         valid_updates = [
-            update
-            for update in client_updates
-            if safeguard.is_valid(current_state, update)
+            candidate_update
+            for candidate_update in client_updates
+            if safeguard.is_valid(current_state, candidate_update)
         ]
 
         if not valid_updates:
@@ -251,9 +251,10 @@ class ExperimentVisualizer:
         ylabel: str = r"$f_1(y)$",
     ) -> None:
         plt.figure(figsize=(9, 5))
-        for res in results:
-            plt.plot(res.history, label=res.label, color=res.color, linewidth=2)
-
+        for result in results:
+            plt.plot(
+                result.history, label=result.label, color=result.color, linewidth=2
+            )
         plt.title(title)
         plt.xlabel("Rounds")
         plt.ylabel(ylabel)

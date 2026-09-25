@@ -14,7 +14,7 @@ S. Sundaram and B. Gharesifard, ``Distributed Optimization Under Adversarial Nod
 
 \subsection*{Solution}
 
-\subsubsection*{(a) Summary}
+\subsubsection*{(a) Summary \cite{sundaram2019distributed}}
 
 \paragraph{1. Main Problem:}
 Solve $\min_{x \in \mathbb{R}^d} \sum_{i \in \mathcal{V}_{\text{norm}}} f_i(x)$ over a network graph $\mathcal{G}=(\mathcal{V},\mathcal{E})$, where normal agents $\mathcal{V}_{\text{norm}}$ hold local convex costs $f_i(x)$. An unknown subset of nodes $\mathcal{V}_{\text{adv}}$ are \textbf{malicious} (consistent corruption) or \textbf{Byzantine} (arbitrary/conflicting states) attempting to prevent convergence.

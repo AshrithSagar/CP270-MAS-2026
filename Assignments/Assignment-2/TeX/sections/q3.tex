@@ -197,6 +197,9 @@ Now,
     }
 \end{equation*}
 
+The matrix signature transformation $S$ flips the sign of agents in $V_-$.
+This cancels out all negative edge interactions, mapping the signed/antagonistic system directly to a standard non-negative consensus dynamics where all agents cooperatively reach agreement in $z$-coordinates.
+
 \subsubsection*{(c)}
 
 Since \( B \) is a non-negative row stochastic matrix with a globally reachable node and aperiodic structure, we know that
@@ -271,3 +274,6 @@ Let \(
         \omega^\top S x(0)
     }
 \end{equation*}
+
+Thereby, we can see that the network reaches bipartite/polarized consensus.
+Agents in $V_+$ converge to $+c$, while agents in $V_-$ converge to $-c$, exhibiting equal magnitude but opposite polarities.

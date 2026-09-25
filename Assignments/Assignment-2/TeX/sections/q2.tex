@@ -197,6 +197,9 @@ Thereby,
     }
 \end{equation*}
 
+The term $(I - J)(u(k+1) - u(k))$ acts as a driving disturbance input to the disagreement dynamics.
+Intuitively, when inputs $u(k)$ are slowly varying, $u(k+1) - u(k) \approx 0$, making the disturbance small and enabling the system to maintain a lower tracking error $\Vert{}e(k)\Vert{}_2$.
+
 \subsubsection*{(c)}
 
 \begin{align*}
@@ -315,3 +318,11 @@ Since \( \rho < 1 \), we have
         \frac{\delta}{1 - \rho}
     }
 \end{equation*}
+
+Interpretation of the roles of the parameters in this bound:
+\begin{itemize}
+    \item $\delta$ represents the rate of variation/noise in reference signals.\\
+        Smaller $\delta$ leads to tighter tracking error bounds.
+    \item $\rho$ represents the mixing speed / convergence rate of the underlying network.\\
+        A smaller $\rho$ (faster network mixing) reduces the error bound significantly.
+\end{itemize}

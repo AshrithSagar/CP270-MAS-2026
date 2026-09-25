@@ -13,3 +13,32 @@ S. Sundaram and B. Gharesifard, ``Distributed Optimization Under Adversarial Nod
 \end{itemize}
 
 \subsection*{Solution}
+
+\paragraph{Core Problem Formulation:}
+The paper investigates distributed convex optimization over a network of $n$ agents in the presence of adversarial (malicious) nodes.
+Each honest agent $i$ has a local convex cost function $f_i(x)$.
+The goal is for all honest agents to cooperatively compute a point $x^*$ minimizing the sum of honest objective functions:
+\begin{equation*}
+    \min_{x \in \mathbb{R}^d} \sum_{i \in \mathcal{H}} f_i(x)
+\end{equation*}
+despite $F$ arbitrary, potentially colluding adversarial nodes that can send arbitrary/contradictory values to neighbors.
+
+\paragraph{Key Theoretical Ideas \& Algorithms:}
+\begin{itemize}
+    \item Local Filtering (MSR-type algorithms):
+        Agents filter out extremal values received from neighbors before taking weighted averages or gradient updates.
+    \item $2F$-Redundancy / Network Topology:
+        To guarantee convergence under up to $F$ local adversaries, the underlying communication graph must satisfy robust connectivity conditions (specifically, $r$-robustness with $r \ge 2F+1$).
+    \item Resilient Distributed Gradient Descent:
+        Honest nodes update local estimates using:Sorting incoming scalar components from neighbors.
+        Trimming the $F$ largest and $F$ smallest values per dimension.Performing local convex combinations and gradient descent steps.
+\end{itemize}
+
+\paragraph{Main Theoretical Results:}
+\begin{itemize}
+    \item Bounded Error / Exact Convergence:
+        For general convex functions, honest agents converge to a bounded neighborhood of the true minimizer.
+        Under strict convexity/identical minimizer conditions, exact convergence to the optimal solution is achieved.
+    \item Topological Necessity:
+        $2F+1$ local connectivity is both necessary and sufficient for resilient consensus and optimization under local adversary models
+\end{itemize}

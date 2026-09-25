@@ -511,6 +511,75 @@ class ExperimentVisualizer:
             ),
         )
 
+    def alpha_sweep(
+        self,
+        experiments: Sequence[ExperimentResult[N]],
+        metric: str,
+        *,
+        title: str | None = None,
+        y_label: str | None = None,
+    ) -> None:
+        """Plot final metric against alpha stored in experiment metadata."""
+
+        if not experiments:
+            raise ValueError("At least one experiment is required.")
+
+        alphas: list[Scalar] = []
+
+        for experiment in experiments:
+            try:
+                alpha = Scalar(experiment.metadata["alpha"])
+            except KeyError as exc:
+                raise KeyError(
+                    f"Experiment '{experiment.name}' has no 'alpha' metadata."
+                ) from exc
+
+            alphas.append(alpha)
+
+        values = [Scalar(experiment.metric(metric)[-1]) for experiment in experiments]
+
+        self.parameter_sweep(
+            parameter_values=alphas,
+            metric_values=values,
+            parameter_name=r"$\alpha$",
+            metric_name=y_label or metric,
+            title=title or f"Final {metric} vs alpha",
+        )
+
+    def alpha_acceptance_sweep(
+        self,
+        experiments: Sequence[ExperimentResult[N]],
+        client_id: int,
+        *,
+        title: str | None = None,
+    ) -> None:
+        """Plot overall acceptance rate against alpha."""
+
+        if not experiments:
+            raise ValueError("At least one experiment is required.")
+
+        alphas: list[Scalar] = []
+        rates: list[Scalar] = []
+
+        for experiment in experiments:
+            try:
+                alpha = Scalar(experiment.metadata["alpha"])
+            except KeyError as exc:
+                raise KeyError(
+                    f"Experiment '{experiment.name}' has no 'alpha' metadata."
+                ) from exc
+
+            alphas.append(alpha)
+            rates.append(experiment.acceptance_rate(client_id))
+
+        self.parameter_sweep(
+            parameter_values=alphas,
+            metric_values=rates,
+            parameter_name=r"$\alpha$",
+            metric_name="Acceptance rate",
+            title=title or f"Client {client_id + 1} acceptance rate vs alpha",
+        )
+
     def trajectory_2d(
         self,
         trajectories: Sequence[ExperimentResult[N]],
@@ -657,6 +726,68 @@ class ExperimentVisualizer:
             )
 
             ax.legend()
+
+        fig.tight_layout()
+        plt.show()
+
+    def alpha_dashboard(
+        self,
+        experiments: Sequence[ExperimentResult[N]],
+        metrics: Sequence[str],
+        *,
+        titles: Sequence[str] | None = None,
+    ) -> None:
+        """
+        Plot final values of several metrics against alpha
+        in a single dashboard.
+        """
+
+        if not experiments:
+            raise ValueError("At least one experiment is required.")
+
+        if not metrics:
+            raise ValueError("At least one metric is required.")
+
+        if titles is not None and len(titles) != len(metrics):
+            raise ValueError("titles and metrics must have the same length.")
+
+        alphas = [Scalar(experiment.metadata["alpha"]) for experiment in experiments]
+
+        fig, axes = plt.subplots(
+            len(metrics),
+            1,
+            figsize=(10, 2.5 * len(metrics)),
+            squeeze=False,
+        )
+
+        for row, metric in enumerate(metrics):
+            ax = axes[row, 0]
+
+            values = [
+                Scalar(experiment.metric(metric)[-1]) for experiment in experiments
+            ]
+
+            ax.plot(
+                alphas,
+                values,
+                marker="o",
+                linewidth=2,
+                markersize=6,
+                color="teal",
+            )
+
+            ax.set_title(
+                titles[row] if titles is not None else f"Final {metric} vs alpha"
+            )
+
+            ax.set_xlabel(r"$\alpha$")
+            ax.set_ylabel(metric)
+
+            ax.grid(
+                True,
+                linestyle=":",
+                alpha=0.6,
+            )
 
         fig.tight_layout()
         plt.show()
@@ -830,6 +961,81 @@ def build_experiment_result(
         accepted_updates=run.accepted_updates,
         metrics={metric.name: metric.evaluate(run.states) for metric in metrics},
         metadata=metadata or {},
+    )
+
+
+def run_strategic_experiment(
+    *,
+    alpha: Scalar,
+    y_init: Vector[N],
+    objectives: Sequence[QuadraticObjective[N]],
+    num_clients: int,
+    step_size: Scalar,
+    rounds: int,
+) -> FederatedRun[Vector[N]]:
+    """Run the strategic FedAvg experiment for a specific alpha."""
+    simulator = FederatedSimulator[Vector[N]](
+        server=Server[Vector[N]](
+            aggregator=MeanAggregator[N](),
+            safeguard=RelativeSafeguard[Vector[N]](
+                threshold_fn=lambda y: Scalar(0.1 * np.linalg.norm(y))
+            ),
+        ),
+        clients=(
+            [
+                Client[Vector[N]](
+                    client_id=0,
+                    objective=objectives[0],
+                    strategy=ScaledGradientStrategy[N](
+                        step_size, scaling_multiplier=alpha
+                    ),
+                )
+            ]
+            + [
+                Client[Vector[N]](
+                    client_id=i,
+                    objective=objectives[i],
+                    strategy=StandardGradientStrategy[N](step_size),
+                )
+                for i in range(1, num_clients)
+            ]
+        ),
+    )
+    return simulator.run(initial_state=y_init, rounds=rounds)
+
+
+def build_strategic_alpha_experiment(
+    *,
+    alpha: Scalar,
+    y_init: Vector[N],
+    objectives: Sequence[QuadraticObjective[N]],
+    metrics: Sequence[Metric[Vector[N]]],
+    num_clients: int,
+    step_size: Scalar,
+    rounds: int,
+) -> ExperimentResult[N]:
+    """Run and package one strategic experiment for a given alpha."""
+    run = run_strategic_experiment(
+        alpha=alpha,
+        y_init=y_init,
+        objectives=objectives,
+        num_clients=num_clients,
+        step_size=step_size,
+        rounds=rounds,
+    )
+    return build_experiment_result(
+        name=f"alpha={alpha:g}",
+        run=run,
+        metrics=metrics,
+        metadata={
+            "strategy": "scaled_gradient",
+            "alpha": alpha,
+            "eta": step_size,
+            "num_clients": num_clients,
+            "rounds": rounds,
+            "safeguard": "relative",
+            "threshold_fraction": 0.1,
+        },
     )
 
 
@@ -1039,6 +1245,82 @@ def main(
             r"Client 1 objective $f_1(y_k)$",
             r"Distance to $a_1$",
             r"Gradient norm $\|\nabla f_1(y_k)\|$",
+        ],
+    )
+
+    # ── 6. Alpha Parameter Sweep ─────────────────────────────────────────────
+
+    alpha_values: list[Scalar] = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0]
+
+    alpha_experiments = [
+        build_strategic_alpha_experiment(
+            alpha=alpha,
+            y_init=y_init,
+            objectives=objectives,
+            metrics=metrics,
+            num_clients=num_clients,
+            step_size=step_size,
+            rounds=rounds,
+        )
+        for alpha in alpha_values
+    ]
+
+    # ── 6.1 Final objective vs alpha ─────────────────────────────────────────
+
+    visualizer.alpha_sweep(
+        alpha_experiments,
+        metric="f1",
+        title=r"Final client 1 objective vs scaling factor $\alpha$",
+        y_label=r"$f_1(y_T)$",
+    )
+
+    # ── 6.2 Final distance vs alpha ──────────────────────────────────────────
+
+    visualizer.alpha_sweep(
+        alpha_experiments,
+        metric="distance_to_a1",
+        title=r"Final distance to $a_1$ vs scaling factor $\alpha$",
+        y_label=r"$\|y_T-a_1\|_2$",
+    )
+
+    # ── 6.3 Final gradient norm vs alpha ─────────────────────────────────────
+
+    visualizer.alpha_sweep(
+        alpha_experiments,
+        metric="gradient_norm_f1",
+        title=r"Final gradient norm vs scaling factor $\alpha$",
+        y_label=r"$\|\nabla f_1(y_T)\|_2$",
+    )
+
+    # ── 6.4 Acceptance rate vs alpha ─────────────────────────────────────────
+
+    visualizer.alpha_acceptance_sweep(
+        alpha_experiments,
+        client_id=0,
+        title=r"Client 1 acceptance rate vs $\alpha$",
+    )
+
+    # ── 6.5 Trajectory comparison for all alpha values ───────────────────────
+
+    visualizer.trajectory_2d(
+        alpha_experiments,
+        target=objectives[0].target,
+        title=r"Server trajectories for different $\alpha$ values",
+    )
+
+    # ── 6.6 Alpha sweep dashboard ─────────────────────────────────────────────
+
+    visualizer.alpha_dashboard(
+        alpha_experiments,
+        metrics=[
+            "f1",
+            "distance_to_a1",
+            "gradient_norm_f1",
+        ],
+        titles=[
+            r"Final $f_1(y_T)$",
+            r"Final $\|y_T-a_1\|_2$",
+            r"Final $\|\nabla f_1(y_T)\|_2$",
         ],
     )
 

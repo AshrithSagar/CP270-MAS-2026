@@ -64,7 +64,9 @@ class AggregationStrategy[State](Protocol):
     def aggregate(self, client_updates: Sequence[State]) -> State: ...
 
 
-# ── Generic Client & Server Components ───────────────────────────────────────
+## ── Generic Client & Server Components ───────────────────────────────────────
+
+# ── Client ────────────────────────────────────────────────────────────────────
 
 
 @dataclass
@@ -77,6 +79,9 @@ class Client[State]:
 
     def compute_update(self, state: State) -> State:
         return self.strategy.compute_update(state, self.objective)
+
+
+# ── Server ────────────────────────────────────────────────────────────────────
 
 
 @dataclass
@@ -116,20 +121,14 @@ class Server[State]:
         )
 
 
+# ── Federated Simulations ─────────────────────────────────────────────────────
+
+
 @dataclass
 class FederatedRun[State]:
     states: list[State]
     client_updates: list[list[State]]
     accepted_updates: list[list[bool]]
-
-
-@dataclass
-class Metric[State]:
-    name: str
-    function: Callable[[State], Scalar]
-
-    def evaluate(self, states: Sequence[State]) -> list[Scalar]:
-        return [self.function(state) for state in states]
 
 
 @dataclass
@@ -155,6 +154,15 @@ class FederatedSimulator[State]:
             state = aggregation.state
             states.append(state)
         return FederatedRun(states, client_updates, accepted_updates)
+
+
+@dataclass
+class Metric[State]:
+    name: str
+    function: Callable[[State], Scalar]
+
+    def evaluate(self, states: Sequence[State]) -> list[Scalar]:
+        return [self.function(state) for state in states]
 
 
 # ── Concrete Domain Implementations ───────────────────────────────────────────

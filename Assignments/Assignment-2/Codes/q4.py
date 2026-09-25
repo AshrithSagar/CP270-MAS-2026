@@ -1,6 +1,8 @@
 """
-Question-4(c)
+Question-4
 =======
+Focus is mainly on part-(c).
+Part-(d) involving simulations for some standard federated learning data sets is not attempted.
 """
 
 # pyright: standard

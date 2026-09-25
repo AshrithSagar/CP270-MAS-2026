@@ -14,6 +14,8 @@ S. Sundaram and B. Gharesifard, ``Distributed Optimization Under Adversarial Nod
 
 \subsection*{Solution}
 
+\subsubsection*{(a) Summary}
+
 \paragraph{1. Main Problem:}
 Solve $\min_{x \in \mathbb{R}^d} \sum_{i \in \mathcal{V}_{\text{norm}}} f_i(x)$ over a network graph $\mathcal{G}=(\mathcal{V},\mathcal{E})$, where normal agents $\mathcal{V}_{\text{norm}}$ hold local convex costs $f_i(x)$. An unknown subset of nodes $\mathcal{V}_{\text{adv}}$ are \textbf{malicious} (consistent corruption) or \textbf{Byzantine} (arbitrary/conflicting states) attempting to prevent convergence.
 
@@ -44,3 +46,31 @@ At time step $t$, each normal node $i$ executes:
     \item \textbf{$F$-Total Malicious Model:} Establishes necessary and sufficient topological conditions ($2F$-connectedness remaining after node removals) for resilient consensus.
     \item \textbf{Computational Hardness:} Computing the tightest drift bound from the global minimum (the maximum size of $F$-local sets) is proven to be \textbf{NP-hard}.
 \end{itemize}
+
+\subsubsection*{(b) Simulations}
+
+\paragraph{Setup:}
+\begin{itemize}
+    \item \textbf{Network:} $n=7$ agents ($6$ normal, $1$ adversary, $F=1$) on a $3$-robust complete graph $K_7$.
+    \item \textbf{Objectives:} $f_i(x) = \frac{1}{2}(x - \theta_i)^2$ with local minimizers $\theta = [1, 2, 3, 4, 5, 6]$.
+    \item \textbf{True Minimum vs. Convex Hull:} $\bar{x}^* = 3.5$, $\mathcal{X}^*_{\text{hull}} = [1.0, 6.0]$.
+    \item \textbf{Attack Strategy:} Node $7$ holds an extreme value $x_7(t) = 50.0$.
+\end{itemize}
+
+\paragraph{Key Simulation Findings:}
+\begin{enumerate}
+    \item \textbf{Vulnerability of Standard Methods:} Unfiltered distributed subgradient methods diverge ($x_i(t) \to 50.0$), failing under a single adversary.
+    \item \textbf{Safety of Local Filtering:} Local Filtering (LF) successfully discards $x_7(t)=50.0$, forcing normal nodes to reach consensus at $x_{\text{consensus}} \approx 3.03 \in [1.0, 6.0]$.
+    \item \textbf{Optimality Gap Trade-off:} Trimming neutralizes attacks but discards legitimate boundary data, leaving an optimality gap ($|3.03 - 3.5| = 0.47$).
+\end{enumerate}
+
+\subsubsection*{(c) Suggested Extensions}
+
+\begin{enumerate}
+    \item \textbf{Time-Varying Event-Triggered Networks:}
+        Combine local filtering with event-triggered state broadcasts ($\|x_i(t) - x_i(t_{\text{last}})\| > \delta_t$) to guarantee Byzantine resilience under communication energy constraints and dynamic topologies.
+    \item \textbf{High-Dimensional Filtering via Geometric Medians:}
+        Replace component-wise trimming with vector primitives (Geometric Median / Minimum Bounding Ball) to prevent high-dimensional directional attacks in federated machine learning.
+    \item \textbf{Differential Privacy Integration:}\\
+        Formulate dynamic noise schedules $\eta_i(t) \sim \text{Laplace}(0, b_t)$ that enable local privacy without causing MSR local filtering to mistake legitimate privacy noise for malicious attacks.
+\end{enumerate}

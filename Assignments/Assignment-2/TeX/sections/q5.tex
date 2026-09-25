@@ -64,6 +64,12 @@ At time step $t$, each normal node $i$ executes:
     \item \textbf{Optimality Gap Trade-off:} Trimming neutralizes attacks but discards legitimate boundary data, leaving an optimality gap ($|3.03 - 3.5| = 0.47$).
 \end{enumerate}
 
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/5b.png}
+    \caption{Simulation results for distributed optimization with $n=7$ agents ($6$ normal, $1$ adversary). \textbf{Left:} Standard distributed subgradient descent fails to converge, pulled continuously away from the true optimal ($\bar{x}^*=3.5$) by the adversary. \textbf{Right:} Local Filtering (LF) dynamics ($F=1$) successfully isolates the adversarial state, reaching asymptotic consensus within the convex hull $\mathcal{X}^*_{\text{hull}} = [1.0, 6.0]$.}
+\end{figure}
+
 \subsubsection*{(c) Suggested Extensions}
 
 \begin{enumerate}

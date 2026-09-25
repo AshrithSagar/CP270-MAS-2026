@@ -117,25 +117,10 @@ class Server[State]:
 
 
 @dataclass
-class FederatedSimulator[State]:
-    """Generic coordinator driving federated optimization loops."""
-
-    server: Server[State]
-    clients: Sequence[Client[State]]
-
-    def run(self, initial_state: State, rounds: int) -> list[State]:
-        state: State = initial_state
-        states: list[State] = [state]
-
-        for _ in range(rounds):
-            # Parallel client update phase
-            updates = [client.compute_update(state) for client in self.clients]
-
-            # Server aggregation phase
-            aggregate = self.server.process_updates(state, updates)
-
-            states.append(aggregate.state)
-        return states
+class FederatedRun[State]:
+    states: list[State]
+    client_updates: list[list[State]]
+    accepted_updates: list[list[bool]]
 
 
 @dataclass
@@ -143,11 +128,33 @@ class Metric[State]:
     name: str
     function: Callable[[State], Scalar]
 
-    def evaluate(
-        self,
-        states: Sequence[State],
-    ) -> list[Scalar]:
+    def evaluate(self, states: Sequence[State]) -> list[Scalar]:
         return [self.function(state) for state in states]
+
+
+@dataclass
+class FederatedSimulator[State]:
+    """Generic coordinator driving federated optimization loops."""
+
+    server: Server[State]
+    clients: Sequence[Client[State]]
+
+    def run(self, initial_state: State, rounds: int) -> FederatedRun[State]:
+        state: State = initial_state
+        states: list[State] = [state]
+        client_updates: list[list[State]] = []
+        accepted_updates: list[list[bool]] = []
+
+        for _ in range(rounds):
+            updates = [client.compute_update(state) for client in self.clients]
+            aggregation = self.server.process_updates(
+                current_state=state, client_updates=updates
+            )
+            client_updates.append(list(updates))
+            accepted_updates.append(aggregation.accepted)
+            state = aggregation.state
+            states.append(state)
+        return FederatedRun(states, client_updates, accepted_updates)
 
 
 # ── Concrete Domain Implementations ───────────────────────────────────────────
@@ -278,14 +285,17 @@ class PlotSpec:
 @dataclass
 class ExperimentResult(Generic[N]):
     """
-    Complete result of one experiment.
-    The simulator can populate this with whatever measurements are useful.
+    Complete record of one federated learning experiment.
+    - states[k] is the server model y(k).
+    - client_updates[k][i] is the update proposed by client i during round k.
+    - accepted_updates[k][i] says whether client i's update was accepted by the server during round k.
     """
 
     name: str
     states: list[Vector[N]]
-    metrics: dict[str, list[Scalar]] = field(default_factory=dict)
+    client_updates: list[list[Vector[N]]] = field(default_factory=list)
     accepted_updates: list[list[bool]] = field(default_factory=list)
+    metrics: dict[str, list[Scalar]] = field(default_factory=dict)
     metadata: dict[str, Any] = field(default_factory=dict)
 
     def metric(self, name: str) -> list[Scalar]:
@@ -294,6 +304,25 @@ class ExperimentResult(Generic[N]):
         except KeyError as exc:
             available = ", ".join(self.metrics)
             raise KeyError(f"Unknown metric '{name}'. Available: {available}") from exc
+
+    @property
+    def rounds(self) -> int:
+        return len(self.states) - 1
+
+    @property
+    def final_state(self) -> Vector[N]:
+        return self.states[-1]
+
+    def acceptance_rate(self, client_id: int) -> Scalar:
+        if not self.accepted_updates:
+            return Scalar(1.0)
+        accepted = [
+            round_acceptance[client_id] for round_acceptance in self.accepted_updates
+        ]
+        return Scalar(np.mean(accepted))
+
+    def rejection_rate(self, client_id: int) -> Scalar:
+        return Scalar(1.0 - self.acceptance_rate(client_id))
 
 
 @dataclass
@@ -374,6 +403,7 @@ class ExperimentVisualizer:
             ax.legend()
 
         fig.tight_layout()
+        plt.show()
 
     def compare_metric(
         self,
@@ -441,6 +471,7 @@ class ExperimentVisualizer:
         ax.tick_params(axis="x", rotation=20)
 
         fig.tight_layout()
+        plt.show()
 
     def parameter_sweep(
         self,
@@ -562,6 +593,7 @@ class ExperimentVisualizer:
         ax.set_aspect("equal", adjustable="datalim")
 
         fig.tight_layout()
+        plt.show()
 
     def dashboard(
         self,
@@ -584,7 +616,7 @@ class ExperimentVisualizer:
         fig, axes = plt.subplots(
             n,
             1,
-            figsize=(10, 4 * n),
+            figsize=(10, 2.5 * n),
             squeeze=False,
         )
 
@@ -619,6 +651,150 @@ class ExperimentVisualizer:
             ax.legend()
 
         fig.tight_layout()
+        plt.show()
+
+    def acceptance_rate(
+        self,
+        experiments: Sequence[ExperimentResult[N]],
+        client_id: int,
+        *,
+        title: str | None = None,
+    ) -> None:
+        """Plot the cumulative acceptance rate of a client."""
+
+        series: list[ExperimentSeries] = []
+
+        for experiment in experiments:
+            if not experiment.accepted_updates:
+                continue
+
+            accepted = np.asarray(
+                [
+                    round_acceptance[client_id]
+                    for round_acceptance in experiment.accepted_updates
+                ],
+                dtype=float,
+            )
+
+            cumulative_rate = np.cumsum(accepted) / np.arange(1, len(accepted) + 1)
+
+            series.append(
+                ExperimentSeries(
+                    name=experiment.name,
+                    x=list(map(Scalar, np.arange(1, len(accepted) + 1))),
+                    y=list(map(Scalar, cumulative_rate)),
+                )
+            )
+
+        self.plot(
+            series,
+            PlotSpec(
+                title=title or f"Client {client_id + 1} acceptance rate",
+                x_label="Rounds",
+                y_label="Acceptance rate",
+                y_scale="linear",
+            ),
+        )
+
+    def update_norm(
+        self,
+        experiments: Sequence[ExperimentResult[N]],
+        client_id: int,
+        *,
+        title: str | None = None,
+    ) -> None:
+        """Plot the norm of a client's proposed update."""
+
+        series: list[ExperimentSeries] = []
+
+        for experiment in experiments:
+            if not experiment.client_updates:
+                continue
+
+            values = [
+                Scalar(np.linalg.norm(update[client_id] - experiment.states[k]))
+                for k, update in enumerate(experiment.client_updates)
+            ]
+
+            series.append(
+                ExperimentSeries(
+                    name=experiment.name,
+                    x=range(len(values)),
+                    y=values,
+                )
+            )
+
+        self.plot(
+            series,
+            PlotSpec(
+                title=title or f"Client {client_id + 1} update magnitude",
+                x_label="Rounds",
+                y_label=r"$\|x_i(k+1)-y(k)\|$",
+            ),
+        )
+
+    def safeguard_margin(
+        self,
+        experiment: ExperimentResult[N],
+        client_id: int,
+        threshold_fn: Callable[[Vector[N]], Scalar],
+        *,
+        title: str = "Safeguard constraint",
+    ) -> None:
+
+        update_norms = [
+            Scalar(np.linalg.norm(update[client_id] - experiment.states[k]))
+            for k, update in enumerate(experiment.client_updates)
+        ]
+
+        thresholds = [
+            threshold_fn(experiment.states[k])
+            for k in range(len(experiment.client_updates))
+        ]
+
+        rounds = range(len(update_norms))
+
+        fig, ax = plt.subplots(figsize=(9, 5))
+
+        ax.plot(
+            rounds,
+            update_norms,
+            label=r"$\|x_i(k+1)-y(k)\|$",
+            linewidth=2,
+        )
+
+        ax.plot(
+            rounds,
+            thresholds,
+            label=r"threshold$(y(k))$",
+            linestyle="--",
+            linewidth=2,
+        )
+
+        ax.fill_between(
+            rounds,
+            update_norms,
+            thresholds,
+            where=np.asarray(thresholds) >= np.asarray(update_norms),
+            alpha=0.15,
+            color="green",
+            label="accepted region",
+        )
+
+        ax.set_title(title)
+        ax.set_xlabel("Rounds")
+        ax.set_ylabel("Magnitude")
+
+        ax.grid(
+            True,
+            linestyle=":",
+            alpha=0.6,
+        )
+
+        ax.legend()
+
+        fig.tight_layout()
+        plt.show()
 
 
 ## ── Main ─────────────────────────────────────────────────────────────────────
@@ -632,6 +808,23 @@ def build_random_quadratic(dim: N) -> QuadraticObjective[N]:
     return QuadraticObjective[N](hessian=H_i, target=a_i)
 
 
+def build_experiment_result(
+    name: str,
+    run: FederatedRun[Vector[N]],
+    metrics: Sequence[Metric[Vector[N]]],
+    *,
+    metadata: dict[str, Any] | None = None,
+) -> ExperimentResult[N]:
+    return ExperimentResult(
+        name=name,
+        states=run.states,
+        client_updates=run.client_updates,
+        accepted_updates=run.accepted_updates,
+        metrics={metric.name: metric.evaluate(run.states) for metric in metrics},
+        metadata=metadata or {},
+    )
+
+
 def main(
     dim: N = 2,  # type: ignore[assignment]
     num_clients: int = 5,  # m
@@ -641,9 +834,8 @@ def main(
 ) -> None:
     y_init = Vector[N](np.random.uniform(-10, 10, size=(dim,)))
     objectives = [build_random_quadratic(dim) for _ in range(num_clients)]
-    f1_objective = objectives[0].evaluate
 
-    # 1. Base Strategy Assembly
+    # ── 1. Base FedAvg ────────────────────────────────────────────────────────
     sim_base = FederatedSimulator[Vector[N]](
         server=Server[Vector[N]](aggregator=MeanAggregator[N]()),
         clients=[
@@ -655,19 +847,9 @@ def main(
             for i in range(num_clients)
         ],
     )
-    base_states = sim_base.run(initial_state=y_init, rounds=rounds)
-    base_result = ExperimentResult(
-        name="Base FedAvg",
-        states=base_states,
-        metrics={
-            "f1": [f1_objective(y) for y in base_states],
-            "distance_to_a1": [
-                Scalar(np.linalg.norm(y - objectives[0].target)) for y in base_states
-            ],
-        },
-    )
+    base_run = sim_base.run(initial_state=y_init, rounds=rounds)
 
-    # 2. Strategic Strategy Assembly
+    # ── 2. Strategic FedAvg ───────────────────────────────────────────────────
     sim_strat = FederatedSimulator[Vector[N]](
         server=Server[Vector[N]](
             aggregator=MeanAggregator[N](),
@@ -693,34 +875,164 @@ def main(
             ]
         ),
     )
-    strat_states = sim_strat.run(initial_state=y_init, rounds=rounds)
-    strat_result = ExperimentResult(
-        name="Strategic FedAvg",
-        states=strat_states,
-        metrics={
-            "f1": [f1_objective(y) for y in strat_states],
-            "distance_to_a1": [
-                Scalar(np.linalg.norm(y - objectives[0].target)) for y in strat_states
-            ],
+    strat_run = sim_strat.run(initial_state=y_init, rounds=rounds)
+
+    # ── 3. Metrics ────────────────────────────────────────────────────────────
+
+    metrics = [
+        Metric[Vector[N]](
+            name="f1",
+            function=objectives[0].evaluate,
+        ),
+        Metric[Vector[N]](
+            name="distance_to_a1",
+            function=lambda y: Scalar(np.linalg.norm(y - objectives[0].target)),
+        ),
+        Metric[Vector[N]](
+            name="squared_distance_to_a1",
+            function=lambda y: Scalar(np.linalg.norm(y - objectives[0].target) ** 2),
+        ),
+        Metric[Vector[N]](
+            name="gradient_norm_f1",
+            function=lambda y: Scalar(np.linalg.norm(objectives[0].gradient(y))),
+        ),
+        Metric[Vector[N]](
+            name="model_norm",
+            function=lambda y: Scalar(np.linalg.norm(y)),
+        ),
+    ]
+
+    # ── 4. Experiment Results ────────────────────────────────────────────────
+
+    base_result = build_experiment_result(
+        name="Base FedAvg",
+        run=base_run,
+        metrics=metrics,
+        metadata={
+            "strategy": "standard",
+            "alpha": 1.0,
+            "eta": step_size,
+            "num_clients": num_clients,
         },
     )
 
-    # 3. Render Results
-    visualizer = ExperimentVisualizer()
+    strat_result = build_experiment_result(
+        name=f"Strategic FedAvg (alpha={scaling_multiplier:g})",
+        run=strat_run,
+        metrics=metrics,
+        metadata={
+            "strategy": "scaled_gradient",
+            "alpha": scaling_multiplier,
+            "eta": step_size,
+            "num_clients": num_clients,
+            "safeguard": "relative",
+            "threshold_fraction": 0.1,
+        },
+    )
     experiments = [base_result, strat_result]
 
-    visualizer.compare_metric(
-        experiments, "f1", title=r"Client 1 objective $f_1(y_k)$", y_label=r"$f_1(y_k)$"
+    # ── 5. Visualization ─────────────────────────────────────────────────────
+
+    visualizer = ExperimentVisualizer(
+        series_colors={
+            "Base FedAvg": "crimson",
+            f"Strategic FedAvg (alpha={scaling_multiplier:g})": "teal",
+        }
     )
+
+    # 5.1 Client 1 objective
+
+    visualizer.compare_metric(
+        experiments,
+        "f1",
+        title=r"Client 1 objective $f_1(y_k)$",
+        y_label=r"$f_1(y_k)$",
+    )
+
+    # 5.2 Euclidean distance to client 1's minimizer
+
     visualizer.compare_metric(
         experiments,
         "distance_to_a1",
         title=r"Distance to client 1 minimizer",
-        y_label=r"$\|y_k-a_1\|$",
+        y_label=r"$\|y_k-a_1\|_2$",
     )
-    visualizer.compare_final_metric(experiments, "f1", title="Final client 1 objective")
-    visualizer.trajectory_2d(experiments, target=objectives[0].target)
-    plt.show()
+
+    # 5.3 Gradient norm
+
+    visualizer.compare_metric(
+        experiments,
+        "gradient_norm_f1",
+        title=r"Client 1 gradient norm",
+        y_label=r"$\|\nabla f_1(y_k)\|_2$",
+    )
+
+    # 5.4 Final objective comparison
+
+    visualizer.compare_final_metric(
+        experiments,
+        "f1",
+        title=r"Final client 1 objective",
+        y_label=r"$f_1(y_T)$",
+    )
+
+    # 5.5 Final distance comparison
+
+    visualizer.compare_final_metric(
+        experiments,
+        "distance_to_a1",
+        title=r"Final distance to $a_1$",
+        y_label=r"$\|y_T-a_1\|_2$",
+    )
+
+    # 5.6 2-D trajectories
+
+    visualizer.trajectory_2d(
+        experiments,
+        target=objectives[0].target,
+        title=r"Server trajectory in parameter space",
+    )
+
+    # 5.7 Acceptance rate of strategic client
+
+    visualizer.acceptance_rate(
+        experiments,
+        client_id=0,
+        title="Client 1 cumulative update acceptance rate",
+    )
+
+    # 5.8 Proposed update magnitude
+
+    visualizer.update_norm(
+        experiments,
+        client_id=0,
+        title="Client 1 proposed update magnitude",
+    )
+
+    # 5.9 Safeguard boundary
+
+    visualizer.safeguard_margin(
+        strat_result,
+        client_id=0,
+        threshold_fn=lambda y: Scalar(0.1 * np.linalg.norm(y)),
+        title="Client 1 safeguard",
+    )
+
+    # 5.10 Multi-metric dashboard
+
+    visualizer.dashboard(
+        experiments,
+        metrics=[
+            "f1",
+            "distance_to_a1",
+            "gradient_norm_f1",
+        ],
+        titles=[
+            r"Client 1 objective $f_1(y_k)$",
+            r"Distance to $a_1$",
+            r"Gradient norm $\|\nabla f_1(y_k)\|$",
+        ],
+    )
 
 
 if __name__ == "__main__":

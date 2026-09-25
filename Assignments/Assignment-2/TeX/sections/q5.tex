@@ -14,31 +14,33 @@ S. Sundaram and B. Gharesifard, ``Distributed Optimization Under Adversarial Nod
 
 \subsection*{Solution}
 
-\paragraph{Core Problem Formulation:}
-The paper investigates distributed convex optimization over a network of $n$ agents in the presence of adversarial (malicious) nodes.
-Each honest agent $i$ has a local convex cost function $f_i(x)$.
-The goal is for all honest agents to cooperatively compute a point $x^*$ minimizing the sum of honest objective functions:
-\begin{equation*}
-    \min_{x \in \mathbb{R}^d} \sum_{i \in \mathcal{H}} f_i(x)
-\end{equation*}
-despite $F$ arbitrary, potentially colluding adversarial nodes that can send arbitrary/contradictory values to neighbors.
+\paragraph{1. Main Problem:}
+Solve $\min_{x \in \mathbb{R}^d} \sum_{i \in \mathcal{V}_{\text{norm}}} f_i(x)$ over a network graph $\mathcal{G}=(\mathcal{V},\mathcal{E})$, where normal agents $\mathcal{V}_{\text{norm}}$ hold local convex costs $f_i(x)$. An unknown subset of nodes $\mathcal{V}_{\text{adv}}$ are \textbf{malicious} (consistent corruption) or \textbf{Byzantine} (arbitrary/conflicting states) attempting to prevent convergence.
 
-\paragraph{Key Theoretical Ideas \& Algorithms:}
+\paragraph{2. Central Ideas \& Vulnerability:}
 \begin{itemize}
-    \item Local Filtering (MSR-type algorithms):
-        Agents filter out extremal values received from neighbors before taking weighted averages or gradient updates.
-    \item $2F$-Redundancy / Network Topology:
-        To guarantee convergence under up to $F$ local adversaries, the underlying communication graph must satisfy robust connectivity conditions (specifically, $r$-robustness with $r \ge 2F+1$).
-    \item Resilient Distributed Gradient Descent:
-        Honest nodes update local estimates using:Sorting incoming scalar components from neighbors.
-        Trimming the $F$ largest and $F$ smallest values per dimension.Performing local convex combinations and gradient descent steps.
+    \item \textbf{Impossibility Result:} Standard distributed subgradient methods fail under attacks. Exact global minimization over $\mathcal{V}_{\text{norm}}$ is impossible without trusted anchors.
+    \item \textbf{Relaxed Objective (Resilience):} Reframe the goal to guarantee that all normal agents reach consensus within the \textbf{convex hull of local minimizers}:
+        \[
+            \mathcal{X}^*_{\text{hull}} = \text{conv}\left( \bigcup_{i \in \mathcal{V}_{\text{norm}}} \arg\min f_i(x) \right)
+        \]
 \end{itemize}
 
-\paragraph{Main Theoretical Results:}
+\paragraph{3. Main Algorithm:}
+Local Filtering (MSR-Type Subgradient):\\
+At time step $t$, each normal node $i$ executes:
+\begin{enumerate}
+    \item \textbf{Sort \& Trim:} Receive neighbor values $\{x_j(t) : j \in \mathcal{N}_i^-\}$ and discard the $F$ largest and $F$ smallest values strictly greater/smaller than $x_i(t)$.
+    \item \textbf{Update:} Compute weighted average over retained set $\mathcal{R}_i(t)$ and apply subgradient step:
+        \[
+            x_i(t+1) = \sum_{j \in \mathcal{R}_i(t) \cup \{i\}} w_{ij}(t) x_j(t) - \alpha_t g_i(t), \quad g_i(t) \in \partial f_i(x_i(t))
+        \]
+        where $\alpha_t$ is a diminishing step size ($\sum \alpha_t = \infty, \sum \alpha_t^2 < \infty$).
+\end{enumerate}
+
+\paragraph{4. Main Theoretical Results:}
 \begin{itemize}
-    \item Bounded Error / Exact Convergence:
-        For general convex functions, honest agents converge to a bounded neighborhood of the true minimizer.
-        Under strict convexity/identical minimizer conditions, exact convergence to the optimal solution is achieved.
-    \item Topological Necessity:
-        $2F+1$ local connectivity is both necessary and sufficient for resilient consensus and optimization under local adversary models
+    \item \textbf{$F$-Local Byzantine Model:} If the graph is \textbf{$(2F+1)$-robust}, normal nodes achieve asymptotic consensus at a point inside $\mathcal{X}^*_{\text{hull}}$.
+    \item \textbf{$F$-Total Malicious Model:} Establishes necessary and sufficient topological conditions ($2F$-connectedness remaining after node removals) for resilient consensus.
+    \item \textbf{Computational Hardness:} Computing the tightest drift bound from the global minimum (the maximum size of $F$-local sets) is proven to be \textbf{NP-hard}.
 \end{itemize}

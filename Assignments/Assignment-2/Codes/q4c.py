@@ -10,7 +10,7 @@ Question-4(c)
 import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Any, Final, Generic, Protocol, TypeAlias, TypeVar
+from typing import Any, Final, Protocol, TypeAlias, TypeVar
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -61,12 +61,7 @@ class SafeguardRule[State](Protocol):
 class AggregationStrategy[State](Protocol):
     """Interface for server aggregation algorithms."""
 
-    def aggregate(
-        self,
-        current_state: State,
-        client_updates: Sequence[State],
-        safeguard: SafeguardRule[State] | None,
-    ) -> State: ...
+    def aggregate(self, client_updates: Sequence[State]) -> State: ...
 
 
 # ── Generic Client & Server Components ───────────────────────────────────────
@@ -80,8 +75,8 @@ class Client[State]:
     objective: ObjectiveFunction[State]
     strategy: UpdateStrategy[State]
 
-    def compute_update(self, y_k: State) -> State:
-        return self.strategy.compute_update(y_k, self.objective)
+    def compute_update(self, state: State) -> State:
+        return self.strategy.compute_update(state, self.objective)
 
 
 @dataclass
@@ -92,15 +87,21 @@ class Server[State]:
     safeguard: SafeguardRule[State] | None = None
 
     def process_updates(
-        self,
-        y_k: State,
-        client_updates: Sequence[State],
+        self, current_state: State, client_updates: Sequence[State]
     ) -> State:
-        return self.aggregator.aggregate(
-            current_state=y_k,
-            client_updates=client_updates,
-            safeguard=self.safeguard,
-        )
+        if self.safeguard is not None:
+            valid_updates = [
+                candidate_update
+                for candidate_update in client_updates
+                if self.safeguard.is_valid(current_state, candidate_update)
+            ]
+        else:
+            valid_updates = list(client_updates)
+
+        if not valid_updates:
+            return current_state
+
+        return self.aggregator.aggregate(valid_updates)
 
 
 @dataclass
@@ -116,7 +117,7 @@ class FederatedSimulator[State]:
         rounds: int,
         metric_fn: Callable[[State], Scalar],
     ) -> tuple[State, list[Scalar]]:
-        state = initial_state
+        state: State = initial_state
         history: list[Scalar] = []
 
         for _ in range(rounds):
@@ -126,10 +127,7 @@ class FederatedSimulator[State]:
             updates = [client.compute_update(state) for client in self.clients]
 
             # Server aggregation phase
-            state = self.server.process_updates(
-                y_k=state,
-                client_updates=updates,
-            )
+            state = self.server.process_updates(state, updates)
 
         return state, history
 
@@ -208,25 +206,8 @@ class RelativeSafeguard[State: Vector[Any]](SafeguardRule[State]):
 class MeanAggregator(AggregationStrategy[Vector[N]]):
     """Aggregates valid client updates via arithmetic mean."""
 
-    def aggregate(
-        self,
-        current_state: Vector[N],
-        client_updates: Sequence[Vector[N]],
-        safeguard: SafeguardRule[Vector[N]] | None,
-    ) -> Vector[N]:
-        if safeguard is None:
-            return Vector[N](np.mean(client_updates, axis=0))
-
-        valid_updates = [
-            candidate_update
-            for candidate_update in client_updates
-            if safeguard.is_valid(current_state, candidate_update)
-        ]
-
-        if not valid_updates:
-            return current_state
-
-        return Vector[N](np.mean(valid_updates, axis=0))
+    def aggregate(self, client_updates: Sequence[Vector[N]]) -> Vector[N]:
+        return Vector[N](np.mean(client_updates, axis=0))
 
 
 # ── Visualisation ─────────────────────────────────────────────────────────────

@@ -9,8 +9,8 @@ Question-4(c)
 
 import random
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
-from typing import Any, Final, Protocol, TypeAlias, TypeVar
+from dataclasses import dataclass, field
+from typing import Any, Final, Generic, Literal, Protocol, TypeAlias, TypeVar
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -80,6 +80,12 @@ class Client[State]:
 
 
 @dataclass
+class AggregationResult[State]:
+    state: State
+    accepted: list[bool]
+
+
+@dataclass
 class Server[State]:
     """Generic Server coordinating safeguard filtering and update aggregation."""
 
@@ -88,20 +94,26 @@ class Server[State]:
 
     def process_updates(
         self, current_state: State, client_updates: Sequence[State]
-    ) -> State:
-        if self.safeguard is not None:
-            valid_updates = [
-                candidate_update
-                for candidate_update in client_updates
-                if self.safeguard.is_valid(current_state, candidate_update)
-            ]
+    ) -> AggregationResult[State]:
+        if self.safeguard is None:
+            accepted = [True] * len(client_updates)
         else:
-            valid_updates = list(client_updates)
+            accepted = [
+                self.safeguard.is_valid(current_state, update)
+                for update in client_updates
+            ]
 
+        valid_updates = [
+            update
+            for update, is_valid in zip(client_updates, accepted, strict=True)
+            if is_valid
+        ]
         if not valid_updates:
-            return current_state
+            return AggregationResult(state=current_state, accepted=accepted)
 
-        return self.aggregator.aggregate(valid_updates)
+        return AggregationResult(
+            state=self.aggregator.aggregate(valid_updates), accepted=accepted
+        )
 
 
 @dataclass
@@ -111,25 +123,31 @@ class FederatedSimulator[State]:
     server: Server[State]
     clients: Sequence[Client[State]]
 
-    def run(
-        self,
-        initial_state: State,
-        rounds: int,
-        metric_fn: Callable[[State], Scalar],
-    ) -> tuple[State, list[Scalar]]:
+    def run(self, initial_state: State, rounds: int) -> list[State]:
         state: State = initial_state
-        history: list[Scalar] = []
+        states: list[State] = [state]
 
         for _ in range(rounds):
-            history.append(metric_fn(state))
-
             # Parallel client update phase
             updates = [client.compute_update(state) for client in self.clients]
 
             # Server aggregation phase
-            state = self.server.process_updates(state, updates)
+            aggregate = self.server.process_updates(state, updates)
 
-        return state, history
+            states.append(aggregate.state)
+        return states
+
+
+@dataclass
+class Metric[State]:
+    name: str
+    function: Callable[[State], Scalar]
+
+    def evaluate(
+        self,
+        states: Sequence[State],
+    ) -> list[Scalar]:
+        return [self.function(state) for state in states]
 
 
 # ── Concrete Domain Implementations ───────────────────────────────────────────
@@ -212,37 +230,395 @@ class MeanAggregator(AggregationStrategy[Vector[N]]):
 
 # ── Visualisation ─────────────────────────────────────────────────────────────
 
+PlotKind = Literal["line", "scatter", "bar"]
+
 
 @dataclass
-class ExperimentResult:
-    """Holds simulation data for rendering."""
+class ExperimentSeries:
+    """
+    A named series of experimental data.
+    This class deliberately contains data only. Styling belongs to PlotSpec.
+    """
 
-    label: str
-    color: str
-    history: list[Scalar]
+    name: str
+    x: Sequence[Scalar]
+    y: Sequence[Scalar]
 
-
-class ExperimentVisualizer:
-    """Encapsulates plotting configurations."""
-
-    @staticmethod
-    def render(
-        results: Sequence[ExperimentResult],
-        title: str = "FL Experiment",
-        ylabel: str = r"$f_1(y)$",
-    ) -> None:
-        plt.figure(figsize=(9, 5))
-        for result in results:
-            plt.plot(
-                result.history, label=result.label, color=result.color, linewidth=2
+    def __post_init__(self) -> None:
+        if len(self.x) != len(self.y):
+            raise ValueError(
+                f"Series '{self.name}' has mismatched x/y lengths: "
+                f"{len(self.x)} != {len(self.y)}"
             )
-        plt.title(title)
-        plt.xlabel("Rounds")
-        plt.ylabel(ylabel)
-        plt.grid(True, linestyle=":", alpha=0.6)
-        plt.legend()
-        plt.tight_layout()
-        plt.show()
+
+
+@dataclass
+class PlotSpec:
+    """
+    Describes one subplot.
+    A PlotSpec does not contain experimental data.
+    It describes how a collection of ExperimentSeries should be visualized.
+    """
+
+    title: str
+    x_label: str
+    y_label: str
+
+    kind: PlotKind = "line"
+
+    x_scale: str = "linear"
+    y_scale: str = "linear"
+
+    grid: bool = True
+    legend: bool = True
+
+    figsize: tuple[float, float] = (9.0, 5.0)
+
+
+@dataclass
+class ExperimentResult(Generic[N]):
+    """
+    Complete result of one experiment.
+    The simulator can populate this with whatever measurements are useful.
+    """
+
+    name: str
+    states: list[Vector[N]]
+    metrics: dict[str, list[Scalar]] = field(default_factory=dict)
+    accepted_updates: list[list[bool]] = field(default_factory=list)
+    metadata: dict[str, Any] = field(default_factory=dict)
+
+    def metric(self, name: str) -> list[Scalar]:
+        try:
+            return self.metrics[name]
+        except KeyError as exc:
+            available = ", ".join(self.metrics)
+            raise KeyError(f"Unknown metric '{name}'. Available: {available}") from exc
+
+
+@dataclass
+class ExperimentVisualizer:
+    """General-purpose visualization utility for federated learning experiments."""
+
+    series_colors: dict[str, str] = field(default_factory=dict)
+    default_colors: tuple[str, ...] = (
+        "crimson",
+        "teal",
+        "royalblue",
+        "darkorange",
+        "purple",
+        "seagreen",
+        "brown",
+        "magenta",
+    )
+
+    def _color_for(self, name: str, index: int) -> str:
+        if name in self.series_colors:
+            return self.series_colors[name]
+        return self.default_colors[index % len(self.default_colors)]
+
+    def plot(self, series: Sequence[ExperimentSeries], spec: PlotSpec) -> None:
+        if not series:
+            raise ValueError("Cannot plot an empty collection of series.")
+
+        fig, ax = plt.subplots(figsize=spec.figsize)
+
+        for index, result in enumerate(series):
+            color = self._color_for(result.name, index)
+
+            if spec.kind == "line":
+                ax.plot(
+                    result.x,
+                    result.y,
+                    label=result.name,
+                    color=color,
+                    linewidth=2,
+                )
+
+            elif spec.kind == "scatter":
+                ax.scatter(
+                    result.x,
+                    result.y,
+                    label=result.name,
+                    color=color,
+                    s=35,
+                )
+
+            elif spec.kind == "bar":
+                ax.bar(
+                    result.x,
+                    result.y,
+                    label=result.name,
+                    color=color,
+                    alpha=0.8,
+                )
+
+            else:
+                raise ValueError(f"Unsupported plot kind: {spec.kind}")
+
+        ax.set_title(spec.title)
+        ax.set_xlabel(spec.x_label)
+        ax.set_ylabel(spec.y_label)
+
+        ax.set_xscale(spec.x_scale)
+        ax.set_yscale(spec.y_scale)
+
+        if spec.grid:
+            ax.grid(
+                True,
+                linestyle=":",
+                alpha=0.6,
+            )
+
+        if spec.legend:
+            ax.legend()
+
+        fig.tight_layout()
+
+    def compare_metric(
+        self,
+        experiments: Sequence[ExperimentResult[N]],
+        metric: str,
+        *,
+        title: str | None = None,
+        x_label: str = "Rounds",
+        y_label: str | None = None,
+    ) -> None:
+        """Compare one metric across multiple experiments."""
+
+        series = [
+            ExperimentSeries(
+                name=experiment.name,
+                x=range(len(experiment.metric(metric))),
+                y=experiment.metric(metric),
+            )
+            for experiment in experiments
+        ]
+
+        self.plot(
+            series,
+            PlotSpec(
+                title=title or f"{metric} comparison",
+                x_label=x_label,
+                y_label=y_label or metric,
+            ),
+        )
+
+    def compare_final_metric(
+        self,
+        experiments: Sequence[ExperimentResult[N]],
+        metric: str,
+        *,
+        title: str | None = None,
+        y_label: str | None = None,
+    ) -> None:
+        """Compare the final value of a metric across experiments."""
+
+        # A bar chart is more appropriate for final-value comparisons.
+        fig, ax = plt.subplots(figsize=(9, 5))
+
+        names = [experiment.name for experiment in experiments]
+        values = [experiment.metric(metric)[-1] for experiment in experiments]
+
+        colors = [self._color_for(name, i) for i, name in enumerate(names)]
+
+        ax.bar(
+            names,
+            values,
+            color=colors,
+            alpha=0.85,
+        )
+
+        ax.set_title(title or f"Final {metric}")
+        ax.set_ylabel(y_label or metric)
+
+        ax.grid(
+            axis="y",
+            linestyle=":",
+            alpha=0.6,
+        )
+
+        ax.tick_params(axis="x", rotation=20)
+
+        fig.tight_layout()
+
+    def parameter_sweep(
+        self,
+        parameter_values: Sequence[Scalar],
+        metric_values: Sequence[Scalar],
+        *,
+        parameter_name: str,
+        metric_name: str,
+        title: str | None = None,
+    ) -> None:
+        """Visualise the result of sweeping one experimental parameter."""
+
+        if len(parameter_values) != len(metric_values):
+            raise ValueError("Parameter and metric arrays must have the same length.")
+
+        self.plot(
+            [
+                ExperimentSeries(
+                    name=metric_name,
+                    x=parameter_values,
+                    y=metric_values,
+                )
+            ],
+            PlotSpec(
+                title=title or f"{metric_name} vs {parameter_name}",
+                x_label=parameter_name,
+                y_label=metric_name,
+                kind="line",
+            ),
+        )
+
+    def trajectory_2d(
+        self,
+        trajectories: Sequence[ExperimentResult[N]],
+        *,
+        target: Vector[N] | None = None,
+        fixed_points: Sequence[tuple[str, Vector[N]]] = (),
+        title: str = "Model trajectory",
+        x_label: str = r"$y_1$",
+        y_label: str = r"$y_2$",
+    ) -> None:
+        """
+        Plot 2D model trajectories.
+
+        Each ExperimentResult.states entry is assumed to be a 2D vector.
+        """
+
+        fig, ax = plt.subplots(figsize=(8, 7))
+
+        for index, experiment in enumerate(trajectories):
+            states = np.asarray(experiment.states)
+
+            if states.ndim != 2 or states.shape[1] != 2:
+                raise ValueError("trajectory_2d requires 2-dimensional states.")
+
+            color = self._color_for(
+                experiment.name,
+                index,
+            )
+
+            ax.plot(
+                states[:, 0],
+                states[:, 1],
+                label=experiment.name,
+                color=color,
+                linewidth=2,
+            )
+
+            # Mark initial point.
+            ax.scatter(
+                states[0, 0],
+                states[0, 1],
+                color=color,
+                marker="o",
+                s=60,
+            )
+
+            # Mark final point.
+            ax.scatter(
+                states[-1, 0],
+                states[-1, 1],
+                color=color,
+                marker="X",
+                s=90,
+            )
+
+        if target is not None:
+            ax.scatter(
+                target[0],
+                target[1],
+                color="black",
+                marker="*",
+                s=180,
+                label=r"$a_1$",
+                zorder=5,
+            )
+
+        for name, point in fixed_points:
+            ax.scatter(
+                point[0],
+                point[1],
+                marker="D",
+                s=80,
+                label=name,
+                zorder=5,
+            )
+
+        ax.set_title(title)
+        ax.set_xlabel(x_label)
+        ax.set_ylabel(y_label)
+
+        ax.grid(
+            True,
+            linestyle=":",
+            alpha=0.6,
+        )
+
+        ax.legend()
+        ax.set_aspect("equal", adjustable="datalim")
+
+        fig.tight_layout()
+
+    def dashboard(
+        self,
+        experiments: Sequence[ExperimentResult[N]],
+        metrics: Sequence[str],
+        *,
+        titles: Sequence[str] | None = None,
+        x_label: str = "Rounds",
+    ) -> None:
+        """Create a multi-panel comparison of several metrics."""
+
+        if not metrics:
+            raise ValueError("At least one metric is required.")
+
+        if titles is not None and len(titles) != len(metrics):
+            raise ValueError("titles and metrics must have the same length.")
+
+        n = len(metrics)
+
+        fig, axes = plt.subplots(
+            n,
+            1,
+            figsize=(10, 4 * n),
+            squeeze=False,
+        )
+
+        for row, metric in enumerate(metrics):
+            ax = axes[row, 0]
+
+            for index, experiment in enumerate(experiments):
+                values = experiment.metric(metric)
+                color = self._color_for(
+                    experiment.name,
+                    index,
+                )
+
+                ax.plot(
+                    range(len(values)),
+                    values,
+                    label=experiment.name,
+                    color=color,
+                    linewidth=2,
+                )
+
+            ax.set_title(titles[row] if titles is not None else metric)
+            ax.set_xlabel(x_label)
+            ax.set_ylabel(metric)
+
+            ax.grid(
+                True,
+                linestyle=":",
+                alpha=0.6,
+            )
+
+            ax.legend()
+
+        fig.tight_layout()
 
 
 ## ── Main ─────────────────────────────────────────────────────────────────────
@@ -279,8 +655,16 @@ def main(
             for i in range(num_clients)
         ],
     )
-    _, f1_base = sim_base.run(
-        initial_state=y_init, rounds=rounds, metric_fn=f1_objective
+    base_states = sim_base.run(initial_state=y_init, rounds=rounds)
+    base_result = ExperimentResult(
+        name="Base FedAvg",
+        states=base_states,
+        metrics={
+            "f1": [f1_objective(y) for y in base_states],
+            "distance_to_a1": [
+                Scalar(np.linalg.norm(y - objectives[0].target)) for y in base_states
+            ],
+        },
     )
 
     # 2. Strategic Strategy Assembly
@@ -309,26 +693,34 @@ def main(
             ]
         ),
     )
-    _, f1_strat = sim_strat.run(
-        initial_state=y_init, rounds=rounds, metric_fn=f1_objective
+    strat_states = sim_strat.run(initial_state=y_init, rounds=rounds)
+    strat_result = ExperimentResult(
+        name="Strategic FedAvg",
+        states=strat_states,
+        metrics={
+            "f1": [f1_objective(y) for y in strat_states],
+            "distance_to_a1": [
+                Scalar(np.linalg.norm(y - objectives[0].target)) for y in strat_states
+            ],
+        },
     )
 
     # 3. Render Results
-    ExperimentVisualizer.render(
-        results=[
-            ExperimentResult(
-                label="Base FedAvg (Honest)",
-                color="crimson",
-                history=f1_base,
-            ),
-            ExperimentResult(
-                label=f"Strategic Client 1 (alpha={scaling_multiplier})",
-                color="teal",
-                history=f1_strat,
-            ),
-        ],
-        title="Impact of Strategic Scaling on Client 1 Objective",
+    visualizer = ExperimentVisualizer()
+    experiments = [base_result, strat_result]
+
+    visualizer.compare_metric(
+        experiments, "f1", title=r"Client 1 objective $f_1(y_k)$", y_label=r"$f_1(y_k)$"
     )
+    visualizer.compare_metric(
+        experiments,
+        "distance_to_a1",
+        title=r"Distance to client 1 minimizer",
+        y_label=r"$\|y_k-a_1\|$",
+    )
+    visualizer.compare_final_metric(experiments, "f1", title="Final client 1 objective")
+    visualizer.trajectory_2d(experiments, target=objectives[0].target)
+    plt.show()
 
 
 if __name__ == "__main__":

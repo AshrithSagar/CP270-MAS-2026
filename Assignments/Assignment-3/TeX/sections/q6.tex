@@ -1,3 +1,71 @@
 \section*{Question 6}
 
+Let us model the strategic situation of entities (corporations, governments, others) that are at the forefront of AI development.
+For simplicity, let us suppose that there are only two such entities.\\
+Let us consider two scenarios: G and B.
+In Scenario G, fundamentally the current technologies being used in AI have limited capability and are not very different from the disruptive technologies in the past.
+In Scenario B, let us suppose that the current technologies being used in AI are capable enough to cause serious damage to the society and perhaps even to the human civilization.\\
+Let us suppose that the entities developing AI have two strategies C (for cautious) and A (for aggressive).
+Let us suppose the payoffs to the two entities are as follows in the two scenarios:
+\begin{table}[h]
+    \centering
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \caption*{\underline{Scenario G}}
+        \begin{tabular}{c|cc}  % chktex 44
+            & $C$ & $A$ \\
+            \hline  % chktex 44
+            $C$ & $(5,5)$ & $(3,10)$ \\
+            $A$ & $(10,3)$ & $(20,20)$
+        \end{tabular}
+    \end{minipage}
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \caption*{\underline{Scenario B}}
+        \begin{tabular}{c|cc}  % chktex 44
+            & $C$ & $A$ \\
+            \hline  % chktex 44
+            $C$ & $(10,10)$ & $(0,40)$ \\
+            $A$ & $(40,0)$ & $(-10,-10)$
+        \end{tabular}
+    \end{minipage}
+\end{table}
+
+Some explanation for the choice of the payoff matrices:
+\begin{itemize}
+    \item Scenario G (current tech fundamentally limited in its capability):
+        \begin{itemize}
+            \item[(C,C)] By being cautious, AIs are under control.
+                Both entities still profit from their AIs.
+            \item[(C,A)] Player 2 (P2)'s AI can do more and as a result P2 also captures more of the market share.
+                That is why P1 gets only $3<5$ and P2 gets much more than 5.
+            \item[(A,C)] Similar
+            \item[(A,A)] The market shares of P1 and P2 are similar but the aggressive competition also helps their AIs to be more capable giving them more profits or power.
+        \end{itemize}
+
+    \item Scenario B (current tech fundamentally capable enough to do major harm):
+        \begin{itemize}
+            \item[(C,C)] By being cautious, AIs are still somewhat under control.
+                Both entities profit from their AIs, even more so than in scenario G.
+            \item[(C,A)] P2's AI is very capable but because there is no competition, they are just able to control their AI.\@
+                They profit (monetarily or otherwise) tremendously.
+                P1 by being cautious loses profits or power to P2.
+            \item[(A,C)] Similar
+            \item[(A,A)] Due to the aggressive competition and AIs fundamental capabilities, there is an AI arms race.
+                High chance of AIs going out of control of the entities and possibly destroying the market and causing direct harm to the entities too.
+        \end{itemize}
+\end{itemize}
+In all this, we are not explicitly modeling the utility of the ``society'' or the minor players.
+They may or may not do well in all or most of the strategy profiles among the two scenarios.\\
+Finally, suppose that the two entities P1 and P2 have beliefs about which of the two scenarios G and B might be true.
+\begin{itemize}
+    \item[(a)] Express this game in the standard form of a Bayesian game.
+    \item[(b)] What are the PSBNEs of this Bayesian game?
+        How do they depend on players' beliefs?
+    \item[(c)] If P1 could influence the belief of P2 (as a meta strategy outside the game), could it make lucrative profits and perhaps still avoid a social catastrophe?
+    \item[(d)] (Somewhat open ended) What if the public expression of their (true or false) belief about the scenario is also part of the strategies of the entities?
+        Model this problem and explore it.
+    \item[(e)] (Open ended, won't be graded) Take this as a starting point and explore further models and scenarios.
+\end{itemize}
+
 \subsection*{Solution}

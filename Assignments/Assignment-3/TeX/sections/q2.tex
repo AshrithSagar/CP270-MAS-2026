@@ -13,3 +13,97 @@ Find the PSNEs, maxmin values, minmax values, maxmin strategies and minmax strat
 \end{center}
 
 \subsection*{Solution}
+
+\paragraph{Pure strategy Nash equilibriums (PSNEs):}
+We can find the best responses for the row player (player 1) as follows:
+\begin{align*}
+    \operatorname{BR}_{1}(A)
+    & =
+    \argmax_{\{ A, B, C, D \}} \{
+        5, 0, 7, 9
+    \}
+    =
+    \{
+        D
+    \}
+    \\
+    \operatorname{BR}_{1}(B)
+    & =
+    \argmax_{\{ A, B, C, D \}} \{
+        2, 3, 2, 1
+    \}
+    =
+    \{
+        B
+    \}
+    \\
+    \operatorname{BR}_{1}(C)
+    & =
+    \argmax_{\{ A, B, C, D \}} \{
+        1, 2, 1, 0
+    \}
+    =
+    \{
+        B
+    \}
+    \\
+    \operatorname{BR}_{1}(D)
+    & =
+    \argmax_{\{ A, B, C, D \}} \{
+        0, 1, 5, 4
+    \}
+    =
+    \{
+        C
+    \}
+\end{align*}
+and similarly for the column player (player 2) as:
+\begin{align*}
+    \operatorname{BR}_{2}(A)
+    & =
+    \argmax_{\{ A, B, C, D \}} \{
+        2, 6, 4, 4
+    \}
+    =
+    \{
+        B
+    \}
+    \\
+    \operatorname{BR}_{2}(B)
+    & =
+    \argmax_{\{ A, B, C, D \}} \{
+        0, 2, 1, 1
+    \}
+    =
+    \{
+        B
+    \}
+    \\
+    \operatorname{BR}_{2}(C)
+    & =
+    \argmax_{\{ A, B, C, D \}} \{
+        0, 2, 5, 1
+    \}
+    =
+    \{
+        C
+    \}
+    \\
+    \operatorname{BR}_{2}(D)
+    & =
+    \argmax_{\{ A, B, C, D \}} \{
+        5, 3, 2, 8
+    \}
+    =
+    \{
+        D
+    \}
+\end{align*}
+For a PSNE, we want to find a strategy profile \( (s_1, s_2) \) that simultaneously satisfies
+\begin{equation*}
+    s_1 \in \operatorname{BR}_{1}(s_2)
+    , \qquad
+    s_2 \in \operatorname{BR}_{2}(s_1)
+\end{equation*}
+Observing the above best responses, we find that the only PSNE is the strategy profile \( (B, B) \).
+Thereby, \underline{\( (B, B) \) is the only PSNE of the given game}.

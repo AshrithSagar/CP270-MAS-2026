@@ -67,3 +67,23 @@ thereby we have
     s^\ast \in \mathcal{B}
 \end{equation*}
 Hence, \underline{\( s^\ast \in S^\ast \implies s^\ast \in \mathcal{B} \)}.
+
+\subsubsection*{(b)}
+
+Consider the modified game \( G' = \langle N, {({S'_j})}_{j \in N}, {({u_j})}_{j \in N} \rangle \), where \( S'_i = \mathcal{B}_{i} \) for a chosen player \( i \), and \( S'_j = S_j \) for all other remaining players \( j \neq i \).
+\\
+We will show that no PSNE of the original game \( G \) is elimated in modified game \( G' \).
+\\
+Let \( s^\ast = (s_1^\ast, \dots, s_N^\ast) \) be any PSNE of the original game \( G \).
+\\
+From part (a), we know that \( s_i^\ast \in \mathcal{B}_{i} (= S'_i) \) for this particular chosen player \( i \), and for all \( j \neq i \) we trivially have \( s_j^\ast \in S'_j \) since \( S'_j = S_j \).
+\\
+Thereby, \( s^\ast \in S' \), i.e., \( s^\ast \) remains a valid strategy profile in \( G' \).
+\\
+Now, we want to show that no player \( j \in N \) has an incentive to unilaterally deviate from their strategy from this strategy profile \( s^\ast \).
+Since \( S'_j \subseteq S_j, \forall j \in N \) for all players, the set of allowed deviations in \( G' \) is a subset of the deviations available in \( G \).
+Since no player had a profitable deviation in \( G \) over the (larger) set \( S_j \), thereby no player can have a profitable deviation in \( G' \) over the (possibly smaller) set \( S'_j \).
+\\
+Thereby, \( s^\ast \) remains a PSNE in \( G' \).
+
+Hence, \underline{the original game can be reduced without eliminating any PSNEs} by replacing \( S_i \) with \( \mathcal{B}_{i} \) for a chosen player \( i \), and this process can be iteratively done for all players.

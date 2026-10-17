@@ -129,13 +129,15 @@ Now, let us determine the best responses for player 1:
 \end{itemize}
 Summarising the best responses for both players:
 \begin{equation*}
-    \operatorname{BR}_i(C) = { A } \quad (\forall p_i),
-    \qquad
-    \operatorname{BR}_i(A) =
-    \begin{cases}
-        { C } & \text{if } p_i < \frac{10}{27} \\
-        { A } & \text{if } p_i > \frac{10}{27}
-    \end{cases}
+    \boxed{
+        \operatorname{BR}_i(C) = { A } \quad (\forall p_i),
+        \qquad
+        \operatorname{BR}_i(A) =
+        \begin{cases}
+            { C } & \text{if } p_i < \frac{10}{27} \\
+            { A } & \text{if } p_i > \frac{10}{27}
+        \end{cases}
+    }
 \end{equation*}
 
 \paragraph{Pure strategy Bayesian Nash equilibria (PSBNEs):}
@@ -198,3 +200,33 @@ Since P2 faces the exact same symmetric incentives, both entities strictly prefe
 
 Because both entities possess a dominant incentive to misrepresent their beliefs to manipulate the other, \underline{no credible information can be transmitted in equilibrium}.
 Any equilibrium in this extended game reduces to a \textbf{babbling equilibrium}: both entities publicly express $m_B$, both rational entities ignore the other's public expression, and they fall back to playing the Bayesian game derived in part (b) based solely on their private prior beliefs.
+
+\subsubsection*{(e)}
+
+\paragraph{Further exploration of AI development models:}
+Taking the established Bayesian game and cheap talk models as a foundation, we can extend the strategic analysis of AI development into several more sophisticated and realistic game-theoretic frameworks.
+\begin{itemize}
+    \item \textbf{Infinitely repeated games (The AI arms race over time):}
+        AI development is not a one-shot interaction but a continuous, iterated process.
+        We can model this as an infinitely repeated game $\Gamma^\infty$ with a discount factor $\delta \in (0, 1)$.
+        In Scenario B, where aggressive pursuit of AI leads to a catastrophic Chicken-game dynamic, entities might sustain the mutually beneficial cooperative profile $(C, C)$ yielding $(10, 10)$ by employing trigger strategies (such as Grim Trigger or Tit-for-Tat).
+        If $\delta$ is sufficiently high (meaning entities care enough about long-term survival and future market stability), the threat of an eternal AI arms race resulting in mutual destruction ($-10, -10$) can deter unilateral deviation to $A$, preventing a technological tragedy of the commons.
+
+    \item \textbf{Signaling games with costly signals:}
+        In part (d), we saw that cheap talk leads to a babbling equilibrium because words are costless.
+        If we assume one entity (e.g., the market leader) has private, true information about the state \(\theta\), we can model this as a signaling game.
+        To achieve a separating equilibrium where the informed entity can credibly warn the other about Scenario B, the signal must be \textit{costly} (e.g., deliberately capping their own compute clusters, open-sourcing proprietary alignment research, or submitting to strict third-party audits).
+        If the cost of this signal is lower for an entity truly facing the dangers of Scenario B than one faking it in Scenario G, the uninformed entity can rationally update its belief and play \(C\).
+
+    \item \textbf{Mechanism design and regulatory intervention:}
+        We can introduce a third, strategic player: the \textit{regulator}.
+        The game transforms into a Stackelberg game or a mechanism design problem where the regulator moves first, setting a policy (taxes, fines, or compute caps) to alter the payoff matrices.
+        The regulator's objective is to maximise social welfare, which heavily penalises the \((A, A)\) outcome in Scenario B[cite: 1].
+        The mechanism must satisfy incentive compatibility (IC) constraints to ensure entities rationally choose \(C\) when the state is B, and individual rationality (IR) constraints so entities do not move their operations to unregulated jurisdictions.
+
+    \item \textbf{\( N \)-player proliferation and the free-rider problem:}
+        Relaxing the two-player assumption to \(N\) entities drastically changes the dynamics.
+        As \(N \to \infty\) (accounting for the proliferation of open-source projects and minor corporate actors), the probability of at least one entity playing \(A\) approaches 1.
+        This models the unilateralist's curse.
+        The game becomes an \(N\)-player public goods game where AI safety (playing \(C\)) is a non-excludable good, heavily incentivising free-riding, thereby making the catastrophic \((A, A, \dots, A)\) outcome highly probable without centralised coordination.
+\end{itemize}

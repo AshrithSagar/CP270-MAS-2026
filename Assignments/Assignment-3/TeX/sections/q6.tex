@@ -94,19 +94,19 @@ We can formally define this situation as a Bayesian game $\Gamma = \langle N, \T
 \paragraph{Expected payoffs and best responses:}
 To find the pure strategy Bayesian Nash equilibria (PSBNEs), we first compute the expected utility of each action profile for player $i$ based on their belief $p_i$.
 \begin{align*}
-    \operatorname{E}[u_1(C, C)]
+    \mathbb{E}[u_1(C, C)]
     & =
     5 p_1 + 10 (1 - p_1) = 10 - 5 p_1
     \\
-    \operatorname{E}[u_1(C, A)]
+    \mathbb{E}[u_1(C, A)]
     & =
     3 p_1 + 0 (1 - p_1) = 3 p_1
     \\
-    \operatorname{E}[u_1(A, C)]
+    \mathbb{E}[u_1(A, C)]
     & =
     10 p_1 + 40 (1 - p_1) = 40 - 30 p_1
     \\
-    \operatorname{E}[u_1(A, A)]
+    \mathbb{E}[u_1(A, A)]
     & =
     20 p_1 - 10 (1 - p_1) = 30 p_1 - 10
 \end{align*}
@@ -127,15 +127,15 @@ Now, let us determine the best responses for player 1:
     \item \textbf{Against A:}
         Player 1 plays $A$ if $30p_1 - 10 > 3p_1 \implies 27p_1 > 10 \implies p_1 > \frac{10}{27}$.
 \end{itemize}
-Summarising the best responses for both players:
+Hence, the best responses for both players is
 \begin{equation*}
     \boxed{
-        \operatorname{BR}_i(C) = { A } \quad (\forall p_i),
+        \operatorname{BR}_i(C) = \{ A \}, \;\; \forall p_i,
         \qquad
         \operatorname{BR}_i(A) =
         \begin{cases}
-            { C } & \text{if } p_i < \frac{10}{27} \\
-            { A } & \text{if } p_i > \frac{10}{27}
+            \{ C \} & \text{if } p_i < \frac{10}{27} \\
+            \{ A \} & \text{if } p_i > \frac{10}{27}
         \end{cases}
     }
 \end{equation*}

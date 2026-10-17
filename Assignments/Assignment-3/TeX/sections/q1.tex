@@ -117,3 +117,90 @@ Since \( T \) is not always the best response of the row player (player 1), it i
 \underline{Yes}, the surviving action profile \( (T, L) \) is a Nash equilibrium of the original game.
 When the row player (player 1) chooses \( T \), the column player's (player 2) best response is \( L \), and when the column player (player 2) chooses \( L \), the row player's (player 1) best response is \( T \).
 Thereby, neither player can improve their payoffs by unilaterally deviating from \( (T, L) \), making \( (T, L) \) a Nash equilibrium.
+
+\subsubsection*{(b)}
+
+\paragraph{Elimination order 1:}
+Comparing actions \( M \) and \( T \) for the row player (player 1), we see that \( M \) weakly dominates \( T \), with strict inequality under \( R \).
+\begin{center}
+    \begin{tabular}[t]{c|cc}  % chktex 44
+        & L & R \\
+        \hline  % chktex 44
+        \textbf{T} & $(\mathbf{1},1)$ & $(\mathbf{0},0)$ \\
+        \textbf{M} & $(\mathbf{1},1)$ & $(\mathbf{2},1)$ \\
+        B & $(0,0)$ & $(2,1)$ \\
+    \end{tabular}
+    \quad
+    \raisebox{-2em}{$\longrightarrow$}
+    \quad
+    \begin{tabular}[t]{c|cc}  % chktex 44
+        & L & R \\
+        \hline  % chktex 44
+        M & $(1,1)$ & $(2,1)$ \\
+        B & $(0,0)$ & $(2,1)$ \\
+    \end{tabular}
+\end{center}
+Now, for the column player (player 2), we see that \( R \) weakly dominates \( L \), with strict inequality under \( B \).
+\begin{center}
+    \begin{tabular}[t]{c|cc}  % chktex 44
+        & \textbf{L} & \textbf{R} \\
+        \hline  % chktex 44
+        M & $(1,\mathbf{1})$ & $(2,\mathbf{1})$ \\
+        B & $(0,\mathbf{0})$ & $(2,\mathbf{1})$ \\
+    \end{tabular}
+    \quad
+    \raisebox{-1.5em}{$\longrightarrow$}
+    \quad
+    \begin{tabular}[t]{c|c}  % chktex 44
+        & R \\
+        \hline  % chktex 44
+        M & $(2,1)$ \\
+        B & $(2,1)$ \\
+    \end{tabular}
+\end{center}
+Thereby, the payoffs obtainable are \( (2, 1) \) for both the action profiles \( (M, R) \) and \( (B, R) \).
+
+\paragraph{Elimination order 2:}
+Similarly, comparing actions \( M \) and \( B \) for the row player (player 1), we see that \( M \) weakly dominates \( B \), with strict inequality under \( L \).
+\begin{center}
+    \begin{tabular}[t]{c|cc}  % chktex 44
+        & L & R \\
+        \hline  % chktex 44
+        T & $(1,1)$ & $(0,0)$ \\
+        \textbf{M} & $(\mathbf{1},1)$ & $(\mathbf{2},1)$ \\
+        \textbf{B} & $(\mathbf{0},0)$ & $(\mathbf{2},1)$ \\
+    \end{tabular}
+    \quad
+    \raisebox{-2em}{$\longrightarrow$}
+    \quad
+    \begin{tabular}[t]{c|cc}  % chktex 44
+        & L & R \\
+        \hline  % chktex 44
+        T & $(1,1)$ & $(0,0)$ \\
+        M & $(1,1)$ & $(2,1)$ \\
+    \end{tabular}
+\end{center}
+Now, for the column player (player 2), we see that \( L \) weakly dominates \( R \), with strict inequality under \( T \).
+\begin{center}
+    \begin{tabular}[t]{c|cc}  % chktex 44
+        & \textbf{L} & \textbf{R} \\
+        \hline  % chktex 44
+        T & $(1,\mathbf{1})$ & $(0,\mathbf{0})$ \\
+        M & $(1,\mathbf{1})$ & $(2,\mathbf{1})$ \\
+    \end{tabular}
+    \quad
+    \raisebox{-1.5em}{$\longrightarrow$}
+    \quad
+    \begin{tabular}[t]{c|c}  % chktex 44
+        & L \\
+        \hline  % chktex 44
+        T & $(1,1)$ \\
+        M & $(1,1)$ \\
+    \end{tabular}
+\end{center}
+Thereby, the payoffs obtainable are \( (1, 1) \) for both the action profiles \( (T, L) \) and \( (M, L) \).
+
+\paragraph{Order of elimination:}
+From above, we can see that the final payoffs obtainable are \( (2, 1) \) and \( (1, 1) \), i.e., they are different based on the elimination order of weakly dominated actions.
+
+Hence, the \underline{order of elimination of weakly dominated actions does matter}.

@@ -135,21 +135,25 @@ Since no single strategy is a best response against all opponent actions for eit
 \subsubsection*{(e)}
 
 We can find the union of best responses for both players for the game in problem 2, as
-\begin{align*}
+\begin{equation*}
     \mathcal{B}_{1}
-    & =
+    =
+    \!\!\!\!\!\!\!
     \bigcup_{s_2 \in \{ A, B, C, D \}}
+    \!\!\!\!\!\!\!
     \operatorname{BR}_{1}(s_2)
     =
     \{ B, C, D \}
-    \\
+    , \qquad
     \mathcal{B}_{2}
-    & =
+    =
+    \!\!\!\!\!\!\!
     \bigcup_{s_1 \in \{ A, B, C, D \}}
+    \!\!\!\!\!\!\!
     \operatorname{BR}_{2}(s_1)
     =
     \{ B, C, D \}
-\end{align*}
+\end{equation*}
 We can see that \( A \) is never a best response for both the players, thereby we can eliminate it for both players, giving the reduced game:
 \begin{center}
     \begin{tabular}[t]{c|ccc}  % chktex 44
@@ -161,21 +165,25 @@ We can see that \( A \) is never a best response for both the players, thereby w
     \end{tabular}
 \end{center}
 Now, the new union of best responses for both players for this game is
-\begin{align*}
-    \mathcal{B}_{1}'
-    & =
+\begin{equation*}
+    \mathcal{B}_{1}^{(1)}
+    =
+    \!\!\!\!\!\!
     \bigcup_{s_2 \in \{ B, C, D \}}
+    \!\!\!\!\!\!
     \operatorname{BR}_{1}(s_2)
     =
     \{ B, C \}
-    \\
-    \mathcal{B}_{2}'
-    & =
+    , \qquad
+    \mathcal{B}_{2}^{(1)}
+    =
+    \!\!\!\!\!\!
     \bigcup_{s_1 \in \{ B, C, D \}}
+    \!\!\!\!\!\!
     \operatorname{BR}_{2}(s_1)
     =
     \{ B, C, D \}
-\end{align*}
+\end{equation*}
 Now, strategy \( D \) is no longer a best response for the row player (player 1), and eliminating it yields the new reduced game:
 \begin{center}
     \begin{tabular}[t]{c|ccc}  % chktex 44
@@ -186,26 +194,90 @@ Now, strategy \( D \) is no longer a best response for the row player (player 1)
     \end{tabular}
 \end{center}
 Continuing similarly, we have the union of best responses for both players for this game as
-\begin{align*}
-    \mathcal{B}_{1}''
-    & =
+\begin{equation*}
+    \mathcal{B}_{1}^{(2)}
+    =
+    \!\!\!\!\!\!
+    \bigcup_{s_2 \in \{ B, C, D \}}
+    \!\!\!\!\!\!
+    \operatorname{BR}_{1}(s_2)
+    =
+    \{ B, C \}
+    , \qquad
+    \mathcal{B}_{2}^{(2)}
+    =
+    \!\!\!\!
+    \bigcup_{s_1 \in \{ B, C \}}
+    \!\!\!\!
+    \operatorname{BR}_{2}(s_1)
+    =
+    \{ B, C \}
+\end{equation*}
+which yields the following reduced game, where strategy \( D \) is no longer a best response for the column player (player 2).
+\begin{center}
+    \begin{tabular}[t]{c|cc}  % chktex 44
+        & B & C \\
+        \hline  % chktex 44
+        B & $(3,2)$ & $(2,1)$ \\
+        C & $(2,2)$ & $(1,5)$ \\
+    \end{tabular}
+\end{center}
+Again, we have
+\begin{equation*}
+    \mathcal{B}_{1}^{(3)}
+    =
+    \!\!\!\!
     \bigcup_{s_2 \in \{ B, C \}}
+    \!\!\!\!
     \operatorname{BR}_{1}(s_2)
     =
     \{ B \}
-    \\
-    \mathcal{B}_{2}''
-    & =
-    \bigcup_{s_1 \in \{ B, C, D \}}
+    , \qquad
+    \mathcal{B}_{2}^{(3)}
+    =
+    \!\!\!\!
+    \bigcup_{s_1 \in \{ B, C \}}
+    \!\!\!\!
     \operatorname{BR}_{2}(s_1)
     =
-    \{ B, C, D \}
-\end{align*}
-which yields the following reduced game, where strategy \( C \) is no longer a best response for the row player (player 1).
+    \{ B, C \}
+\end{equation*}
+giving that strategy \( C \) is no longer a best response for the row player (player 1), yielding
 \begin{center}
-    \begin{tabular}[t]{c|ccc}  % chktex 44
-        & B & C & D \\
+    \begin{tabular}[t]{c|cc}  % chktex 44
+        & B & C \\
         \hline  % chktex 44
-        B & $(3,2)$ & $(2,1)$ & $(1,1)$ \\
+        B & $(3,2)$ & $(2,1)$ \\
     \end{tabular}
 \end{center}
+Again, we have
+\begin{equation*}
+    \mathcal{B}_{1}^{(4)}
+    =
+    \!\!\!\!
+    \bigcup_{s_2 \in \{ B, C \}}
+    \!\!\!\!
+    \operatorname{BR}_{1}(s_2)
+    =
+    \{ B \}
+    , \qquad
+    \mathcal{B}_{2}^{(4)}
+    =
+    \!\!
+    \bigcup_{s_1 \in \{ B \}}
+    \!\!
+    \operatorname{BR}_{2}(s_1)
+    =
+    \{ B \}
+\end{equation*}
+which eliminates strategy \( C \) from the column player (player 2), yielding the reduced game
+\begin{center}
+    \begin{tabular}[t]{c|c}  % chktex 44
+        & B \\
+        \hline  % chktex 44
+        B & $(3,2)$ \\
+    \end{tabular}
+\end{center}
+where we can see that the strategy profile has reduced to \( (B, B) \), which is the only PSNE of the original game in problem 2.
+\\
+Thereby, even though the original game has no dominating/dominated strategies (part (d)), \underline{iteratively applying the union of best responses reduced the game down to its unique PSNE} \( (B, B) \).

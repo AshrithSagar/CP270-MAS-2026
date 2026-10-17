@@ -170,8 +170,8 @@ Analysing P1's expected payoff in the potential equilibria:
     \item In $(C, A)$, P1 earns $3p_1$.
     \item In $(A, C)$, P1 earns $40 - 30p_1$.
 \end{itemize}
-For any belief $p_1$, $40 - 30p_1$ yields the highest expected profit.
-In the true state B ($p_1 = 0$), P1 earns an extraordinary payoff of 40.
+For $p_1 < \tfrac{5}{6}$, $(A,C)$ gives P1 the highest expected payoff, since $40 - 30p_1 > 30p_1 - 10$.
+For $p_1 > \tfrac{5}{6}$, $(A,A)$ is better for P1 than $(A,C)$.
 
 To force the outcome $(A, C)$, P1 must ensure that Player 2's best response to $A$ is $C$.
 From part (b), this requires $p_2 < \frac{10}{27}$.
@@ -191,15 +191,18 @@ We can model this as a two-stage signaling game.
         Both entities observe the messages and simultaneously choose actions $a_i \in \{ C, A \}$.
 \end{enumerate}
 
-\paragraph{Exploration and the babbling equilibrium:}
+\paragraph{Exploration and the pooling equilibrium:}
 Since the messages do not directly affect the payoffs, this is a \textbf{cheap talk} game.
 To determine if public expressions can be truthful (a separating equilibrium), we must check if players have an incentive to lie.
 
-As established in part (c), regardless of P1's true belief $p_1$, P1 strictly prefers that P2 believes the state is B, because it induces P2 to play $C$, allowing P1 to safely play $A$ for maximum profit.
-Since P2 faces the exact same symmetric incentives, both entities strictly prefer to announce $m_B$ (``The technology is incredibly dangerous! '') to scare their competitor into caution, even if they privately know the technology is perfectly safe (Scenario G).
+As established in part (c), P1 strictly prefers that P2 believes the state is $B$ whenever $p_1 < \tfrac{5}{6}$, because that induces P2 to play $C$ and lets P1 play $A$ safely.
+Players with $p_1 > \tfrac{5}{6}$ have no such incentive to misreport, so the misrepresentation argument holds only for players who put enough weight on Scenario $B$ in their own beliefs. The resulting equilibrium is a pooling equilibrium on $m_B$, which is uninformative.
 
-Because both entities possess a dominant incentive to misrepresent their beliefs to manipulate the other, \underline{no credible information can be transmitted in equilibrium}.
-Any equilibrium in this extended game reduces to a \textbf{babbling equilibrium}: both entities publicly express $m_B$, both rational entities ignore the other's public expression, and they fall back to playing the Bayesian game derived in part (b) based solely on their private prior beliefs.
+Truthful revelation cannot be guaranteed in general, because each player's incentive depends on its own belief.
+A player with $p_1 < \tfrac{5}{6}$ prefers that P2 believes the state is $B$, since that induces P2 to play $C$ and lets P1 play $A$ safely, so it has an incentive to announce $m_B$ whatever its private belief.
+A player with $p_1 > \tfrac{5}{6}$ prefers that P2 plays $A$, since $(A,A)$ gives P1 more than $(A,C)$, so it has the opposite incentive to announce $m_G$.
+A full equilibrium analysis of the cheap-talk stage would need to combine both players' incentives, and we do not carry that out here.
+The conclusion that the cheap talk is fully uninformative holds only in the case where both players have $p_i < \tfrac{5}{6}$.
 
 \subsubsection*{(e)}
 
@@ -213,7 +216,7 @@ Taking the established Bayesian game and cheap talk models as a foundation, we c
         If $\delta$ is sufficiently high (meaning entities care enough about long-term survival and future market stability), the threat of an eternal AI arms race resulting in mutual destruction ($-10, -10$) can deter unilateral deviation to $A$, preventing a technological tragedy of the commons.
 
     \item \textbf{Signaling games with costly signals:}
-        In part (d), we saw that cheap talk leads to a babbling equilibrium because words are costless.
+        In part (d), we saw that cheap talk leads to a pooling equilibrium because words are costless.
         If we assume one entity (e.g., the market leader) has private, true information about the state \(\theta\), we can model this as a signaling game.
         To achieve a separating equilibrium where the informed entity can credibly warn the other about Scenario B, the signal must be \textit{costly} (e.g., deliberately capping their own compute clusters, open-sourcing proprietary alignment research, or submitting to strict third-party audits).
         If the cost of this signal is lower for an entity truly facing the dangers of Scenario B than one faking it in Scenario G, the uninformed entity can rationally update its belief and play \(C\).

@@ -26,6 +26,9 @@ Let $S_{-i}$ be the set of all possible strategy profiles of the opponents.
     \item \textbf{Strong dominance:}
         A strategy $s_i$ is strongly dominant if it strictly dominates every other strategy $s'_i \in S_i \setminus \{s_i\}$.
         We check if $\forall s_{-i} \in S_{-i}, u_i(s_i, s_{-i}) > u_i(s'_i, s_{-i})$.
+
+        (Also, this is for players with at least two strategies, since a player with a single strategy satisfies the condition vacuously).
+
     \item \textbf{Weak dominance:}
         A strategy $s_i$ is weakly dominant if it weakly dominates every other strategy $s'_i$.
         We check if $\forall s_{-i} \in S_{-i}, u_i(s_i, s_{-i}) \ge u_i(s'_i, s_{-i})$ AND $\exists s_{-i} \in S_{-i}$ such that $u_i(s_i, s_{-i}) > u_i(s'_i, s_{-i})$.
@@ -71,3 +74,6 @@ The minmax value for player $i$ is the lowest payoff the opponents can restrict 
 For each opponent profile $s_{-i}$, compute player $i$'s best-response payoff.
 The minmax value $\overline{v}_i$ is the minimum of these best-response payoffs.
 The minmax strategy profiles \textit{against} player $i$ are all $s_{-i}$ that hold player $i$'s best response payoff to exactly $\overline{v}_i$.
+
+\paragraph{Implementation.} The code is in \texttt{q5.py} (classes \texttt{NormalFormGame} and \texttt{GameAnalyser}). Sample output on the games from Q1, Q2, Q4 and Q6 is in \texttt{q5-results.txt}.
+The Q6 rows analyse each scenario as a complete-information game and do not compute the Bayesian equilibria from part (b).

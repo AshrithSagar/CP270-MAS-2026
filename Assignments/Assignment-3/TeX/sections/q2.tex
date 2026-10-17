@@ -107,3 +107,134 @@ For a PSNE, we want to find a strategy profile \( (s_1, s_2) \) that simultaneou
 \end{equation*}
 Observing the above best responses, we find that the only PSNE is the strategy profile \( (B, B) \).
 Thereby, \underline{\( (B, B) \) is the only PSNE of the given game}.
+
+\newpage
+\paragraph{Maxmin values and strategies:}
+For the row player (player 1), we have
+\begin{align*}
+    &
+    \underline{v}_{1}
+    =
+    \max_{s_1 \in S_1}
+    \min_{s_2 \in S_2}
+    u_1 (s_1, s_2)
+    \\ & =
+    \max_{\{ A, B, C, D \}} \left\{
+        \min_{\{ A, B, C, D \}} \{
+            5, 2, 1, 0
+        \},
+        \min_{\{ A, B, C, D \}} \{
+            0, 3, 2, 1
+        \},
+        \min_{\{ A, B, C, D \}} \{
+            7, 2, 1, 5
+        \},
+        \min_{\{ A, B, C, D \}} \{
+            9, 1, 0, 4
+        \}
+    \right\}
+    \\ & =
+    \max_{\{ A, B, C, D \}} \{
+        0, 0, 1, 0
+    \}
+    =
+    1
+\end{align*}
+Hence, the \underline{row player's (player 1) maxmin strategy is \( C \) with a maxmin value of 1}.
+\vspace*{1.5em} \\
+Now, for the column player (player 2), we have
+\begin{align*}
+    &
+    \underline{v}_{2}
+    =
+    \max_{s_2 \in S_2}
+    \min_{s_1 \in S_1}
+    u_2 (s_1, s_2)
+    \\ & =
+    \max_{\{ A, B, C, D \}} \left\{
+        \min_{\{ A, B, C, D \}} \{
+            2, 0, 0, 5
+        \},
+        \min_{\{ A, B, C, D \}} \{
+            6, 2, 2, 3
+        \},
+        \min_{\{ A, B, C, D \}} \{
+            4, 1, 5, 2
+        \},
+        \min_{\{ A, B, C, D \}} \{
+            4, 1, 1, 8
+        \}
+    \right\}
+    \\ & =
+    \max_{\{ A, B, C, D \}} \{
+        0, 2, 1, 1
+    \}
+    =
+    2
+\end{align*}
+Hence, the \underline{column player's (player 2) maxmin strategy is \( B \) with a maxmin value of 2}.
+
+\paragraph{Minmax values and strategies:}
+For the row player (player 1), we have
+\begin{align*}
+    &
+    \bar{v}_{1}
+    =
+    \min_{s_2 \in S_2}
+    \max_{s_1 \in S_1}
+    u_1 (s_1, s_2)
+    \\ & =
+    \min_{\{ A, B, C, D \}} \left\{
+        \max_{\{ A, B, C, D \}} \{
+            5, 0, 7, 9
+        \},
+        \max_{\{ A, B, C, D \}} \{
+            2, 3, 2, 1
+        \},
+        \max_{\{ A, B, C, D \}} \{
+            1, 2, 1, 0
+        \},
+        \max_{\{ A, B, C, D \}} \{
+            0, 1, 5, 4
+        \}
+    \right\}
+    \\ & =
+    \min_{\{ A, B, C, D \}} \{
+        9, 3, 2, 5
+    \}
+    =
+    2
+\end{align*}
+Hence, the \underline{row player's (player 1) minmax strategy is \( C \) with a minmax value of 2}.
+\vspace*{1.5em} \\
+Now, for the column player (player 2), we have
+\begin{align*}
+    &
+    \bar{v}_{2}
+    =
+    \min_{s_1 \in S_1}
+    \max_{s_2 \in S_2}
+    u_2 (s_1, s_2)
+    \\ & =
+    \min_{\{ A, B, C, D \}} \left\{
+        \max_{\{ A, B, C, D \}} \{
+            2, 6, 4, 4
+        \},
+        \max_{\{ A, B, C, D \}} \{
+            0, 2, 1, 1
+        \},
+        \max_{\{ A, B, C, D \}} \{
+            0, 2, 5, 1
+        \},
+        \max_{\{ A, B, C, D \}} \{
+            5, 3, 2, 8
+        \}
+    \right\}
+    \\ & =
+    \min_{\{ A, B, C, D \}} \{
+        6, 2, 5, 8
+    \}
+    =
+    2
+\end{align*}
+Hence, the \underline{column player's (player 2) minmax strategy is \( B \) with a minmax value of 2}.

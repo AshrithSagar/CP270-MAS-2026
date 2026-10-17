@@ -50,6 +50,7 @@ The use of a set automatically handles union operations and prevents duplicates.
 
 \paragraph{Pure strategy Nash equilibria (PSNEs):}
 A profile $s^\ast = (s_1^\ast, \dots, s_n^\ast)$ is a PSNE if no player has an incentive to unilaterally deviate.
+\\
 \textit{Algorithm idea:}
 Iterate through the entire joint strategy space $S = S_1 \times \cdots \times S_n$.
 For each profile $s$, check if $u_i(s) = \max_{s_i' \in S_i} u_i(s_i', s_{-i})$ for all $i \in \{1, \dots, n\}$.

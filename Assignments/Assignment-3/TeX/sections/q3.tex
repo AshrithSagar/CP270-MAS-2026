@@ -87,3 +87,12 @@ Since no player had a profitable deviation in \( G \) over the (larger) set \( S
 Thereby, \( s^\ast \) remains a PSNE in \( G' \).
 
 Hence, \underline{the original game can be reduced without eliminating any PSNEs} by replacing \( S_i \) with \( \mathcal{B}_{i} \) for a chosen player \( i \), and this process can be iteratively done for all players.
+
+\subsubsection*{(c)}
+
+For some strictly dominated strategy \( s'_i \) dominated by a strategy \( s_i \), if such a situation exists, we can see that \( s'_i \) can never be a best response to any \( s_j \in S_j \), thereby \( s'_i \notin \mathcal{B}_{i} \).
+\\
+Now, by eliminating all strategies not in \( \mathcal{B}_{i} \), we would have essentially eliminated all strictly dominated strategies w.r.t.\@ player \( i \) in a single step.
+In addition, by eliminating all strategies that are never a best response to any opponent strategy profile, we would possibly eliminated strategies might be undominated but never optimal, which is a broader criterion than just checking for pairwise dominance.
+
+Thereby, \underline{this idea with union of best responses generalises dominant strategy ideas} and elimination methods based on them.

@@ -11,3 +11,115 @@ Using the necessary and sufficient conditions for an MSNE, compute all MSNEs for
 \end{center}
 
 \subsection*{Solution}
+
+\paragraph{Necessary and sufficient conditions for MSNE:}
+Let $G = \langle N, {(S_i)}_{i \in N}, {(u_i)}_{i \in N} \rangle$ be a finite game.
+A mixed strategy for player $i$ is a probability distribution $\sigma_i \in \Delta(S_i)$, where $\sigma_i(s_i)$ denotes the probability assigned to pure strategy $s_i \in S_i$.
+The support of player $i$'s mixed strategy $\sigma_i$, denoted $\operatorname{supp}(\sigma_i)$, is defined as
+\begin{equation*}
+    \operatorname{supp}(\sigma_i)
+    \triangleq
+    { s_i \in S_i \mid \sigma_i(s_i) > 0 }
+\end{equation*}
+A mixed strategy profile $\sigma^\ast = (\sigma_1^\ast, \dots, \sigma_n^\ast)$ is a mixed strategy Nash equilibrium (MSNE) if and only if for every player $i \in N$, the following conditions hold:
+\begin{enumerate}
+    \item \textbf{Equilibrium indifference condition} (equal expected payoffs on support):
+        Every pure strategy in the support of player $i$'s equilibrium mixed strategy $\sigma_i^\ast$ yields the exact same expected payoff against the opponent strategy profile $\sigma_{-i}^\ast$:
+        \begin{equation*}
+            u_i(s_i, \sigma_{-i}^\ast)
+            =
+            u_i(s_i', \sigma_{-i}^\ast)
+            =
+            v_i^\ast,
+            \quad
+            \forall s_i, s_i' \in \operatorname{supp}(\sigma_i^\ast)
+        \end{equation*}
+        where $v_i^\ast \triangleq u_i(\sigma_i^\ast, \sigma_{-i}^\ast)$ is player $i$'s expected payoff at equilibrium.
+
+    \item \textbf{Optimality condition} (no profitable deviation outside support):
+        No pure strategy outside player \(i\)'s support yields a strictly higher expected payoff than \(v_i^\ast\):
+        \begin{equation*}
+            u_i(s_i'', \sigma_{-i}^\ast)
+            \le
+            v_i^\ast,
+            \quad
+            \forall s_i'' \notin \operatorname{supp}(\sigma_i^\ast)
+        \end{equation*}
+
+    \item \textbf{Feasibility condition} (valid probability distribution):
+        For all \(i \in N\) and \(s_i \in S_i\):
+        \begin{equation*}
+            \sum_{s_i \in S_i} \sigma_i(s_i) = 1,
+            \qquad
+            \sigma_i(s_i) \ge 0
+        \end{equation*}
+\end{enumerate}
+
+\paragraph{Computing all MSNEs:}
+Let the row player (player 1) play action $A$ with probability $p \in [0, 1]$ and action $B$ with probability $1-p$.
+Similarly, let the column player (player 2) play action $A$ with probability $q \in [0, 1]$ and action $B$ with probability $1-q$.
+\\
+First, checking for pure strategy Nash equilibria (PSNEs), we have
+\begin{align*}
+    \operatorname{BR}_1(A) = \{ A \}
+    , \;\;
+    \operatorname{BR}_2(A) = \{ B \}
+    , \qquad
+    \operatorname{BR}_1(B) = \{ B \}
+    , \;\;
+    \operatorname{BR}_2(B) = \{ A \}
+\end{align*}
+Since no action profile satisfies $s_1 \in \operatorname{BR}_1(s_2)$ and $s_2 \in \operatorname{BR}_2(s_1)$ simultaneously, there are \underline{no PSNEs} in this game.
+Hence, any MSNE must be completely mixed, i.e., $p \in (0, 1)$ and $q \in (0, 1)$, which gives full support $\operatorname{supp}(\sigma_1) = \{ A, B \}$ and $\operatorname{supp}(\sigma_2) = \{ A, B \}$.
+
+Applying the equilibrium indifference condition for the row player (player 1):
+\begin{align*}
+    u_1(A, \sigma_2)
+    & =
+    u_1(B, \sigma_2)
+    \\
+    20 \cdot q + 0 \cdot (1 - q)
+    & =
+    0 \cdot q + 20 \cdot (1 - q)
+    \\
+    20 q
+    & =
+    20 (1 - q)
+    \\
+    q
+    & =
+    1 - q
+    \implies
+    q^\ast = \frac{1}{2}
+\end{align*}
+Similarly, applying the equilibrium indifference condition for the column player (player 2):
+\begin{align*}
+    u_2(\sigma_1, A)
+    & =
+    u_2(\sigma_1, B)
+    \\
+    0 \cdot p + 90 \cdot (1 - p)
+    & =
+    10 \cdot p + 0 \cdot (1 - p)
+    \\
+    90 (1 - p)
+    & =
+    10 p
+    \\
+    90 - 90 p
+    & =
+    10 p
+    \implies
+    100 p = 90
+    \implies
+    p^\ast = \frac{9}{10}
+\end{align*}
+Now, checking the feasibility, we have
+\begin{equation*}
+    p^\ast = \frac{9}{10} \in (0, 1)
+    , \qquad
+    q^\ast = \frac{1}{2} \in (0, 1)
+\end{equation*}
+which satisfies all necessary and sufficient conditions.
+\vspace*{1em} \\
+Thereby, the unique MSNE of the given game is $\underline{\left( \left( \frac{9}{10}, \frac{1}{10} \right), \left( \frac{1}{2}, \frac{1}{2} \right) \right)}$, where the row player (player 1) plays $A$ with probability $\frac{9}{10}$ and $B$ with probability $\frac{1}{10}$, and the column player (player 2) plays $A$ with probability $\frac{1}{2}$ and $B$ with probability $\frac{1}{2}$.

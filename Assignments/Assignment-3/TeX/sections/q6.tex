@@ -195,14 +195,12 @@ We can model this as a two-stage signaling game.
 Since the messages do not directly affect the payoffs, this is a \textbf{cheap talk} game.
 To determine if public expressions can be truthful (a separating equilibrium), we must check if players have an incentive to lie.
 
-As established in part (c), P1 strictly prefers that P2 believes the state is $B$ whenever $p_1 < \tfrac{5}{6}$, because that induces P2 to play $C$ and lets P1 play $A$ safely.
-Players with $p_1 > \tfrac{5}{6}$ have no such incentive to misreport, so the misrepresentation argument holds only for players who put enough weight on Scenario $B$ in their own beliefs. The resulting equilibrium is a pooling equilibrium on $m_B$, which is uninformative.
-
-Truthful revelation cannot be guaranteed in general, because each player's incentive depends on its own belief.
-A player with $p_1 < \tfrac{5}{6}$ prefers that P2 believes the state is $B$, since that induces P2 to play $C$ and lets P1 play $A$ safely, so it has an incentive to announce $m_B$ whatever its private belief.
-A player with $p_1 > \tfrac{5}{6}$ prefers that P2 plays $A$, since $(A,A)$ gives P1 more than $(A,C)$, so it has the opposite incentive to announce $m_G$.
-A full equilibrium analysis of the cheap-talk stage would need to combine both players' incentives, and we do not carry that out here.
-The conclusion that the cheap talk is fully uninformative holds only in the case where both players have $p_i < \tfrac{5}{6}$.
+As established in part (c), P1 prefers that P2 plays $C$ whenever $p_1 < \tfrac{5}{6}$, since then $40 - 30p_1 > 30p_1 - 10$.
+P2 plays $C$ only if $p_2 < \tfrac{10}{27}$, so a player with $p_i < \tfrac{5}{6}$ has an incentive to announce $m_B$ whatever its private belief, in order to push the other player's belief below $\tfrac{10}{27}$.
+A player with $p_1 > \tfrac{5}{6}$ has the opposite incentive: it prefers that P2 plays $A$, so it wants to announce $m_G$.
+Truthful revelation therefore cannot be guaranteed in general.
+A full equilibrium analysis of the cheap-talk stage would have to combine both players' incentives, which we do not carry out here.
+The claim that cheap talk is fully uninformative holds in the case where both players have $p_i < \tfrac{5}{6}$, since then announcing $m_B$ is optimal for each player regardless of its belief.
 
 \subsubsection*{(e)}
 

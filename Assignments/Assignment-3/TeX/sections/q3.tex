@@ -96,3 +96,38 @@ Now, by eliminating all strategies not in \( \mathcal{B}_{i} \), we would have e
 In addition, by eliminating all strategies that are never a best response to any opponent strategy profile, we would possibly eliminated strategies might be undominated but never optimal, which is a broader criterion than just checking for pairwise dominance.
 
 Thereby, \underline{this idea with union of best responses generalises dominant strategy ideas} and elimination methods based on them.
+
+\subsubsection*{(d)}
+
+For problem 2, we have calculated the best responses as
+\begin{align*}
+    \operatorname{BR}_{1}(A) = \{ D \}
+    , \quad
+    \operatorname{BR}_{1}(B) = \{ B \}
+    , \quad
+    \operatorname{BR}_{1}(C) = \{ B \}
+    , \quad
+    \operatorname{BR}_{1}(D) = \{ C \}
+    \\
+    \operatorname{BR}_{2}(A) = \{ B \}
+    , \quad
+    \operatorname{BR}_{2}(B) = \{ B \}
+    , \quad
+    \operatorname{BR}_{2}(C) = \{ C \}
+    , \quad
+    \operatorname{BR}_{2}(D) = \{ D \}
+\end{align*}
+A strategy \( s_i \) weakly or strongly dominates all others only if it is a best response to every opponent action.
+Now,
+\begin{equation*}
+    \bigcap_{s_2 \in \{ A, B, C, D \}}
+    \operatorname{BR}_{1}(s_2)
+    =
+    \emptyset
+    , \qquad
+    \bigcap_{s_1 \in \{ A, B, C, D \}}
+    \operatorname{BR}_{2}(s_1)
+    =
+    \emptyset
+\end{equation*}
+Since no single strategy is a best response against all opponent actions for either player, \underline{no dominating strategies exist}.

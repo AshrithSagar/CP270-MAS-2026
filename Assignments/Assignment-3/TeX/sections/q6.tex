@@ -69,3 +69,132 @@ Finally, suppose that the two entities P1 and P2 have beliefs about which of the
 \end{itemize}
 
 \subsection*{Solution}
+
+\subsubsection*{(a)}
+
+\paragraph{Standard form of the Bayesian game:}
+We can formally define this situation as a Bayesian game $\Gamma = \langle N, \Theta, {(A_i)}_{i \in N}, {(T_i)}_{i \in N}, {(p_i)}_{i \in N}, {(u_i)}_{i \in N} \rangle$, where
+\begin{itemize}
+    \item \textbf{Players:}
+        $N = \{1, 2\}$ representing the two AI entities.
+    \item \textbf{States of nature:}
+        $\Theta = \{G, B\}$ representing Scenario G (limited capability) and Scenario B (serious damage).
+    \item \textbf{Action sets:}
+        $A_1 = A_2 = \{C, A\}$, standing for \textit{Cautious} and \textit{Aggressive}.
+    \item \textbf{Types:}
+        Since the entities do not receive private signals about the true state, their type sets are degenerate (singleton), $T_1 = T_2 = \{ t \}$.
+    \item \textbf{Beliefs:}
+        Let $p_i \in [0, 1]$ be the subjective prior belief of player $i$ that the true state is $G$ (i.e., $\Pr_i(\theta = G) = p_i$). Consequently, $\Pr_i(\theta = B) = 1 - p_i$.
+    \item \textbf{Payoffs:}
+        The utility functions $u_i(a_1, a_2, \theta)$ are defined by the provided matrices for Scenario G and Scenario B.
+\end{itemize}
+
+\subsubsection*{(b)}
+
+\paragraph{Expected payoffs and best responses:}
+To find the pure strategy Bayesian Nash equilibria (PSBNEs), we first compute the expected utility of each action profile for player $i$ based on their belief $p_i$.
+\begin{align*}
+    \operatorname{E}[u_1(C, C)]
+    & =
+    5 p_1 + 10 (1 - p_1) = 10 - 5 p_1
+    \\
+    \operatorname{E}[u_1(C, A)]
+    & =
+    3 p_1 + 0 (1 - p_1) = 3 p_1
+    \\
+    \operatorname{E}[u_1(A, C)]
+    & =
+    10 p_1 + 40 (1 - p_1) = 40 - 30 p_1
+    \\
+    \operatorname{E}[u_1(A, A)]
+    & =
+    20 p_1 - 10 (1 - p_1) = 30 p_1 - 10
+\end{align*}
+Since the game is symmetric, player 2's expected payoffs follow the exact same equations using $p_2$.
+We can represent the expected payoff matrix as:
+\begin{center}
+    \begin{tabular}[t]{c|cc}  % chktex 44
+        & C & A \\
+        \hline  % chktex 44
+        C & $(10 - 5p_1, 10 - 5p_2)$ & $(3p_1, 40 - 30p_2)$ \\
+        A & $(40 - 30p_1, 3p_2)$ & $(30p_1 - 10, 30p_2 - 10)$ \\
+    \end{tabular}
+\end{center}
+Now, let us determine the best responses for player 1:
+\begin{itemize}
+    \item \textbf{Against C:}
+        Player 1 plays $A$ if $40 - 30p_1 > 10 - 5p_1 \implies 30 > 25p_1 \implies p_1 < 1.2$. Since $p_1 \in [0, 1]$, this is strictly true. Hence, \underline{$\operatorname{BR}_1(C) = \{ A \}$ for all $p_1$}.
+    \item \textbf{Against A:}
+        Player 1 plays $A$ if $30p_1 - 10 > 3p_1 \implies 27p_1 > 10 \implies p_1 > \frac{10}{27}$.
+\end{itemize}
+Summarising the best responses for both players:
+\begin{equation*}
+    \operatorname{BR}_i(C) = { A } \quad (\forall p_i),
+    \qquad
+    \operatorname{BR}_i(A) =
+    \begin{cases}
+        { C } & \text{if } p_i < \frac{10}{27} \\
+        { A } & \text{if } p_i > \frac{10}{27}
+    \end{cases}
+\end{equation*}
+
+\paragraph{Pure strategy Bayesian Nash equilibria (PSBNEs):}
+The equilibria depend heavily on the players' beliefs.
+Assuming $p_1 \neq \frac{10}{27}$ and $p_2 \neq \frac{10}{27}$ to ignore borderline tie-breaking:
+\begin{itemize}
+    \item \textbf{Case 1 ($p_1 > \frac{10}{27}$ and $p_2 > \frac{10}{27}$):}
+        Both believe Scenario G is sufficiently likely. Strategy $A$ strictly dominates $C$ for both players. The \underline{unique PSBNE is $ (A, A) $}.
+    \item \textbf{Case 2 ($p_1 < \frac{10}{27}$ and $p_2 < \frac{10}{27}$):}
+        Both believe Scenario B is highly likely.
+        The game resembles a game of Chicken.
+        The \underline{PSBNEs are $ (C, A) $ and $ (A, C) $}.
+    \item \textbf{Case 3 ($p_1 > \frac{10}{27}$ and $p_2 < \frac{10}{27}$):}
+        Player 1 believes G is likely, Player 2 believes B is likely.
+        Player 1 has a dominant strategy $A$.
+        Player 2 best-responds to $A$ with $C$. The \underline{unique PSBNE is $ (A, C) $}.
+    \item \textbf{Case 4 ($p_1 < \frac{10}{27}$ and $p_2 > \frac{10}{27}$):}
+        By symmetry, the \underline{unique PSBNE is $ (C, A) $}.
+\end{itemize}
+
+\subsubsection*{(c)}
+
+\paragraph{Influence of belief and avoiding catastrophe:}
+A social catastrophe occurs in Scenario B if both entities play $A$, yielding a payoff of $-10$ to both.
+P1 wishes to avoid $(A, A)$ while maximising its own profits.
+\\
+Analysing P1's expected payoff in the potential equilibria:
+\begin{itemize}
+    \item In $(A, A)$, P1 earns $30p_1 - 10$.
+    \item In $(C, A)$, P1 earns $3p_1$.
+    \item In $(A, C)$, P1 earns $40 - 30p_1$.
+\end{itemize}
+For any belief $p_1$, $40 - 30p_1$ yields the highest expected profit.
+In the true state B ($p_1 = 0$), P1 earns an extraordinary payoff of 40.
+
+To force the outcome $(A, C)$, P1 must ensure that Player 2's best response to $A$ is $C$.
+From part (b), this requires $p_2 < \frac{10}{27}$.
+\\
+\underline{Yes}, if P1 can influence P2's belief, P1 should launch a meta-strategy (e.g., publishing alarming research or lobbying) to convince P2 that \textbf{Scenario B is highly imminent} ($p_2 < \frac{10}{27}$).
+Fearing mutual destruction, P2 will rationally ``back down'' and play Cautious ($C$).
+P1 can then play Aggressive ($A$), capturing the massive market monopoly (payoff 40) while keeping the AI under control unilaterally, thereby avoiding the social catastrophe.
+
+\subsubsection*{(d)}
+
+\paragraph{Modeling public expression as a cheap talk game:}
+We can model this as a two-stage signaling game.
+\begin{enumerate}
+    \item \textbf{Stage 1 (Communication):}
+        Both entities simultaneously announce a public message $m_i \in \{ m_G, m_B \}$, where $m_G$ represents ``We believe G is true'' and $m_B$ represents ``We believe B is true''.
+    \item \textbf{Stage 2 (Action):}
+        Both entities observe the messages and simultaneously choose actions $a_i \in \{ C, A \}$.
+\end{enumerate}
+
+\paragraph{Exploration and the babbling equilibrium:}
+Since the messages do not directly affect the payoffs, this is a \textbf{cheap talk} game.
+To determine if public expressions can be truthful (a separating equilibrium), we must check if players have an incentive to lie.
+
+As established in part (c), regardless of P1's true belief $p_1$, P1 strictly prefers that P2 believes the state is B, because it induces P2 to play $C$, allowing P1 to safely play $A$ for maximum profit.
+Since P2 faces the exact same symmetric incentives, both entities strictly prefer to announce $m_B$ (``The technology is incredibly dangerous! '') to scare their competitor into caution, even if they privately know the technology is perfectly safe (Scenario G).
+
+Because both entities possess a dominant incentive to misrepresent their beliefs to manipulate the other, \underline{no credible information can be transmitted in equilibrium}.
+Any equilibrium in this extended game reduces to a \textbf{babbling equilibrium}: both entities publicly express $m_B$, both rational entities ignore the other's public expression, and they fall back to playing the Bayesian game derived in part (b) based solely on their private prior beliefs.

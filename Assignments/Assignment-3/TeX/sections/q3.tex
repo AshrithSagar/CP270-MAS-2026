@@ -1,6 +1,6 @@
 \section*{Question 3}
 
-Consider a finite $n$-player strategic form game $G=\;<N,(S_{i}),(u_{i})>$.
+Consider a finite $n$-player strategic form game $G=\langle N,(S_{i}),(u_{i})\rangle$.
 For each player $i$ let us define the \textit{union of best-responses} as
 \[
     \mathcal{B}_{i}:=\bigcup_{s_{-i} \in S_{-i}} B R_{i}\left(s_{-i}\right) .
@@ -16,3 +16,54 @@ Let $\mathcal{B}:=\Pi_{i \in N} \mathcal{B}_{i}$.
 \end{itemize}
 
 \subsection*{Solution}
+
+\subsubsection*{(a)}
+
+We know that for each player \( i \in N \), the best response set to an opponent strategy profile \( s_{-i} \in S_{-i} \) is
+\begin{equation*}
+    \operatorname{BR}_{i}(s_{-i})
+    =
+    \argmax_{s_i \in S_i}{
+        u_i(s_i, s_{-i})
+    },
+    \quad
+    \forall i \in N
+\end{equation*}
+For a pure strategy Nash equilibrium \( s^\ast \in S^\ast \), we have that
+\begin{equation*}
+    s_i^\ast
+    \in
+    \operatorname{BR}_{i}(s_{-i}^\ast),
+    \quad
+    \forall i \in N
+\end{equation*}
+With the union of best responses for the \( i \)--th player defined as
+\begin{equation*}
+    \mathcal{B}_{i}
+    \triangleq
+    \bigcup_{s_{-i} \in S_{-i}}
+    \operatorname{BR}_{i}(s_{-i}),
+    \quad
+    \forall i \in N
+\end{equation*}
+we can see that
+\begin{equation*}
+    s_i^\ast
+    \in
+    \mathcal{B}_{i},
+    \quad
+    \forall i \in N
+\end{equation*}
+since \( s_{-i}^\ast \) is just one specific strategy profile in \( S_{-i} \).
+Now, with
+\begin{equation*}
+    \mathcal{B}
+    \triangleq
+    \prod_{i \in N}
+    \mathcal{B}_{i}
+\end{equation*}
+thereby we have
+\begin{equation*}
+    s^\ast \in \mathcal{B}
+\end{equation*}
+Hence, \underline{\( s^\ast \in S^\ast \implies s^\ast \in \mathcal{B} \)}.

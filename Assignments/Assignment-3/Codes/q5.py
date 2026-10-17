@@ -14,6 +14,8 @@ from typing import Final
 import numpy as np
 from numpy.typing import NDArray
 from rich.console import Console
+from rich.panel import Panel
+from rich.table import Table
 
 # ── Typings ───────────────────────────────────────────────────────────────────
 
@@ -68,7 +70,7 @@ class NormalFormGame:
 
 
 @dataclass
-class GameAnalyzer:
+class GameAnalyser:
     """Analysis engine for NormalFormGame instances."""
 
     game: NormalFormGame
@@ -208,21 +210,116 @@ class GameAnalyzer:
         return results
 
 
-## ─────────────────────────────────────────────────────────────────────────────
+# ── Helpers ───────────────────────────────────────────────────────────────────
 
-# Problem 2
-if __name__ == "__main__":
-    # Payoff matrix from Problem 2 (2 players, 4 strategies each)
-    # Shape: (2, 4, 4) - 2 players, 4 rows, 4 columns
-    # Payoffs format: u[player, row, col]
-    p1_payoffs = [[5, 2, 1, 0], [0, 3, 2, 1], [7, 2, 1, 5], [9, 1, 0, 4]]
-    p2_payoffs = [[2, 6, 4, 4], [0, 2, 1, 1], [0, 2, 5, 1], [5, 3, 2, 8]]
+
+def display_game_analysis(
+    game_name: str,
+    p1_payoffs: list[list[float]],
+    p2_payoffs: list[list[float]],
+    strat_names: tuple[list[str], list[str]],
+) -> None:
     payoffs = np.array([p1_payoffs, p2_payoffs], dtype=npDType)
     game = NormalFormGame(payoffs)
-    analyzer = GameAnalyzer(game)
-    console.print("Strongly Dominant:", analyzer.get_strongly_dominant_strategies())
-    console.print("Weakly Dominant:", analyzer.get_weakly_dominant_strategies())
-    console.print("Union of BRs:", analyzer.get_union_of_best_responses())
-    console.print("PSNEs:", analyzer.get_psnes())
-    console.print("Maxmin:", analyzer.get_maxmin_values_and_strategies())
-    console.print("Minmax:", analyzer.get_minmax_values_and_profiles())
+    analyser = GameAnalyser(game)
+
+    def map_strats(p_idx: int, indices: list[int] | set[int]) -> str:
+        if not indices:
+            return "None"
+        return ", ".join([strat_names[p_idx][i] for i in indices])
+
+    strong = analyser.get_strongly_dominant_strategies()
+    weak = analyser.get_weakly_dominant_strategies()
+    union_br = analyser.get_union_of_best_responses()
+    psnes = analyser.get_psnes()
+    maxmin = analyser.get_maxmin_values_and_strategies()
+    minmax = analyser.get_minmax_values_and_profiles()
+
+    table = Table(show_header=True, header_style="bold magenta", expand=True)
+    table.add_column("Property", style="cyan", justify="right", ratio=1)
+    table.add_column("Row player (P1)", style="green", ratio=2)
+    table.add_column("Column player (P2)", style="yellow", ratio=2)
+    table.add_row(
+        "Strongly dominant", map_strats(0, strong[0]), map_strats(1, strong[1])
+    )
+    table.add_row("Weakly dominant", map_strats(0, weak[0]), map_strats(1, weak[1]))
+    table.add_row(
+        "Union of best responses",
+        map_strats(0, union_br[0]),
+        map_strats(1, union_br[1]),
+    )
+    psne_str = (
+        "None"
+        if not psnes
+        else ", ".join(
+            [f"({strat_names[0][p[0]]}, {strat_names[1][p[1]]})" for p in psnes]
+        )
+    )
+    table.add_row("PSNEs", psne_str, psne_str)
+    table.add_row(
+        "Maxmin value & strategy",
+        f"v = {maxmin[0]['value']} | {map_strats(0, maxmin[0]['strategies'])}",
+        f"v = {maxmin[1]['value']} | {map_strats(1, maxmin[1]['strategies'])}",
+    )
+
+    # Extract punishing profiles (opponent's strategy index)
+    mm_p1_opp = [prof[0] for prof in minmax[0]["profiles_against_player"]]
+    mm_p2_opp = [prof[0] for prof in minmax[1]["profiles_against_player"]]
+    table.add_row(
+        "Minmax value & Punishing strategy",
+        f"v = {minmax[0]['value']} | P2 plays {map_strats(1, mm_p1_opp)}",
+        f"v = {minmax[1]['value']} | P1 plays {map_strats(0, mm_p2_opp)}",
+    )
+    console.print(
+        Panel(
+            table,
+            title=f"[bold white]{game_name}[/bold white]",
+            border_style="blue",
+        )
+    )
+
+
+## ─────────────────────────────────────────────────────────────────────────────
+
+if __name__ == "__main__":
+    display_game_analysis(
+        "Problem 1(a)",
+        p1_payoffs=[[4, 5, 6], [2, 8, 3], [3, 9, 2]],
+        p2_payoffs=[[3, 1, 2], [1, 4, 6], [0, 6, 8]],
+        strat_names=(["T", "M", "B"], ["L", "C", "R"]),
+    )
+
+    display_game_analysis(
+        "Problem 1(b)",
+        p1_payoffs=[[1, 0], [1, 2], [0, 2]],
+        p2_payoffs=[[1, 0], [1, 1], [0, 1]],
+        strat_names=(["T", "M", "B"], ["L", "R"]),
+    )
+
+    display_game_analysis(
+        "Problem 2",
+        p1_payoffs=[[5, 2, 1, 0], [0, 3, 2, 1], [7, 2, 1, 5], [9, 1, 0, 4]],
+        p2_payoffs=[[2, 6, 4, 4], [0, 2, 1, 1], [0, 2, 5, 1], [5, 3, 2, 8]],
+        strat_names=(["A", "B", "C", "D"], ["A", "B", "C", "D"]),
+    )
+
+    display_game_analysis(
+        "Problem 4",
+        p1_payoffs=[[20, 0], [0, 20]],
+        p2_payoffs=[[0, 10], [90, 0]],
+        strat_names=(["A", "B"], ["A", "B"]),
+    )
+
+    display_game_analysis(
+        "Problem 6 - Scenario G",
+        p1_payoffs=[[5, 3], [10, 20]],
+        p2_payoffs=[[5, 10], [3, 20]],
+        strat_names=(["C", "A"], ["C", "A"]),
+    )
+
+    display_game_analysis(
+        "Problem 6 - Scenario B",
+        p1_payoffs=[[10, 0], [40, -10]],
+        p2_payoffs=[[10, 40], [0, -10]],
+        strat_names=(["C", "A"], ["C", "A"]),
+    )

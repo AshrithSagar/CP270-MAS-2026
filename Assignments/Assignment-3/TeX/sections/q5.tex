@@ -12,3 +12,62 @@ Write algorithms (with justification) and code programs that given a finite $n$-
 Your code will be checked on arbitrarily chosen finite games.
 
 \subsection*{Solution}
+
+\paragraph{Game representation:}
+To handle an arbitrary finite $n$-player strategic form game, the game is best represented using an $(n+1)$-dimensional tensor.
+The first dimension indexes the player $i \in \{1, \dots, n\}$, and the subsequent $n$ dimensions correspond to the strategy spaces $S_1, S_2, \dots, S_n$.
+Let $\mathcal{U}$ be this tensor.
+The payoff for player $i$ under strategy profile $s = (s_1, s_2, \dots, s_n)$ is queried directly in $O(1)$ time as $\mathcal{U}[i, s_1, s_2, \dots, s_n]$.
+
+\paragraph{Strongly and weakly dominant strategies:}
+To find dominant strategies, we evaluate pairwise dominance between all strategies $s_i, s'_i \in S_i$ for a given player $i$.
+Let $S_{-i}$ be the set of all possible strategy profiles of the opponents.
+\begin{itemize}
+    \item \textbf{Strong dominance:}
+        A strategy $s_i$ is strongly dominant if it strictly dominates every other strategy $s'_i \in S_i \setminus \{s_i\}$.
+        We check if $\forall s_{-i} \in S_{-i}, u_i(s_i, s_{-i}) > u_i(s'_i, s_{-i})$.
+    \item \textbf{Weak dominance:}
+        A strategy $s_i$ is weakly dominant if it weakly dominates every other strategy $s'_i$.
+        We check if $\forall s_{-i} \in S_{-i}, u_i(s_i, s_{-i}) \ge u_i(s'_i, s_{-i})$ AND $\exists s_{-i} \in S_{-i}$ such that $u_i(s_i, s_{-i}) > u_i(s'_i, s_{-i})$.
+\end{itemize}
+\textit{Algorithm idea:}
+Iterate through each player $i$.
+For each strategy $s_i \in S_i$, compare it against all $s'_i$.
+If $s_i$ satisfies the respective strict/weak criteria against all alternatives across the Cartesian product of opponents' strategies, record it.
+
+\paragraph{Union of best responses:}
+For each player $i$ and every possible opponent profile $s_{-i} \in S_{-i}$, we compute the set of best responses:
+\begin{equation*}
+    \operatorname{BR}_i(s_{-i}) = \argmax_{s_i \in S_i} u_i(s_i, s_{-i})
+\end{equation*}
+\textit{Algorithm idea:}
+Maintain a hash set $\mathcal{B}_i$ for each player.
+Iterate through all $s_{-i} \in S_{-i}$, find the maximum payoff available to player $i$, and add all strategies $s_i$ that achieve this maximum payoff into $\mathcal{B}_i$.
+The use of a set automatically handles union operations and prevents duplicates.
+
+\paragraph{Pure strategy Nash equilibria (PSNEs):}
+A profile $s^\ast = (s_1^\ast, \dots, s_n^\ast)$ is a PSNE if no player has an incentive to unilaterally deviate.
+\textit{Algorithm idea:}
+Iterate through the entire joint strategy space $S = S_1 \times \cdots \times S_n$.
+For each profile $s$, check if $u_i(s) = \max_{s_i' \in S_i} u_i(s_i', s_{-i})$ for all $i \in \{1, \dots, n\}$.
+If this holds for all players, $s$ is appended to the list of PSNEs.
+
+\paragraph{Maxmin values and strategies}
+The maxmin value for player $i$ is the maximum payoff they can guarantee against the worst-case opponent profile.
+\begin{equation*}
+    \underline{v}_i = \max_{s_i \in S_i} \min_{s_{-i} \in S_{-i}} u_i(s_i, s_{-i})
+\end{equation*}
+\textit{Algorithm idea:}
+For each strategy $s_i$, compute the minimum possible payoff across all $s_{-i} \in S_{-i}$ (the safety level of $s_i$).
+The maxmin value is the maximum of these safety levels.
+The maxmin strategies are all $s_i$ that yield exactly $\underline{v}_i$.
+
+\paragraph{Minmax values and punishing profiles}
+The minmax value for player $i$ is the lowest payoff the opponents can restrict player $i$ to, assuming player $i$ best-responds.
+\begin{equation*}
+    \overline{v}_i = \min_{s_{-i} \in S_{-i}} \max_{s_i \in S_i} u_i(s_i, s_{-i})
+\end{equation*}
+\textit{Algorithm idea:}
+For each opponent profile $s_{-i}$, compute player $i$'s best-response payoff.
+The minmax value $\overline{v}_i$ is the minimum of these best-response payoffs.
+The minmax strategy profiles \textit{against} player $i$ are all $s_{-i}$ that hold player $i$'s best response payoff to exactly $\overline{v}_i$.

@@ -5,7 +5,7 @@ description = "Multi-Agent Systems"
 readme = "README.md"
 authors = [{ name = "Ashrith Sagar", email = "ashrithy@iisc.ac.in" }]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = ["numpy>=2.5.4", "scipy>=1.18.1"]
 
 [build-system]
 requires = ["uv_build>=0.13.1,<0.14.0"]

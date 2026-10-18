@@ -1,0 +1,33 @@
+[project]
+name = "mas"
+version = "0.1.0"
+description = "Multi-Agent Systems"
+readme = "README.md"
+authors = [{ name = "Ashrith Sagar", email = "ashrithy@iisc.ac.in" }]
+requires-python = ">=3.14"
+dependencies = []
+
+[build-system]
+requires = ["uv_build>=0.13.1,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+lint = ["ruff>=0.17.1"]
+test = ["pytest>=9.1.1", "pytest-memray>=1.11.0"]
+typecheck = [
+    "basedpyright>=1.40.2",
+    "mypy[mypyc]>=2.4.0",
+    "pycroscope>=0.5.0",
+    "pyrefly>=1.4.0",
+    "pyright>=1.1.414",
+    "ty>=0.0.89",
+    "zuban>=0.10.1",
+]
+
+[tool.basedpyright]
+reportAny = false
+reportExplicitAny = false
+reportUnusedCallResult = false
+
+[tool.ruff.lint]
+ignore = ["F403", "F405"]

@@ -6,10 +6,10 @@ Question-5
 ## ── Imports ──────────────────────────────────────────────────────────────────
 
 import random
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from itertools import product
-from typing import Final
+from typing import Final, TypedDict
 
 import numpy as np
 from numpy.typing import NDArray
@@ -20,6 +20,27 @@ from rich.table import Table
 # ── Typings ───────────────────────────────────────────────────────────────────
 
 npDType = np.float64
+type FloatArray = NDArray[npDType]
+
+type PlayerIndex = int
+type StrategyIndex = int
+
+type StrategyProfile = tuple[StrategyIndex, ...]
+type OpponentProfile = tuple[StrategyIndex, ...]
+
+type StrategyIndices = list[StrategyIndex]
+type StrategyIndexSet = set[StrategyIndex]
+
+
+class MaxMinResult(TypedDict):
+    value: float
+    strategies: StrategyIndices
+
+
+class MinMaxResult(TypedDict):
+    value: float
+    profiles_against_player: list[OpponentProfile]
+
 
 # ── Utils ─────────────────────────────────────────────────────────────────────
 
@@ -35,16 +56,18 @@ np.random.seed(SEED)
 class NormalFormGame:
     """N-player finite strategic form game."""
 
-    def __init__(self, payoffs: NDArray[npDType]) -> None:
+    def __init__(self, payoffs: FloatArray) -> None:
         """
         payoffs: A NumPy array of shape (N, |S_1|, |S_2|, ..., |S_N|)
         where N is the number of players, and |S_i| is the number of strategies for player i.
         """
-        self.payoffs: NDArray[npDType] = payoffs
+        self.payoffs: FloatArray = payoffs
         self.num_players: int = self.payoffs.shape[0]
         self.strategy_counts: tuple[int, ...] = self.payoffs.shape[1:]
 
-    def get_opponent_profiles(self, player_idx: int) -> Iterator[tuple[int, ...]]:
+    def get_opponent_profiles(
+        self, player_idx: PlayerIndex
+    ) -> Iterator[OpponentProfile]:
         """Generates all possible strategy profiles s_{-i} for the opponents of a given player."""
         ranges = [
             range(count)
@@ -54,15 +77,21 @@ class NormalFormGame:
         return product(*ranges)
 
     def build_full_profile(
-        self, player_idx: int, strategy: int, opp_profile: tuple[int, ...]
-    ) -> tuple[int, ...]:
+        self,
+        player_idx: PlayerIndex,
+        strategy: StrategyIndex,
+        opp_profile: OpponentProfile,
+    ) -> StrategyProfile:
         """Reconstructs the full strategy profile s from s_i and s_{-i}."""
         profile = list(opp_profile)
         profile.insert(player_idx, strategy)
         return tuple(profile)
 
     def get_payoff(
-        self, player_idx: int, strategy: int, opp_profile: tuple[int, ...]
+        self,
+        player_idx: PlayerIndex,
+        strategy: StrategyIndex,
+        opp_profile: OpponentProfile,
     ) -> float:
         """Retrieves u_i(s_i, s_{-i})."""
         full_profile = self.build_full_profile(player_idx, strategy, opp_profile)
@@ -76,7 +105,9 @@ class GameAnalyser:
     game: NormalFormGame
 
     # ── Helpers ───────────────────────────────────────────────────────────────
-    def _strictly_dominates(self, p: int, s_main: int, s_alt: int) -> bool:
+    def _strictly_dominates(
+        self, p: PlayerIndex, s_main: StrategyIndex, s_alt: StrategyIndex
+    ) -> bool:
         """Checks if s_main strictly dominates s_alt for player p."""
         for opp_profile in self.game.get_opponent_profiles(p):
             if self.game.get_payoff(p, s_main, opp_profile) <= self.game.get_payoff(
@@ -85,7 +116,9 @@ class GameAnalyser:
                 return False
         return True
 
-    def _weakly_dominates(self, p: int, s_main: int, s_alt: int) -> bool:
+    def _weakly_dominates(
+        self, p: PlayerIndex, s_main: StrategyIndex, s_alt: StrategyIndex
+    ) -> bool:
         """Checks if s_main weakly dominates s_alt for player p."""
         strictly_better_once = False
         for opp_profile in self.game.get_opponent_profiles(p):
@@ -98,8 +131,10 @@ class GameAnalyser:
         return strictly_better_once
 
     # ── Core ──────────────────────────────────────────────────────────────────
-    def get_strongly_dominant_strategies(self) -> dict[int, list[int]]:
-        dominant: dict[int, list[int]] = {i: [] for i in range(self.game.num_players)}
+    def get_strongly_dominant_strategies(self) -> dict[PlayerIndex, StrategyIndices]:
+        dominant: dict[PlayerIndex, StrategyIndices] = {
+            i: [] for i in range(self.game.num_players)
+        }
         for p in range(self.game.num_players):
             for s_i in range(self.game.strategy_counts[p]):
                 if all(
@@ -110,8 +145,10 @@ class GameAnalyser:
                     dominant[p].append(s_i)
         return dominant
 
-    def get_weakly_dominant_strategies(self) -> dict[int, list[int]]:
-        dominant: dict[int, list[int]] = {i: [] for i in range(self.game.num_players)}
+    def get_weakly_dominant_strategies(self) -> dict[PlayerIndex, StrategyIndices]:
+        dominant: dict[PlayerIndex, StrategyIndices] = {
+            i: [] for i in range(self.game.num_players)
+        }
         for p in range(self.game.num_players):
             for s_i in range(self.game.strategy_counts[p]):
                 if all(
@@ -122,8 +159,10 @@ class GameAnalyser:
                     dominant[p].append(s_i)
         return dominant
 
-    def get_union_of_best_responses(self) -> dict[int, set[int]]:
-        union_br: dict[int, set[int]] = {i: set() for i in range(self.game.num_players)}
+    def get_union_of_best_responses(self) -> dict[PlayerIndex, StrategyIndexSet]:
+        union_br: dict[PlayerIndex, StrategyIndexSet] = {
+            i: set() for i in range(self.game.num_players)
+        }
         for p in range(self.game.num_players):
             for opp_profile in self.game.get_opponent_profiles(p):
                 payoffs = [
@@ -137,8 +176,8 @@ class GameAnalyser:
                         union_br[p].add(s_i)
         return union_br
 
-    def get_psnes(self) -> list[tuple[int, ...]]:
-        psnes: list[tuple[int, ...]] = []
+    def get_psnes(self) -> list[StrategyProfile]:
+        psnes: list[StrategyProfile] = []
         all_profiles = product(*[range(c) for c in self.game.strategy_counts])
         is_equilibrium: bool
         for profile in all_profiles:
@@ -163,8 +202,8 @@ class GameAnalyser:
 
     def get_maxmin_values_and_strategies(
         self,
-    ) -> dict[int, dict[str, float | list[int]]]:
-        results: dict[int, dict[str, float | list[int]]] = {}
+    ) -> dict[PlayerIndex, MaxMinResult]:
+        results: dict[PlayerIndex, MaxMinResult] = {}
         for p in range(self.game.num_players):
             safety_levels: list[float] = []
             for s_i in range(self.game.strategy_counts[p]):
@@ -183,8 +222,8 @@ class GameAnalyser:
 
     def get_minmax_values_and_profiles(
         self,
-    ) -> dict[int, dict[str, float | list[tuple[int, ...]]]]:
-        results: dict[int, dict[str, float | list[tuple[int, ...]]]] = {}
+    ) -> dict[PlayerIndex, MinMaxResult]:
+        results: dict[PlayerIndex, MinMaxResult] = {}
         for p in range(self.game.num_players):
             best_responses_to_punishments: list[float] = []
             opp_profiles_list = list(self.game.get_opponent_profiles(p))
@@ -215,15 +254,27 @@ class GameAnalyser:
 
 def display_game_analysis(
     game_name: str,
-    p1_payoffs: list[list[float]],
-    p2_payoffs: list[list[float]],
-    strat_names: tuple[list[str], list[str]],
+    p1_payoffs: Sequence[Sequence[float]],
+    p2_payoffs: Sequence[Sequence[float]],
+    strat_names: tuple[Sequence[str], Sequence[str]],
 ) -> None:
-    payoffs = np.array([p1_payoffs, p2_payoffs], dtype=npDType)
+    p1 = np.asarray(p1_payoffs, dtype=npDType)
+    p2 = np.asarray(p2_payoffs, dtype=npDType)
+
+    if p1.ndim != 2 or p2.ndim != 2:
+        raise ValueError("Each player's payoff matrix must be 2D.")
+
+    if p1.shape != p2.shape:
+        raise ValueError("Both payoff matrices must have the same shape.")
+
+    if p1.shape != (len(strat_names[0]), len(strat_names[1])):
+        raise ValueError("Strategy names must match payoff dimensions.")
+
+    payoffs = np.stack((p1, p2), dtype=npDType)
     game = NormalFormGame(payoffs)
     analyser = GameAnalyser(game)
 
-    def map_strats(p_idx: int, indices: list[int] | set[int]) -> str:
+    def map_strats(p_idx: PlayerIndex, indices: Sequence[int] | set[int]) -> str:
         if not indices:
             return "None"
         return ", ".join([strat_names[p_idx][i] for i in indices])
@@ -258,15 +309,15 @@ def display_game_analysis(
     table.add_row("PSNEs", psne_str, psne_str)
     table.add_row(
         "Maxmin value & strategy",
-        f"v = {maxmin[0]['value']} | {map_strats(0, maxmin[0]['strategies'])}",
-        f"v = {maxmin[1]['value']} | {map_strats(1, maxmin[1]['strategies'])}",
+        f"v = {maxmin[0]['value']} | P1 plays {map_strats(0, maxmin[0]['strategies'])}",
+        f"v = {maxmin[1]['value']} | P2 plays {map_strats(1, maxmin[1]['strategies'])}",
     )
 
     # Extract punishing profiles (opponent's strategy index)
     mm_p1_opp = [prof[0] for prof in minmax[0]["profiles_against_player"]]
     mm_p2_opp = [prof[0] for prof in minmax[1]["profiles_against_player"]]
     table.add_row(
-        "Minmax value & Punishing strategy",
+        "Minmax value & strategy",
         f"v = {minmax[0]['value']} | P2 plays {map_strats(1, mm_p1_opp)}",
         f"v = {minmax[1]['value']} | P1 plays {map_strats(0, mm_p2_opp)}",
     )

@@ -4,16 +4,22 @@ Algorithms
 """
 # src/mas/game/algorithms.py
 
+# pyright: reportAny = false
+# pyright: reportExplicitAny = false
+
 ## ── Imports ──────────────────────────────────────────────────────────────────
 
 from abc import ABC, abstractmethod
-from collections.abc import Hashable, Mapping, Sequence
+from collections.abc import Callable, Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from itertools import chain, combinations
 from typing import Any, override
 
 import numpy as np
 from numpy.typing import NDArray
+from rich.console import Console, ConsoleOptions, RenderResult
+from rich.table import Table
+from rich.text import Text
 from scipy.optimize import OptimizeResult, linprog
 
 from mas.game.games import (
@@ -29,6 +35,40 @@ from mas.game.games import (
 
 type FloatArray = NDArray[np.float64]
 
+## ── Formatting ───────────────────────────────────────────────────────────────
+
+
+def _fmt_outcome(outcome: Any) -> str:
+    """Display a strategy or outcome; tuples (plans, punishments) show as (a, b)."""
+    if isinstance(outcome, tuple):
+        return "(" + ", ".join(str(x) for x in outcome) + ")"  # pyright: ignore[reportUnknownArgumentType, reportUnknownVariableType]
+    return str(outcome)
+
+
+def _fmt_set(items: Iterable[Any], render: Callable[[Any], str] = _fmt_outcome) -> str:
+    """Set display, sorted for stable output. The empty set renders as ∅."""
+    parts = sorted(render(x) for x in items)
+    return "{" + ", ".join(parts) + "}" if parts else "∅"
+
+
+def _fmt_dist(dist: Mapping[Any, float]) -> str:
+    """A pure distribution shows as its outcome; a mixed one as weighted outcomes."""
+    if len(dist) == 1:
+        return _fmt_outcome(next(iter(dist)))
+    body = ", ".join(f"{_fmt_outcome(t)}: {w:.3g}" for t, w in dist.items())
+    return "{" + body + "}"
+
+
+def _fmt_profile(profile: Mapping[Any, Any]) -> str:
+    """A pure profile as a tuple of strategies, in player order."""
+    return "(" + ", ".join(_fmt_outcome(s) for s in profile.values()) + ")"
+
+
+def _fmt_mixed(profile: Mapping[Any, Distribution[Any]]) -> str:
+    """A mixed profile, one player per segment."""
+    return " · ".join(f"{p}: {_fmt_dist(d)}" for p, d in profile.items())
+
+
 ## ── Results ──────────────────────────────────────────────────────────────────
 
 
@@ -39,6 +79,14 @@ class MaxMinResult[StrategyT: Hashable]:
     value: float
     strategies: set[StrategyT]
 
+    def summary(self) -> str:
+        return f"v = {self.value:g} | {_fmt_set(self.strategies)}"
+
+    @override
+    def __repr__(self) -> str:
+        strategies = _fmt_set(self.strategies, repr)
+        return f"MaxMinResult(value={self.value:g}, strategies={strategies})"
+
 
 @dataclass(frozen=True, slots=True)
 class MinMaxResult[PlayerT: Hashable, StrategyT: Hashable]:
@@ -47,6 +95,15 @@ class MinMaxResult[PlayerT: Hashable, StrategyT: Hashable]:
     value: float
     punishing_opponent_profiles: tuple[Profile[PlayerT, StrategyT], ...]
 
+    def summary(self) -> str:
+        punishers = "; ".join(_fmt_profile(p) for p in self.punishing_opponent_profiles)
+        return f"v = {self.value:g} | {punishers}"
+
+    @override
+    def __repr__(self) -> str:
+        count = len(self.punishing_opponent_profiles)
+        return f"MinMaxResult(value={self.value:g}, punishing_profiles={count})"
+
 
 @dataclass(frozen=True, slots=True)
 class MixedMaxMinResult[StrategyT: Hashable]:
@@ -54,6 +111,13 @@ class MixedMaxMinResult[StrategyT: Hashable]:
 
     value: float
     strategy: Distribution[StrategyT]
+
+    def summary(self) -> str:
+        return f"v = {self.value:g} | {_fmt_dist(self.strategy)}"
+
+    @override
+    def __repr__(self) -> str:
+        return f"MixedMaxMinResult(value={self.value:g}, strategy={self.strategy!r})"
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,6 +129,15 @@ class MixedMinMaxResult[StrategyT: Hashable]:
 
     value: float
     punishment: Distribution[tuple[StrategyT, ...]]
+
+    def summary(self) -> str:
+        return f"v = {self.value:g} | {_fmt_dist(self.punishment)}"
+
+    @override
+    def __repr__(self) -> str:
+        return (
+            f"MixedMinMaxResult(value={self.value:g}, punishment={self.punishment!r})"
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,6 +154,50 @@ class StrategicAnalysis[PlayerT: Hashable, StrategyT: Hashable]:
     mixed_maxmin: Mapping[PlayerT, MixedMaxMinResult[StrategyT]]
     mixed_minmax: Mapping[PlayerT, MixedMinMaxResult[StrategyT]]
 
+    def __rich_console__(
+        self, console: Console, options: ConsoleOptions
+    ) -> RenderResult:
+        """Render the analysis as one table: per-player rows stack players, shared rows appear once."""
+        players = tuple(self.strictly_dominant)
+        table = Table(show_header=True, header_style="bold magenta", expand=True)
+        table.add_column("Property", style="cyan", justify="right", ratio=1)
+        table.add_column("Result", ratio=4)
+
+        def per_player(label: str, cell: Callable[[PlayerT], str]) -> None:
+            value = Text()
+            for i, p in enumerate(players):
+                if i:
+                    _ = value.append("\n")
+                _ = value.append(f"{p}: ", style="green bold")
+                _ = value.append(cell(p))
+            table.add_row(label, value)
+
+        def shared(label: str, text: str) -> None:
+            table.add_row(label, Text(text))
+
+        per_player("Strictly dominant", lambda p: _fmt_set(self.strictly_dominant[p]))
+        per_player("Weakly dominant", lambda p: _fmt_set(self.weakly_dominant[p]))
+        per_player(
+            "Union of best responses",
+            lambda p: _fmt_set(self.union_best_responses[p]),
+        )
+        shared(
+            "Pure Nash",
+            "; ".join(_fmt_profile(eq) for eq in self.pure_nash) or "None",
+        )
+        shared(
+            "Mixed Nash",
+            "n/a (two players only)"
+            if self.mixed_nash is None
+            else "\n".join(_fmt_mixed(eq) for eq in self.mixed_nash) or "None",
+        )
+        per_player("Maxmin", lambda p: self.maxmin[p].summary())
+        per_player("Minmax", lambda p: self.minmax[p].summary())
+        per_player("Mixed maxmin", lambda p: self.mixed_maxmin[p].summary())
+        per_player("Mixed minmax", lambda p: self.mixed_minmax[p].summary())
+
+        yield table
+
 
 ## ── Algorithm contract ───────────────────────────────────────────────────────
 
@@ -91,6 +208,10 @@ class GameAlgorithm[GameT: Game[Any], ResultT](ABC):
     @abstractmethod
     def run(self, game: GameT, /) -> ResultT:
         """Compute a result for the supplied game."""
+
+    @override
+    def __repr__(self) -> str:
+        return f"{type(self).__name__}()"
 
 
 ## ── Dominance relations ──────────────────────────────────────────────────────
@@ -323,10 +444,8 @@ class SupportEnumerationSolver[PlayerT: Hashable, StrategyT: Hashable](
         for k in range(1, min(len(rows), len(cols)) + 1):
             for R in combinations(range(len(rows)), k):
                 for C in combinations(range(len(cols)), k):
-                    x = self._indifference_mix(
-                        u_q.T, C, R
-                    )  # p's mix makes q indifferent
-                    y = self._indifference_mix(u_p, R, C)  # q's mix makes p indifferent
+                    x = self._indifference_mix(u_q.T, C, R)  # p makes q indifferent
+                    y = self._indifference_mix(u_p, R, C)  # q makes p indifferent
                     if x is not None and y is not None:
                         equilibria.append(
                             {

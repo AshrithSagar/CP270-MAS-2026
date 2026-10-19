@@ -12,6 +12,10 @@ from collections.abc import Callable, Hashable, Iterator, Mapping, Sequence
 from itertools import product
 from typing import Final, Literal, override
 
+from rich.console import Console, ConsoleOptions, RenderResult
+from rich.table import Table
+from rich.text import Text
+
 ## ── Typings ───────────────────────────────────────────────────────────────────
 
 DEFAULT_TOL: Final[float] = 1e-9
@@ -81,6 +85,29 @@ class Distribution[T: Hashable](Mapping[T, float]):
     def __len__(self) -> int:
         return len(self._weights)
 
+    @override
+    def __repr__(self) -> str:
+        if self.is_pure:
+            return f"Distribution.pure({next(iter(self._weights))!r})"
+        body = ", ".join(f"{t!r}: {w:g}" for t, w in self._weights.items())
+        return f"Distribution({{{body}}})"
+
+    @property
+    def is_pure(self) -> bool:
+        """True if all mass sits on a single outcome."""
+        return len(self._weights) == 1
+
+    def __rich_console__(
+        self, console: Console, options: ConsoleOptions
+    ) -> RenderResult:
+        """Render as a two-column table of outcome and probability."""
+        table = Table.grid(padding=(0, 2))
+        table.add_column(justify="left")
+        table.add_column(justify="right")
+        for outcome, weight in self._weights.items():
+            table.add_row(Text(str(outcome)), Text(f"{weight:.4f}", style="cyan"))
+        yield table
+
 
 ## ── Game ─────────────────────────────────────────────────────────────────────
 
@@ -97,6 +124,10 @@ class Game[PlayerT: Hashable](ABC):
     def num_players(self) -> int:
         """Number of players."""
         return len(self.players)
+
+    @override
+    def __repr__(self) -> str:
+        return f"{type(self).__name__}(players={list(self.players)!r})"
 
 
 class StrategicFormGame[PlayerT: Hashable, StrategyT: Hashable](Game[PlayerT], ABC):
@@ -200,6 +231,24 @@ class StrategicFormGame[PlayerT: Hashable, StrategyT: Hashable](Game[PlayerT], A
             pure = {p: s for p, (s, _) in zip(players, combo, strict=True)}
             yield pure, math.prod(w for _, w in combo)
 
+    @override
+    def __repr__(self) -> str:
+        sizes = {p: len(self.strategies(p)) for p in self.players}
+        return f"{type(self).__name__}(strategies={sizes!r})"
+
+    def __rich_console__(
+        self, console: Console, options: ConsoleOptions
+    ) -> RenderResult:
+        """Render a summary table of players and their strategy counts."""
+        table = Table(title=type(self).__name__, show_header=True, header_style="bold")
+        table.add_column("Player", style="green")
+        table.add_column("Strategies", style="yellow", justify="right")
+        table.add_column("Options")
+        for p in self.players:
+            options_str = ", ".join(str(s) for s in self.strategies(p))
+            table.add_row(str(p), str(len(self.strategies(p))), options_str)
+        yield table
+
 
 class FunctionalGame[PlayerT: Hashable, StrategyT: Hashable](
     StrategicFormGame[PlayerT, StrategyT]
@@ -265,6 +314,11 @@ class RestrictedGame[PlayerT: Hashable, StrategyT: Hashable](
     def payoff(self, player: PlayerT, profile: Profile[PlayerT, StrategyT]) -> float:
         return self._base.payoff(player, profile)
 
+    @override
+    def __repr__(self) -> str:
+        sizes = {p: len(self._allowed[p]) for p in self.players}
+        return f"RestrictedGame(base={self._base!r}, strategies={sizes!r})"
+
 
 class BimatrixGame[StrategyT: Hashable](FunctionalGame[Role, StrategyT]):
     """Two-player game defined by a row payoff matrix and a column payoff matrix."""
@@ -309,6 +363,38 @@ class BimatrixGame[StrategyT: Hashable](FunctionalGame[Role, StrategyT]):
     ) -> None:
         if len(matrix) != rows or any(len(r) != cols for r in matrix):
             raise ValueError(f"{name} payoff matrix must be {rows}x{cols}.")
+
+    @override
+    def __repr__(self) -> str:
+        label = f"{self.name!r}, " if self.name else ""
+        return (
+            f"BimatrixGame({label}rows={list(self.strategies('row'))!r}, "
+            f"cols={list(self.strategies('col'))!r})"
+        )
+
+    @override
+    def __rich_console__(
+        self, console: Console, options: ConsoleOptions
+    ) -> RenderResult:
+        """Render both payoff matrices side by side, cells as 'row, col'."""
+        rows, cols = self.strategies("row"), self.strategies("col")
+        table = Table(
+            title=self.name or "Bimatrix game",
+            show_header=True,
+            header_style="bold",
+        )
+        table.add_column("", style="green")
+        for c in cols:
+            table.add_column(str(c), justify="center")
+        for r in rows:
+            cells: list[Text] = []
+            for c in cols:
+                profile: Mapping[Role, StrategyT] = {"row": r, "col": c}
+                u_row = self.payoff("row", profile)
+                u_col = self.payoff("col", profile)
+                cells.append(Text(f"{u_row:g}, {u_col:g}"))
+            table.add_row(str(r), *cells)
+        yield table
 
 
 ## ── Bayesian ─────────────────────────────────────────────────────────────────
@@ -391,6 +477,11 @@ class BayesianGame[PlayerT: Hashable, TypeT: Hashable, ActionT: Hashable](
             }
             total += prob * self.payoff(player, types, actions)
         return total
+
+    @override
+    def __repr__(self) -> str:
+        sizes = {p: len(self._types[p]) for p in self._players}
+        return f"BayesianGame(types={sizes!r}, outcomes={len(self._prior)})"
 
 
 ## ─────────────────────────────────────────────────────────────────────────────

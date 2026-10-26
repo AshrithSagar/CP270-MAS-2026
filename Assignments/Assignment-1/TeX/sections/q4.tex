@@ -481,9 +481,7 @@ Also, please refer to the attached code file for the same.
 
 \subsection*{Corrections: (c), (d)}
 
-\subsubsection*{What was wrong}
-
-In the original solution, the two-step block was modeled as $x(2k+2) = A_{\text{even}}\,x(2k+1)$.
+In the above solution, the two-step block was modeled as $x(2k+2) = A_{\text{even}}\,x(2k+1)$.
 This uses $x_1(2k+1)$ in row 1, but the problem specifies that node 1 updates from its neighbors' values at time $2k$.
 Because of this, the matrix $[A_{\text{even}}A_{\text{odd}}]$, its left eigenvector, and the consensus value were all incorrect.
 The convergence argument was also incomplete: row-stochasticity alone does not guarantee convergence, so the convergence conditions must be checked for the correct matrix.

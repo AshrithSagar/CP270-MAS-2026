@@ -12,30 +12,468 @@
 
 \section{Representations}
 
-Extensive-form game
+\begin{definition}{Normal-form game}{}\label{def:nf}
+    A finite normal-form (strategic-form) game is $G=\langle N,(A_i)_{i\in N},(u_i)_{i\in N}\rangle$, where $N=\set{1,\dots,n}$ is the set of players, $A_i$ is the finite action set of player $i$, and $u_i:A\to\R$ is its payoff, with $A:=\prod_{i} A_i$.
+    An action profile is written $a=(a_i,a_{-i})$.
+\end{definition}
 
-Normal-form game
+\begin{definition}{Extensive-form game}{}
+    A finite extensive-form game is a finite rooted tree whose internal nodes are labeled by the player who moves there, whose edges are labeled by actions, and whose leaves carry payoff vectors.
+    A pure strategy of player $i$ assigns an action to each of $i$'s decision nodes.
+\end{definition}
+
+\begin{remark}
+    Every extensive-form game induces a normal-form game on the set of pure strategies, with payoffs given by the leaf reached under each profile.
+    Solution concepts are defined on the normal form.
+\end{remark}
 
 \section{Strategic-form games}
 
+Payoffs are utilities.
+If players minimize costs $J_i$, set $u_i=-J_i$.
+
+\begin{table}{h}{}
+    \centering
+    \begin{tabular}{l c c c}
+        \toprule
+        Game & Payoffs $(u_1,u_2)$ & Pure NE & Notes \\
+        \midrule
+        Prisoner's dilemma & $
+        \begin{smallmatrix}(3,3)&(0,5)\\(5,0)&(1,1)
+        \end{smallmatrix}$ & $(D,D)$ & $D$ strictly dominant \\[6pt]
+        Coordination & $
+        \begin{smallmatrix}(2,2)&(0,0)\\(0,0)&(1,1)
+        \end{smallmatrix}$ & $(L,L),(R,R)$ & common payoff \\[6pt]
+        Battle of the sexes & $
+        \begin{smallmatrix}(2,1)&(0,0)\\(0,0)&(1,2)
+        \end{smallmatrix}$ & $(O,O),(F,F)$ & conflict on which NE \\[6pt]
+        Matching pennies & $
+        \begin{smallmatrix}(1,-1)&(-1,1)\\(-1,1)&(1,-1)
+        \end{smallmatrix}$ & none & zero-sum \\[6pt]
+        Rock--paper--scissors & $A=
+        \begin{psmallmatrix}0&-1&1\\1&0&-1\\-1&1&0
+        \end{psmallmatrix}$ & none & zero-sum \\
+        \bottomrule
+    \end{tabular}
+    \caption{Standard finite games.}
+\end{table}
+
 \section{Matrix games}
 
-\section{Equilibrium}
+A two-player game is \emph{zero-sum} if $u_1+u_2=0$.
+Then it is determined by $A=[a_{ij}]$ with $a_{ij}=u_1(i,j)$.
+Player 1 maximizes $x^\top Ay$ and player 2 minimizes it.
 
-\subsection{Dominant strategy equilibria}
+\begin{definition}{Pure maxmin and minmax}{}
+    \[
+        \underline v := \max_{i}\min_{j} a_{ij}, \qquad \overline v := \min_{j}\max_{i} a_{ij}.
+    \]
+\end{definition}
 
-\subsection{Nash equilibria}
+\begin{proposition}{}{}\label{prop:maxmin}
+    $\underline v\le \overline v$.
+\end{proposition}
+\begin{proof}
+    For all $i,j$: $\min_{j'}a_{ij'}\le a_{ij}\le \max_{i'}a_{i'j}$.
+    Hence $\min_{j'}a_{ij'}\le\max_{i'}a_{i'j}$ for all $i,j$.
+    Maximize over $i$ on the left and minimize over $j$ on the right.
+\end{proof}
+
+\begin{definition}{Saddle point}{}
+    $(p,q)$ is a saddle point if $a_{pq}\ge a_{kq}$ for all $k$ and $a_{pq}\le a_{p\ell}$ for all $\ell$.
+\end{definition}
+
+\begin{proposition}{}{}\label{prop:saddle}
+    $(p,q)$ is a saddle point $\iff$ $(p,q)$ is a pure NE $\iff$ $\underline v=\overline v=a_{pq}$.
+\end{proposition}
+\begin{proof}
+    The first equivalence is immediate from the definitions.
+    If $(p,q)$ is a saddle point, then $\underline v\ge\min_j a_{pj}=a_{pq}\ge\max_i a_{iq}\ge\overline v$, so with \ppropref{prop:maxmin} all terms are equal.
+    Conversely, if $\underline v=\overline v$, take $p$ attaining the max in $\underline v$ and $q$ attaining the min in $\overline v$.
+    Then $a_{pq}\ge \min_j a_{pj}=\underline v=\overline v=\max_i a_{iq}\ge a_{pq}$, so equality holds throughout and $(p,q)$ is a saddle point.
+\end{proof}
+
+\section{Dominance}
+
+\begin{definition}{Dominant action}{}
+    $a_i^*\in A_i$ is \emph{strictly dominant} if $u_i(a_i^*,a_{-i})>u_i(a_i,a_{-i})$ for all $a_i\ne a_i^*$ and all $a_{-i}$.
+    It is \emph{weakly dominant} if $\ge$ holds for all $(a_i,a_{-i})$, with strict inequality for at least one.
+\end{definition}
+
+\begin{definition}{Dominant-strategy equilibrium}{}
+    $a^*$ is a dominant-strategy equilibrium (DSE) if $a_i^*$ is dominant for every $i$.
+\end{definition}
+
+\begin{definition}{Strictly dominated action}{}
+    $a_i$ is strictly dominated by $a_i'$ if $u_i(a_i',a_{-i})>u_i(a_i,a_{-i})$ for all $a_{-i}\in A_{-i}$.
+\end{definition}
+
+\begin{lemma}{}{}
+    Iterated elimination of strictly dominated actions is order-independent.
+    Iterated elimination of weakly dominated actions can depend on the order.
+\end{lemma}
+
+\begin{proposition}{}{}\label{prop:dse-ne}
+    Every DSE is a pure NE.
+\end{proposition}
+\begin{proof}
+    If $a_i^*$ is dominant, then $u_i(a_i^*,a_{-i}^*)\ge u_i(a_i,a_{-i}^*)$ for all $a_i$.
+    This is the NE condition for $i$.
+\end{proof}
 
 \chapter{Nash equilibrium}
 
+\section{Pure equilibria}
+
+\begin{definition}{Best response}{}
+    $BR_i(a_{-i}) := \argmax_{a_i\in A_i} u_i(a_i,a_{-i})$.
+\end{definition}
+
+\begin{definition}{Pure Nash equilibrium}{}
+    $a^*$ is a pure NE (PNE) if $a_i^*\in BR_i(a_{-i}^*)$ for all $i$, i.e.,
+    \[
+        u_i(a_i^*,a_{-i}^*)\ge u_i(a_i,a_{-i}^*)\qquad \forall a_i\in A_i,\ \forall i\in N.
+    \]
+\end{definition}
+
+\begin{proposition}{Pure maxmin bound}{}\label{prop:pne-bound}
+    If $a^*$ is a PNE, then $u_i(a^*)\ge \overline v_i \ge \underline v_i$, where $\underline v_i:=\max_{a_i}\min_{a_{-i}}u_i$ and $\overline v_i:=\min_{a_{-i}}\max_{a_i}u_i$.
+\end{proposition}
+\begin{proof}
+    $u_i(a^*)=\max_{a_i}u_i(a_i,a_{-i}^*)\ge\min_{a_{-i}}\max_{a_i}u_i=\overline v_i$.
+    The second inequality is the pure analogue of \ppropref{prop:maxmin}.
+\end{proof}
+
+\section{Mixed strategies}
+
+Let $\Delta(A_i)$ be the probability simplex on $A_i$.
+Assume independent randomization.
+Then
+\[
+    U_i(\sigma):=\sum_{a\in A}\Big(\prod_{j\in N}\sigma_j(a_j)\Big)u_i(a),
+\]
+which is multilinear and in particular affine in $\sigma_i$ for fixed $\sigma_{-i}$.
+
+\begin{definition}{Mixed NE}{}
+    $\sigma^*$ is a mixed NE (MNE) if $U_i(\sigma_i^*,\sigma_{-i}^*)\ge U_i(\sigma_i,\sigma_{-i}^*)$ for all $\sigma_i\in\Delta(A_i)$ and all $i$.
+\end{definition}
+
+\begin{definition}{Support}{}
+    $\operatorname{supp}(\sigma_i):=\set{a_i\in A_i\given\sigma_i(a_i)>0}$.
+\end{definition}
+
+\begin{proposition}{}{}\label{prop:convex-comb}
+    $U_i(\sigma_i,\sigma_{-i})=\sum_{a_i}\sigma_i(a_i)\,U_i(a_i,\sigma_{-i})$.
+    Hence $\max_{\sigma_i}U_i(\sigma_i,\sigma_{-i})=\max_{a_i}U_i(a_i,\sigma_{-i})$, and a maximizing $\sigma_i$ puts mass only on best pure responses.
+\end{proposition}
+
+\begin{theorem}{Support characterization}{}\label{thm:support}
+    $\sigma^*$ is an MNE iff for every $i$:
+    \begin{enumerate}[label=(\alph*)]
+        \item $U_i(a_i,\sigma_{-i}^*)$ is the same for all $a_i\in\operatorname{supp}(\sigma_i^*)$;
+        \item $U_i(a_i,\sigma_{-i}^*)\ge U_i(a_i',\sigma_{-i}^*)$ for all $a_i\in\operatorname{supp}(\sigma_i^*)$ and $a_i'\notin\operatorname{supp}(\sigma_i^*)$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    Let $v_i:=\max_{a_i}U_i(a_i,\sigma_{-i}^*)$.
+    By \ppropref{prop:convex-comb}, $U_i(\sigma_i^*,\sigma_{-i}^*)\le v_i$ with equality iff all supported actions attain $v_i$.
+    This gives (a) and (b) together.
+\end{proof}
+
+\begin{proposition}{}{}
+    $(s_1^*,\dots,s_n^*)$ is a PNE iff $(e(s_1^*),\dots,e(s_n^*))$ is an MNE, where $e(s)$ puts mass $1$ on $s$.
+\end{proposition}
+
+\section{Mixed maxmin and minmax}
+
+\begin{definition}
+    The mixed maxmin value and minmax value of player $i$ are
+    \[
+        \underline v_i:=\max_{\sigma_i}\min_{\sigma_{-i}}U_i(\sigma_i,\sigma_{-i}), \qquad
+        \overline v_i:=\min_{\sigma_{-i}}\max_{\sigma_i}U_i(\sigma_i,\sigma_{-i}).
+    \]
+\end{definition}
+
+\begin{proposition}{}{}\label{prop:mixed-bound}
+    $\underline v_i\le\overline v_i$, and if $\sigma^*$ is an MNE then $U_i(\sigma^*)\ge\overline v_i$.
+\end{proposition}
+\begin{proof}
+    The argument of \ppropref{prop:maxmin} applies verbatim.
+    For an MNE, $U_i(\sigma^*)=\max_{\sigma_i}U_i(\sigma_i,\sigma_{-i}^*)\ge\min_{\sigma_{-i}}\max_{\sigma_i}U_i=\overline v_i$.
+\end{proof}
+
+\section{Two-player zero-sum games}
+
+\begin{theorem}{Minimax theorem}{}\label{thm:minimax}
+    For every real $m\times n$ matrix $A$,
+    \[
+        \max_{x\in\Delta^{m-1}}\min_{y\in\Delta^{n-1}}x^\top Ay=\min_{y\in\Delta^{n-1}}\max_{x\in\Delta^{m-1}}x^\top Ay=:v.
+    \]
+    Moreover, there exist optimal $x^*,y^*$ with $(x^*,y^*)$ an MNE, and $v$ is the value of the game.
+\end{theorem}
+
+\begin{theorem}{Characterization}{}
+    $(x^*,y^*)$ is an MNE of a zero-sum game iff $x^*$ is a maximin strategy and $y^*$ is a minimax strategy.
+    In that case $U_1(x^*,y^*)=v$.
+\end{theorem}
+
 \section{Existence}
+
+\begin{theorem}{Brouwer}{}
+    Let $X\subseteq\R^n$ be nonempty, compact, convex, and $f:X\to X$ continuous.
+    Then $f$ has a fixed point.
+\end{theorem}
+
+\begin{theorem}{Kakutani}{}
+    Let $X\subseteq\R^n$ be nonempty, compact, convex, and $F:X\rightrightarrows X$ a correspondence with closed graph and nonempty convex values.
+    Then $F$ has a fixed point.
+\end{theorem}
+
+\begin{lemma}{}{}\label{lem:br}
+    Let $S_i\subseteq\R^{d_i}$ be nonempty, compact, convex, and let $u_i$ be continuous with $u_i(\cdot,s_{-i})$ quasi-concave.
+    Then $BR_i(s_{-i})$ is nonempty, convex, and $BR_i$ has closed graph.
+\end{lemma}
+\begin{proof}
+    Nonempty: $u_i(\cdot,s_{-i})$ is continuous on a compact set.
+    Convex: $BR_i(s_{-i})=\set{s_i\given u_i(s_i,s_{-i})\ge a^*}$ is an upper level set of a quasi-concave function.
+    Closed graph: if $s_i^k\in BR_i(s_{-i}^k)$ and $(s_i^k,s_{-i}^k)\to(s_i,s_{-i})$, then $u_i(s_i^k,s_{-i}^k)\ge u_i(s_i',s_{-i}^k)$ for all $s_i'$.
+    Pass to the limit using continuity.
+\end{proof}
+
+\begin{theorem}{Nash}{}\label{thm:nash}
+    Every finite normal-form game has an MNE.
+\end{theorem}
+\begin{proof}
+    $\prod_i\Delta(A_i)$ is nonempty, compact, and convex.
+    $U_i$ is continuous in $\sigma$ and affine (hence quasi-concave) in $\sigma_i$.
+    By \plemref{lem:br}, $BR$ is nonempty, convex-valued, with closed graph.
+    Apply Kakutani: a fixed point $\sigma^*\in BR(\sigma^*)$ is an MNE.
+\end{proof}
 
 \chapter{Bayesian games}
 
+\begin{definition}{Bayesian game}{}
+    $\Gamma=\langle N,(\Theta_i),(S_i),(p_i),(u_i)\rangle$, where $\Theta_i$ is the type set of player $i$, $p_i(\cdot\mid\theta_i)\in\Delta(\Theta_{-i})$ is its belief given type $\theta_i$, and $u_i:\Theta\times S\to\R$.
+\end{definition}
+
+\begin{definition}{Consistency}{}
+    Beliefs are \emph{consistent} if there is a prior $P\in\Delta(\Theta)$ with
+    \[
+        p_i(\theta_{-i}\mid\theta_i)=\frac{P(\theta_i,\theta_{-i})}{\sum_{t_{-i}}P(\theta_i,t_{-i})}\qquad\forall i,\theta_i,\theta_{-i}.
+    \]
+\end{definition}
+
+\begin{definition}{Selten game}{}
+    Replace each player $i$ by one agent for each type $\theta_i\in\Theta_i$ (types made disjoint).
+    Agent $\theta_i$ has action set $S_i$ and payoff
+    \[
+        U_{\theta_i}(s):=\mathbb E_{\theta_{-i}\sim p_i(\cdot\mid\theta_i)}\big[u_i(\theta_i,\theta_{-i},s_i,s_{-i})\big].
+    \]
+\end{definition}
+
+\begin{definition}{Bayesian Nash equilibrium}{}
+    $s^*$ is a (pure) BNE if it is a PNE of the Selten game.
+    Equivalently, for all $i,\theta_i,a_i$,
+    \[
+        \mathbb E_{\theta_{-i}\sim p_i(\cdot\mid\theta_i)}\big[u_i(\theta_i,\theta_{-i},s_i^*(\theta_i),s_{-i}^*(\theta_{-i}))\big]\ge\mathbb E_{\theta_{-i}\sim p_i(\cdot\mid\theta_i)}\big[u_i(\theta_i,\theta_{-i},a_i,s_{-i}^*(\theta_{-i}))\big].
+    \]
+\end{definition}
+
+\begin{corollary}{}{}
+    Every finite Bayesian game has a (mixed) BNE, by \pthmref{thm:nash} applied to the Selten game.
+\end{corollary}
+
+\begin{example}
+    Bayesian pricing:
+    $\Theta_1=\set{x_1}$, $\Theta_2=\set{x_2,y_2}$, $p_1(x_2\mid x_1)=0.6$, $p_1(y_2\mid x_1)=0.4$.
+    Payoffs for $\theta=(x_1,x_2)$ and $\theta=(x_1,y_2)$ are given below.
+
+    \begin{center}
+        \begin{tabular}{c c c c c c}
+            \toprule
+            \multicolumn{3}{c}{$\theta=(x_1,x_2)$} & \multicolumn{3}{c}{$\theta=(x_1,y_2)$}\\
+            \cmidrule(r){1-3}\cmidrule(l){4-6}
+            & $a_2$ & $b_2$ & & $a_2$ & $b_2$\\
+            \cmidrule(r){1-3}\cmidrule(l){4-6}
+            $a_1$ & $(1,2)$ & $(0,1)$ & $a_1$ & $(1,3)$ & $(0,4)$\\
+            $b_1$ & $(0,4)$ & $(1,3)$ & $b_1$ & $(0,1)$ & $(1,2)$\\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+
+    For $s_1(x_1)=a_1$, $U_{x_1}(a_1,\cdot)=0.6\cdot1+0.4\cdot0=0.6$ and $U_{x_1}(b_1,\cdot)=0.6\cdot0+0.4\cdot1=0.4$.
+    Against $(a_2,b_2)$ we also have $u_{x_2}$: $2>1$, and $u_{y_2}$: $4>3$.
+    So $(a_1;\ a_2,\ b_2)$ is a PSBNE.
+\end{example}
+
 \chapter{Aggregative games}
+
+\begin{definition}{Aggregative game}{}
+    A strategic-form game is aggregative if $u_i(s_i,s_{-i})=u_i(s_i,\sigma(s))$ for an aggregator $\sigma(s)=\sum_j s_j$ or $\sigma(s)=\sum_j w_js_j$.
+    The number of parameters grows slowly with $n$.
+\end{definition}
+
+\begin{example}
+    Cournot duopoly/oligopoly:
+    $n$ firms choose $q_i\ge0$, $Q=\sum_j q_j$, inverse demand $P(Q)=\max\set{\alpha-Q,0}$, and cost $c_iq_i$.
+    Payoff:
+    \[
+        u_i(q)=q_iP(Q)-c_iq_i.
+    \]
+\end{example}
+
+\begin{proposition}{}{}
+    Let $c_i=c<\alpha$ for all $i$ and $Q\le\alpha$.
+    The unique symmetric interior NE is $q_i^*=\dfrac{\alpha-c}{n+1}$.
+\end{proposition}
+\begin{proof}
+    On $\set{Q\le\alpha}$, $u_i=q_i(\alpha-Q)-cq_i$.
+    Write $Q_{-i}=\sum_{j\ne i}q_j$, so $u_i=q_i(\alpha-q_i-Q_{-i})-cq_i$.
+    The first-order condition is $\alpha-2q_i-Q_{-i}-c=0$, giving $BR_i(q_{-i})=\tfrac12(\alpha-c-Q_{-i})$.
+    Setting $q_i=q$ for all $i$ gives $2q+(n-1)q=\alpha-c$, so $q=\frac{\alpha-c}{n+1}$.
+    The payoff is concave in $q_i$ on this region, so the FOC is sufficient.
+\end{proof}
 
 \chapter{Potential games}
 
+\begin{definition}{Exact potential game}{}
+    $G=\langle N,A,u\rangle$ is an exact potential game if there is $P:A\to\R$ with
+    \[
+        u_i(a_i,a_{-i})-u_i(a_i',a_{-i})=P(a_i,a_{-i})-P(a_i',a_{-i})\qquad\forall i,\ \forall a_{-i},\ \forall a_i,a_i'.
+    \]
+\end{definition}
+
+\begin{theorem}{}{}\label{thm:pot-ne}
+    Every finite exact potential game has a PNE.
+    Any maximizer of $P$ is one.
+\end{theorem}
+\begin{proof}
+    Let $a^*\in\argmax_{a\in A}P(a)$; it exists since $A$ is finite.
+    For each $i$ and $a_i$, $u_i(a^*)-u_i(a_i,a_{-i}^*)=P(a^*)-P(a_i,a_{-i}^*)\ge0$.
+    So $a^*$ is a PNE.
+\end{proof}
+
+\begin{theorem}{Sequential myopic best response}{}\label{thm:smbr}
+    In a finite exact potential game, sequential myopic best response reaches a PNE in finitely many steps.
+\end{theorem}
+\begin{proof}
+    At each step pick $i$ with $a_i^k\notin BR_i(a_{-i}^k)$ and move to $a_i^{k+1}\in BR_i(a_{-i}^k)$.
+    Then $u_i(a^{k+1})>u_i(a^k)$, so $P(a^{k+1})>P(a^k)$ by the potential identity.
+    The values of $P$ strictly increase on the finite set $A$, so the process stops, and it stops only at a PNE.
+\end{proof}
+
 \section{Congestion games}
 
+Resources $\mathcal R=\set{1,\dots,m}$, actions $a_i\subseteq\mathcal R$, congestion $n_r(a):=|\set{i\in N\given r\in a_i}|$, and cost $c_r:\set{1,\dots,n}\to\R$.
+\[
+    u_i(a):=-\sum_{r\in a_i}c_r(n_r(a)).
+\]
+
+\begin{theorem}{}{}
+    Every congestion game is an exact potential game with
+    \[
+        P(a):=-\sum_{r\in\mathcal R}\sum_{j=1}^{n_r(a)}c_r(j).
+    \]
+    Hence every finite congestion game has a PNE, and sequential myopic best response reaches one.
+\end{theorem}
+\begin{proof}
+    Let $n_r^{-i}:=|\set{j\ne i\given r\in a_j}|$ and $S_r(k):=\sum_{j=1}^k c_r(j)$.
+    Then $n_r(a)=n_r^{-i}+\mathbf 1\{r\in a_i\}$, so
+    \[
+        P(a)=-\sum_r S_r(n_r^{-i})-\sum_{r\in a_i}c_r(n_r^{-i}+1)=\Psi(a_{-i})+u_i(a),
+    \]
+    where $\Psi(a_{-i}):=-\sum_r S_r(n_r^{-i})$ does not depend on $a_i$.
+    Therefore $P(a_i,a_{-i})-P(a_i',a_{-i})=u_i(a_i,a_{-i})-u_i(a_i',a_{-i})$.
+    Apply \pthmref{thm:pot-ne} and \pthmref{thm:smbr}.
+\end{proof}
+
 \chapter{Population games}
+
+\section{Setup}
+
+\begin{definition}{Population game}{}
+    There are $P$ populations.
+    Population $p$ has mass $m_p>0$ and strategies $S^p=\set{1,\dots,n_p}$.
+    The state is $x=(x^1,\dots,x^P)\in\mathcal X:=\prod_p\mathcal X^p$, where
+    \[
+        \mathcal X^p:=\set{x^p\in\R^{n_p}_{\ge0}\given \mathbf 1^\top x^p=m_p}.
+    \]
+    Payoffs are $F_i^p:\mathcal X\to\R$.
+\end{definition}
+
+\begin{definition}{Nash equilibrium}{}
+    $x^*$ is a NE if $x_i^{p*}>0\implies i\in\argmax_{j\in S^p}F_j^p(x^*)$ for all $p,i$.
+\end{definition}
+
+\begin{theorem}{}{}
+    Every continuous population game with finite strategy sets has a NE.
+\end{theorem}
+\begin{proof}{Sketch}{}
+    Apply Kakutani to the best-response correspondence on $\mathcal X$, which is nonempty, convex-valued, and has closed graph by the same argument as \plemref{lem:br}.
+\end{proof}
+
+\section{Geometry}
+
+Take $P=1$, $m=1$.
+Then $\mathcal X=\set{x\in\R^n_{\ge0}\given\mathbf 1^\top x=1}$, with tangent space $T\mathcal X=\set{z\in\R^n\given\mathbf 1^\top z=0}$.
+Orthogonal projection onto $T\mathcal X$ is
+\[
+    \Phi:=I-\tfrac1n\mathbf 1\mathbf 1^\top.
+\]
+$\Phi\pi$ subtracts the average payoff, so $\Phi F(x)$ carries exactly the incentives.
+
+\begin{definition}{Tangent and normal cones}{}
+    For closed convex $C$ and $x\in C$,
+    \[
+        T_C(x):=\overline{\set{\alpha(y-x)\given y\in C,\ \alpha\ge0}}, \qquad N_C(x):=T_C(x)^\circ,
+    \]
+    where $K^\circ:=\set{v\given v^\top z\le0\ \forall z\in K}$.
+\end{definition}
+
+\begin{theorem}{}{}\label{thm:ne-normal}
+    $x\in\mathrm{NE}(F)\iff F(x)\in N_{\mathcal X}(x)\iff(y-x)^\top F(x)\le0\ \ \forall y\in\mathcal X$.
+\end{theorem}
+\begin{proof}
+    $x$ is a NE iff every supported action maximizes $F$, iff $x^\top F(x)\ge y^\top F(x)$ for all $y\in\mathcal X$.
+    Since $y^\top F(x)$ is linear in $y$, its maximum over $\mathcal X$ is attained at a vertex, and $x$ is a maximizer iff its support lies in the argmax set.
+    This is $(y-x)^\top F(x)\le0$ for all $y\in\mathcal X$.
+    Since $T_{\mathcal X}(x)$ is generated by $\set{\alpha(y-x)}$ with $\alpha\ge0$, this is equivalent to $F(x)\in N_{\mathcal X}(x)$.
+\end{proof}
+
+\begin{corollary}{}{}
+    $x\in\mathrm{NE}(F)\iff\Phi F(x)\in\Phi\big(N_{\mathcal X}(x)\big)$.
+\end{corollary}
+
+\section{Examples}
+
+\begin{center}
+    \begin{tabular}{l l l}
+        \toprule
+        Game & $F(x)$ & Equilibria \\
+        \midrule
+        Random matching, $A$ symmetric & $F(x)=Ax$ & NE $\iff$ $F(x)\in N_{\mathcal X}(x)$ \\
+        Coordination, $A=\mathrm{diag}(2,1)$ & $F(x)=(2x_1,\ 1-x_1)$ & $x_1\in\set{0,\tfrac13,1}$ \\
+        Hawk--Dove, $V=2$, $C=4$ & $F(x)=(2-3x_H,\ 1-x_H)$ & unique NE $x^*=(\tfrac12,\tfrac12)$ \\
+        Rock--paper--scissors & $F(x)=Ax$, $\mathbf 1^\top A=0^\top$ & unique NE $x^*=\tfrac13\mathbf 1$ \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+\begin{example}
+    Coordination:
+    With $x=(x_1,1-x_1)$, $F_1-F_2=3x_1-1$.
+    The NE are $x_1=0$, $x_1=1$, and the interior point $x_1=\tfrac13$.
+    Here $\Phi F(x)$ points away from $x^*=(\tfrac13,\tfrac23)$.
+\end{example}
+
+\begin{proposition}{}{}
+    If $\mathbf 1^\top A=0^\top$ then $\Phi F(x)=F(x)$ for all $x\in\mathcal X$.
+\end{proposition}
+\begin{proof}
+    $\mathbf 1^\top F(x)=\mathbf 1^\top Ax=0$, so $F(x)\in T\mathcal X$ and $\Phi F(x)=F(x)$.
+\end{proof}
+
+\begin{remark}
+    For rock--paper--scissors, $F(x)=Ax$ cycles around $x^*$ and does not point toward it.
+    Evolutionary dynamics need not converge to the NE.
+\end{remark}

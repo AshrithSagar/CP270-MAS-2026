@@ -1,0 +1,52 @@
+\documentclass[border=3pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta}
+
+\begin{document}
+\begin{tikzpicture}[
+        root/.style={rectangle, rounded corners, draw, thick, fill=cyan!15,
+        font=\small\bfseries, align=center, inner sep=5pt},
+        cat/.style={rectangle, rounded corners, draw, thick, fill=green!12,
+        font=\small, align=center, inner sep=4pt, minimum width=3.4cm},
+        leaf/.style={rectangle, draw, fill=yellow!10, font=\scriptsize,
+        align=center, inner sep=3pt, minimum width=4cm},
+        link/.style={draw, thick, gray!70},
+        sub/.style={-{Stealth[length=2mm]}, thick, gray!70},
+    ]
+    % ---- root and categories
+    \node[root] (G) {Games\\$\langle N,(A_i),(u_i)\rangle$};
+    \node[cat, below left=1.6cm and 4cm of G] (st) {Strategic form\\(complete info)};
+    \node[cat, below=1.6cm of G] (bb) {Bayesian\\(incomplete info)};
+    \node[cat, below right=1.6cm and 4cm of G] (pp) {Population games\\(large populations)};
+
+    \draw[link] (G.south) -- ++(0,-0.8) -| (st.north);
+    \draw[link] (G) -- (bb);
+    \draw[link] (G.south) -- ++(0,-0.8) -| (pp.north);
+
+    % ---- strategic form leaves
+    \node[leaf, below=0.6cm of st] (zs) {Zero-sum (matrix games)\\minimax theorem, saddle point};
+    \node[leaf, below=0.35cm of zs] (gs) {General-sum\\dominance, Nash theorem (mixed NE)};
+    \node[leaf, below=0.35cm of gs] (pt) {Potential games\\argmax $P$ is a PNE};
+    \node[leaf, below=0.35cm of pt] (cg) {Congestion games\\exact potential, PNE exists};
+    \draw[link] (st.south) -- (zs.north);
+    \draw[sub] (gs.south) -- node[right, font=\tiny, fill=white, inner sep=1pt]{special case} (pt.north);
+    \draw[sub] (pt.south) -- node[right, font=\tiny, fill=white, inner sep=1pt]{special case} (cg.north);
+
+    % ---- Bayesian leaves
+    \node[leaf, below=0.6cm of bb] (sel) {Selten reduction\\BNE = PNE of the Selten game};
+
+    \draw[link] (bb.south) -- (sel.north);
+
+    % ---- population leaves
+    \node[leaf, below=0.6cm of pp] (rm) {Random matching\\$F(x)=Ax$};
+    \node[leaf, below=0.35cm of rm] (nc) {NE $\iff F(x)\in N_{\mathcal X}(x)$\\normal cone characterization};
+    \node[leaf, below=0.35cm of nc] (rps) {Projected payoffs $\Phi F(x)$\\RPS: cycles, no convergence};
+    \draw[link] (pp.south) -- (rm.north);
+    \draw[sub] (rm.south) -- (nc.north);
+    \draw[sub] (nc.south) -- (rps.north);
+
+    % ---- cross-links
+    \draw[sub, dashed] (bb.west) -- node[above, font=\tiny, fill=white, inner sep=1pt]{reduces to} (st.east);
+    \draw[sub, dashed] (pp.west) -- node[above, font=\tiny, fill=white, inner sep=1pt]{NE via same idea} (bb.east);
+\end{tikzpicture}
+\end{document}

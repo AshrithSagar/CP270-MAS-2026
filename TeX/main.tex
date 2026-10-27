@@ -3,7 +3,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage{amsfonts, amsmath, amssymb, amsthm, cancel, interval, latexsym, mathcommand, mathtools}
+\usepackage{amsfonts, amsmath, amssymb, amsthm, cancel, dsfont, interval, latexsym, mathcommand, mathtools}
 \usepackage{booktabs, enumitem, geometry, graphicx, hyperref, makeidx, microtype, titlesec, tocloft, xparse}
 \usepackage[linesnumbered,ruled,vlined]{algorithm2e}
 \usepackage[most]{tcolorbox}
@@ -85,6 +85,14 @@
     fonttitle=\bfseries,
     enhanced,
 }{cor}
+\NewTcbTheorem[number within=section]{proposition}{Proposition}{
+    colback=green!5!white,
+    boxrule=0.8pt,
+    fonttitle=\bfseries,
+    enhanced,
+}{prop}
+\newtheorem{remark}{Remark}
+\newtheorem{example}{Example}
 
 \intervalconfig{soft open fences}
 
@@ -94,6 +102,7 @@
 \newcommand{\pthmref}[1]{(\hyperref[#1]{Thm.~\ref*{#1}})}
 \newcommand{\plemref}[1]{(\hyperref[#1]{Lem.~\ref*{#1}})}
 \newcommand{\pcorref}[1]{(\hyperref[#1]{Cor.~\ref*{#1}})}
+\newcommand{\ppropref}[1]{(\hyperref[#1]{Prop.~\ref*{#1}})}
 \newcommand{\palgref}[1]{(\hyperref[#1]{Alg.~\ref*{#1}})}
 
 \input{macros.tex}
@@ -107,15 +116,16 @@
 }
 \mainmatter{
     \input{sections/introduction.tex}
+    \input{sections/preliminaries.tex}
     \input{sections/graph.tex}
     \input{sections/game.tex}
 }
-\backmatter{
-    \renewcommand{\bibname}{References}
-    \bibliographystyle{IEEEtran}
-    \bibliography{sections/references.bib}
+% \backmatter{
+%     \renewcommand{\bibname}{References}
+%     \bibliographystyle{IEEEtran}
+%     \bibliography{sections/references.bib}
 
-    \printindex{}
-}
+%     \printindex{}
+% }
 
 \end{document}

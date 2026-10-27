@@ -1,0 +1,355 @@
+
+\chapter{Mathematical preliminaries}
+
+\section{Sets}
+
+\begin{definition}{Set operations}{}
+    For an indexed family $(A_\alpha)_{\alpha\in I}$,
+    \[
+        \bigcup_{\alpha} A_\alpha := \set{x \given \exists\,\alpha,\ x\in A_\alpha}, \qquad
+        \bigcap_{\alpha} A_\alpha := \set{x \given \forall\,\alpha,\ x\in A_\alpha}.
+    \]
+\end{definition}
+
+\begin{proposition}{De Morgan's laws}{}
+    \label{prop:demorgan}
+    For any family $(A_\alpha)_{\alpha\in I}$ of subsets of $X$,
+    \[
+        \Big(\bigcup_\alpha A_\alpha\Big)^c = \bigcap_\alpha A_\alpha^c, \qquad
+        \Big(\bigcap_\alpha A_\alpha\Big)^c = \bigcup_\alpha A_\alpha^c.
+    \]
+\end{proposition}
+
+\begin{definition}{Cardinality}{}
+    A set $A$ is \emph{finite} if $A=\emptyset$ or there is a bijection $\set{1,\dots,n}\to A$ for some $n\in\N$.
+    It is \emph{countable} if there is an injection $A\to\N$, and \emph{uncountable} otherwise.
+\end{definition}
+
+\section{Functions}
+
+\begin{definition}{Image and preimage}{}
+    Let $f:X\to Y$, $A\subseteq X$, $B\subseteq Y$.
+    Then
+    \[
+        f(A) := \set{f(x)\given x\in A}, \qquad f^{-1}(B) := \set{x\in X\given f(x)\in B}.
+    \]
+    $f$ is \emph{injective} if $f(x)=f(x')\Rightarrow x=x'$, \emph{surjective} if $f(X)=Y$, and \emph{bijective} if it is both.
+\end{definition}
+
+\begin{lemma}{}{}\label{lem:preimage}
+    Let $f:X\to Y$ and $B, B_\alpha\subseteq Y$.
+    Then
+    \begin{enumerate}[label=(\alph*)]
+        \item $f^{-1}\big(\bigcup_\alpha B_\alpha\big) = \bigcup_\alpha f^{-1}(B_\alpha)$;
+        \item $f^{-1}\big(\bigcap_\alpha B_\alpha\big) = \bigcap_\alpha f^{-1}(B_\alpha)$;
+        \item $f^{-1}(B^c) = \big(f^{-1}(B)\big)^c$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{remark}
+    Preimages respect complements, unions, and intersections.
+
+    Images do not respect complements in general.
+\end{remark}
+
+\section{Real numbers and sequences}
+
+\begin{definition}{Supremum}{}
+    Let $A\subseteq\R$.
+    $M\in\R$ is an \emph{upper bound} of $A$ if $a\le M$ for all $a\in A$.
+    The \emph{supremum} $s=\sup A$ is the least upper bound: $s$ is an upper bound and $s\le M$ for every upper bound $M$.
+\end{definition}
+
+\paragraph{Completeness axiom.} Every nonempty subset of $\R$ that is bounded above has a supremum in $\R$.
+
+\begin{lemma}{Approximation property}{}\label{lem:approx}
+    If $s=\sup A$, then for every $\varepsilon>0$ there exists $a\in A$ with $a>s-\varepsilon$.
+\end{lemma}
+\begin{proof}
+    Since $s$ is the least upper bound, $s-\varepsilon$ is not an upper bound.
+    So some $a\in A$ satisfies $a>s-\varepsilon$.
+\end{proof}
+
+\begin{definition}{Convergence}{}
+    A sequence $(x_k)$ in $\R^n$ converges to $x$, written $x_k\to x$, if for every $\varepsilon>0$ there is $K\in\N$ with $\norm{x_k-x}<\varepsilon$ for all $k\ge K$.
+\end{definition}
+
+\begin{theorem}{Bolzano--Weierstrass}{}\label{thm:bw}
+    Every bounded sequence in $\R^n$ has a convergent subsequence.
+\end{theorem}
+\begin{proof}{Sketch}{}
+    For $n=1$: every real sequence has a monotone subsequence, and a bounded monotone sequence converges by completeness.
+    For general $n$, extract a subsequence that converges in the first coordinate, then a further subsequence that converges in the second coordinate, and so on.
+\end{proof}
+
+\section{Euclidean space}
+
+For $x,y\in\R^n$, define the inner product $\dotp{x}{y} = \sum_{i=1}^n x_iy_i$ and the norm $\norm{x} := \sqrt{\dotp{x}{x}}$.
+\begin{align*}
+    \abs{\dotp{x}{y}} &\le \norm{x}\,\norm{y} &&\text{(Cauchy--Schwarz)}\\
+    \norm{x+y} &\le \norm{x}+\norm{y} &&\text{(triangle inequality)}
+\end{align*}
+
+\begin{definition}{Open ball}{}
+    $B_r(x) := \set{y\in\R^n \given \norm{y-x}<r}$ for $x\in\R^n$, $r>0$.
+\end{definition}
+
+\section{Open and closed sets}
+
+\begin{definition}{Open and closed sets}{}
+    A set $U\subseteq\R^n$ is \emph{open} if for every $x\in U$ there is $r>0$ with $B_r(x)\subseteq U$.
+
+    A set $C\subseteq\R^n$ is \emph{closed} if $C^c$ is open.
+\end{definition}
+
+\begin{example}
+    $(0,1)$ is open.
+    $[0,1]$ is closed.
+    $[0,1)$ is neither open nor closed in $\R$.
+
+    $\R^n$ and $\emptyset$ are both open and closed.
+\end{example}
+
+\begin{proposition}{}{}
+    \begin{enumerate}[label=(\alph*)]
+        \item Arbitrary unions of open sets are open; finite intersections of open sets are open.
+        \item Arbitrary intersections of closed sets are closed; finite unions of closed sets are closed.
+    \end{enumerate}
+\end{proposition}
+
+\begin{remark}
+    Finiteness matters in (a).
+    For $U_k := (-\tfrac1k,\tfrac1k)$, each $U_k$ is open, but $\bigcap_{k\in\N} U_k=\set{0}$ is not.
+\end{remark}
+
+\begin{lemma}{}{}\label{lem:closed-seq}
+    $C\subseteq\R^n$ is closed iff for every sequence $(x_k)$ in $C$ with $x_k\to x$, we have $x\in C$.
+\end{lemma}
+\begin{proof}
+    ($\Rightarrow$)
+    Suppose $C$ is closed, $x_k\in C$, $x_k\to x$, and $x\notin C$.
+    Then $x\in C^c$, which is open, so $B_r(x)\subseteq C^c$ for some $r>0$.
+    But $x_k\in B_r(x)$ for large $k$, contradicting $x_k\in C$.
+
+    ($\Leftarrow$)
+    Suppose $C$ is not closed.
+    Then there is $x\in C^c$ such that no ball around $x$ lies in $C^c$.
+    So for each $k$, $B_{1/k}(x)$ meets $C$; pick $x_k\in C\cap B_{1/k}(x)$.
+    Then $x_k\to x\notin C$, a contradiction.
+\end{proof}
+
+\section{Compactness}
+
+\begin{definition}{Bounded, cover, compact}{}
+    $K\subseteq\R^n$ is \emph{bounded} if $K\subseteq B_R(0)$ for some $R>0$.
+    A family $\set{U_\alpha}$ of open sets is an \emph{open cover} of $K$ if $K\subseteq\bigcup_\alpha U_\alpha$.
+    $K$ is \emph{compact} if every open cover of $K$ has a finite subcover, i.e., there are $\alpha_1,\dots,\alpha_m$ with $K\subseteq U_{\alpha_1}\cup\dots\cup U_{\alpha_m}$.
+\end{definition}
+
+\begin{theorem}{Heine--Borel}{}\label{thm:heine-borel}
+    $K\subseteq\R^n$ is compact iff it is closed and bounded.
+\end{theorem}
+\begin{proof}
+    ($\Rightarrow$)
+    \emph{Bounded.}
+    The open balls $B_k(0)$, $k\in\N$, cover $K$.
+    Finitely many suffice, and since these balls are nested, one of them contains $K$.
+
+    \emph{Closed.}
+    Assume $K\neq\emptyset$ (the empty set is trivially closed) and fix $x\notin K$.
+    For each $y\in K$, let $r_y := \tfrac12\norm{x-y}>0$.
+    The balls $B_{r_y}(y)$ cover $K$, so finitely many of them, say $B_{r_{y_1}}(y_1),\dots,B_{r_{y_m}}(y_m)$, cover $K$.
+    Let $r:=\min_i r_{y_i}>0$.
+    If $z\in B_r(x)\cap B_{r_{y_i}}(y_i)$ for some $i$, then
+    \[
+        \norm{x-y_i}\le \norm{x-z}+\norm{z-y_i} < r + r_{y_i}\le 2r_{y_i} = \norm{x-y_i},
+    \]
+    a contradiction.
+    So $B_r(x)\cap K=\emptyset$.
+    Hence $K^c$ is open.
+
+    ($\Leftarrow$)
+    Sketch.
+    For the converse, a closed bounded set lies in some closed cube $Q_0$.
+    Suppose $K$ is closed, bounded, and has an open cover $\set{U_\alpha}$ with no finite subcover.
+    Bisect $Q_0$ into $2^n$ subcubes.
+    One of them, $Q_1$, has the property that $K\cap Q_1$ has no finite subcover.
+    Repeat to get nested cubes $Q_k$ with diameters tending to $0$ and $K\cap Q_k$ having no finite subcover.
+    The nested cubes shrink to a point $p$, and $p\in K$ because $K$ is closed.
+    Then $p\in U_\alpha$ for some $\alpha$, and for large $k$ we have $Q_k\subseteq U_\alpha$.
+    So $K\cap Q_k$ is covered by one set, a contradiction.
+\end{proof}
+
+\begin{proposition}{}{}\label{prop:closed-sub-compact}
+    If $K$ is compact and $C\subseteq K$ is closed, then $C$ is compact.
+\end{proposition}
+\begin{proof}
+    Let $\set{U_\alpha}$ be an open cover of $C$.
+    Then $\set{U_\alpha}\cup\set{C^c}$ is an open cover of $K$, since $C^c$ is open.
+    Take a finite subcover of $K$ and discard $C^c$ if it appears.
+    The remaining sets form a finite subcover of $C$.
+\end{proof}
+
+\begin{lemma}{Sequential compactness}{}\label{lem:seq-compact}
+    If $K$ is compact, every sequence in $K$ has a subsequence converging to a point of $K$.
+\end{lemma}
+\begin{proof}
+    Any sequence in $K$ is bounded, so \pthmref{thm:bw} gives a convergent subsequence with limit $x$.
+    Since $K$ is closed \pthmref{thm:heine-borel}, $x\in K$ by \plemref{lem:closed-seq}.
+\end{proof}
+
+\section{Continuity}
+
+\begin{definition}{Continuity}{}
+    Let $X\subseteq\R^n$, $Y\subseteq\R^m$, and $f:X\to Y$.
+    $f$ is \emph{continuous at} $x_0\in X$ if for every $\varepsilon>0$ there is $\delta>0$ such that
+    \[
+        x\in X,\ \norm{x-x_0}<\delta \implies \norm{f(x)-f(x_0)}<\varepsilon.
+    \]
+    $f$ is \emph{continuous} if it is continuous at every point of $X$.
+\end{definition}
+
+\begin{theorem}{Characterizations of continuity}{}\label{thm:cont-equiv}
+    For $f:X\to Y$, the following are equivalent:
+    \begin{enumerate}[label=(\alph*)]
+        \item $f$ is continuous;
+        \item for every sequence $x_k\to x$ in $X$, $f(x_k)\to f(x)$;
+        \item for every open $V\subseteq\R^m$, there is an open $U\subseteq\R^n$ with $f^{-1}(V) = X\cap U$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    (a)$\Rightarrow$(b):
+    Given $\varepsilon$, pick $\delta$ from continuity at $x$.
+    Once $\norm{x_k-x}<\delta$, we get $\norm{f(x_k)-f(x)}<\varepsilon$.
+
+    (b)$\Rightarrow$(a):
+    Suppose $f$ is not continuous at $x_0$.
+    Then there is $\varepsilon>0$ such that for each $k$ there is $x_k\in X$ with $\norm{x_k-x_0}<\tfrac1k$ and $\norm{f(x_k)-f(x_0)}\ge\varepsilon$.
+    Then $x_k\to x_0$ but $f(x_k)\not\to f(x_0)$.
+
+    (a)$\Rightarrow$(c):
+    Let $V$ be open and $x\in f^{-1}(V)$.
+    Choose $\varepsilon_x>0$ with $B_{\varepsilon_x}(f(x))\subseteq V$, and $\delta_x>0$ from continuity at $x$ with $f(B_{\delta_x}(x)\cap X)\subseteq B_{\varepsilon_x}(f(x))$.
+    Set $U:=\bigcup_{x\in f^{-1}(V)} B_{\delta_x}(x)$.
+    Then $f^{-1}(V)\subseteq X\cap U$.
+    Conversely, if $z\in X\cap U$, then $z\in B_{\delta_x}(x)$ for some $x\in f^{-1}(V)$, so $f(z)\in V$.
+
+    (c)$\Rightarrow$(a):
+    Fix $x_0\in X$ and $\varepsilon>0$.
+    The set $V:=B_\varepsilon(f(x_0))$ is open and contains $f(x_0)$, so $x_0\in f^{-1}(V)=X\cap U$.
+    Hence $x_0\in U$, and there is $\delta>0$ with $B_\delta(x_0)\subseteq U$.
+    For $x\in X$ with $\norm{x-x_0}<\delta$, we get $x\in f^{-1}(V)$, i.e., $\norm{f(x)-f(x_0)}<\varepsilon$.
+\end{proof}
+
+\begin{proposition}{}{}\label{prop:comp-cont}
+    If $f$ and $g$ are continuous, then $g\circ f$ is continuous.
+    For real-valued continuous $f,g$, the sum $f+g$ and product $fg$ are continuous.
+\end{proposition}
+\begin{proof}
+    For composition: given $\varepsilon$, pick $\eta$ from continuity of $g$ at $f(x_0)$, then pick $\delta$ from continuity of $f$ at $x_0$ with $\eta$ as the target.
+    The sum and product follow from the triangle inequality and boundedness of continuous functions on small balls.
+\end{proof}
+
+\begin{theorem}{Continuous image of a compact set}{}\label{thm:cont-compact}
+    Let $K\subseteq\R^n$ be compact and $f:K\to\R^m$ continuous.
+    Then $f(K)$ is compact.
+\end{theorem}
+\begin{proof}
+    Let $\set{V_\alpha}$ be an open cover of $f(K)$.
+    By \pthmref{thm:cont-equiv}(c), for each $\alpha$ there is an open $U_\alpha\subseteq\R^n$ with $f^{-1}(V_\alpha)=K\cap U_\alpha$.
+    Each $x\in K$ satisfies $f(x)\in V_\alpha$ for some $\alpha$, so $x\in K\cap U_\alpha$.
+    Hence $\set{U_\alpha}$ covers $K$.
+    By compactness, $K\subseteq U_{\alpha_1}\cup\dots\cup U_{\alpha_m}$.
+    For any $y\in f(K)$, write $y=f(x)$ with $x\in K\cap U_{\alpha_i}=f^{-1}(V_{\alpha_i})$ for some $i$.
+    Then $y\in V_{\alpha_i}$, so $V_{\alpha_1},\dots,V_{\alpha_m}$ cover $f(K)$.
+\end{proof}
+
+\begin{corollary}{Extreme value theorem}{}\label{cor:evt}
+    Let $K\subseteq\R^n$ be nonempty and compact, and $f:K\to\R$ continuous.
+    Then there exist $x_{\min},x_{\max}\in K$ with
+    \[
+        f(x_{\min})\le f(x)\le f(x_{\max}) \qquad \forall x\in K.
+    \]
+\end{corollary}
+\begin{proof}
+    By \pthmref{thm:cont-compact}, $f(K)\subseteq\R$ is nonempty and compact, hence bounded and closed.
+    Let $M:=\sup f(K)$, which exists by completeness.
+    By \plemref{lem:approx}, for each $k$ there is $y_k\in f(K)$ with $y_k>M-\tfrac1k$, so $y_k\to M$.
+    Closedness (\plemref{lem:closed-seq}) gives $M\in f(K)$, so $M=f(x_{\max})$ for some $x_{\max}\in K$.
+    The minimum is handled the same way.
+\end{proof}
+
+\begin{theorem}{Uniform continuity on compact sets}{}\label{thm:unif-cont}
+    Let $K\subseteq\R^n$ be compact and $f:K\to\R^m$ continuous.
+    Then for every $\varepsilon>0$ there is $\delta>0$ such that for all $x,y\in K$,
+    \[
+        \norm{x-y}<\delta \implies \norm{f(x)-f(y)}<\varepsilon.
+    \]
+\end{theorem}
+\begin{proof}
+    Suppose not.
+    Then there is $\varepsilon_0>0$ and, for each $k$, points $x_k,y_k\in K$ with $\norm{x_k-y_k}<\tfrac1k$ and $\norm{f(x_k)-f(y_k)}\ge\varepsilon_0$.
+    By \plemref{lem:seq-compact}, a subsequence $x_{k_j}\to x\in K$.
+    Since $\norm{y_{k_j}-x}\le\norm{y_{k_j}-x_{k_j}}+\norm{x_{k_j}-x}\to 0$, also $y_{k_j}\to x$.
+    Continuity at $x$ gives $f(x_{k_j})-f(y_{k_j})\to 0$, which contradicts $\norm{f(x_{k_j})-f(y_{k_j})}\ge\varepsilon_0$.
+\end{proof}
+
+\section{Convexity}
+
+\begin{definition}{Convex set and convex combination}{}
+    $C\subseteq\R^n$ is \emph{convex} if $\lambda x+(1-\lambda)y\in C$ for all $x,y\in C$ and $\lambda\in[0,1]$.
+    A \emph{convex combination} of $x_1,\dots,x_m$ is $\sum_{i=1}^m\lambda_ix_i$ with $\lambda_i\ge0$ and $\sum_i\lambda_i=1$.
+\end{definition}
+
+\begin{definition}{Probability simplex}{}\label{def:simplex}
+    \[
+        \Delta^{m-1} := \set{x\in\R^m \given x_i\ge 0\ \forall i,\ \mathds 1^\top x = 1}.
+    \]
+    This is the set of mixed strategies over $m$ actions.
+\end{definition}
+
+\begin{proposition}{}{}\label{prop:simplex}
+    $\Delta^{m-1}$ is nonempty, convex, and compact.
+\end{proposition}
+\begin{proof}
+    Nonempty: $\tfrac1m\mathds 1\in\Delta^{m-1}$.
+    Convex: if $x,y\in\Delta^{m-1}$ and $\lambda\in[0,1]$, then $\lambda x+(1-\lambda)y$ has nonnegative entries summing to $1$.
+    Compact: it is closed, being the intersection of the closed sets $\set{x_i\ge0}$ and $\set{\mathds 1^\top x=1}$.
+    It is bounded since $0\le x_i\le1$.
+    Apply \pthmref{thm:heine-borel}.
+\end{proof}
+
+\begin{definition}{Quasi-concavity}{}
+    Let $C\subseteq\R^n$ be convex and $u:C\to\R$.
+    $u$ is \emph{quasi-concave} if for every $a\in\R$ the upper level set
+    \[
+        \set{x\in C\given u(x)\ge a}
+    \]
+    is convex.
+\end{definition}
+
+\begin{lemma}{}{}\label{lem:concave-qc}
+    Every concave function $u:C\to\R$ is quasi-concave.
+\end{lemma}
+\begin{proof}
+    If $u(x),u(y)\ge a$ and $\lambda\in[0,1]$, then by concavity $u(\lambda x+(1-\lambda)y)\ge\lambda u(x)+(1-\lambda)u(y)\ge a$.
+\end{proof}
+
+\section{Correspondences}
+
+\begin{definition}{Correspondence, graph, closed graph}{}
+    A \emph{correspondence} $F:X\rightrightarrows Y$ assigns to each $x\in X$ a subset $F(x)\subseteq Y$.
+    Its graph is
+    \[
+        \operatorname{Gr}F := \set{(x,y)\in X\times Y \given y\in F(x)}.
+    \]
+    $F$ has a \emph{closed graph} if $\operatorname{Gr}F$ is closed in $\R^n\times\R^m$.
+\end{definition}
+
+\begin{definition}{Upper hemicontinuity}{}
+    $F$ is \emph{upper hemicontinuous} (uhc) if it has a closed graph and maps compact sets to bounded sets.
+\end{definition}
+
+\begin{remark}
+    If $Y$ is compact, then the boundedness requirement in the definition of uhc holds automatically, so uhc is equivalent to closed graph.
+\end{remark}

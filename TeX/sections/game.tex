@@ -217,6 +217,25 @@ which is multilinear and in particular affine in $\sigma_i$ for fixed $\sigma_{-
     In that case $U_1(x^*,y^*)=v$.
 \end{theorem}
 
+\section{Saddle points}
+
+\begin{definition}{Saddle point of a matrix}{}
+    \( (i, j) \) is called a \textit{saddle point} of a matrix \( A = {[a_{ij}]} \in \R^{m \times n} \) if
+    \begin{equation*}
+        a_{ij}
+        \geq
+        a_{kj},
+        \quad
+        \forall k \in \set{1, \dots, m},
+        \qquad
+        a_{ij}
+        \leq
+        a_{il},
+        \quad
+        \forall l \in \set{1, \dots, n}
+    \end{equation*}
+\end{definition}
+
 \section{Existence}
 
 \begin{theorem}{Brouwer}{}

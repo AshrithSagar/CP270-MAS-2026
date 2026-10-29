@@ -231,3 +231,41 @@ Taking the established Bayesian game and cheap talk models as a foundation, we c
         This models the unilateralist's curse.
         The game becomes an \(N\)-player public goods game where AI safety (playing \(C\)) is a non-excludable good, heavily incentivising free-riding, thereby making the catastrophic \((A, A, \dots, A)\) outcome highly probable without centralised coordination.
 \end{itemize}
+
+\subsection*{Discussions}
+
+\subsubsection*{(a)}
+
+Introduce a third player, Nature, with types \( \theta = \{ G, B \} \).
+The original players have singleton types.
+Consistency of beliefs should hold.
+\begin{equation*}
+    p_1(\theta_2, \theta \mid \theta_1)
+    =
+    \frac{
+        \mathbb{P}(\theta_1, \theta_2, \theta)
+    }{
+        \sum_{t \in \{ G, B \}}
+        \mathbb{P}(\theta_1, \theta_2, t)
+    }
+\end{equation*}
+
+\subsubsection*{(b)}
+
+Can do for just the two players, or also with the third player included.
+\begin{center}
+    \begin{tabular}[t]{c|cc}  % chktex 44
+        & G & B \\
+        \hline  % chktex 44
+        G & \( a \) & \( b \) \\
+        B & \( c \) & \( d \)
+    \end{tabular}
+\end{center}
+\begin{equation*}
+    p_1(G \mid G)
+    =
+    \frac{a}{a + b}
+    =
+    p
+\end{equation*}
+\( p_1(G \mid G) \): probability of P2 believing in G according to P1, given that P1 believes in G.

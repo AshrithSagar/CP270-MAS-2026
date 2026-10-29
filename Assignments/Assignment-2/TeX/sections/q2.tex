@@ -326,3 +326,10 @@ Interpretation of the roles of the parameters in this bound:
     \item $\rho$ represents the mixing speed / convergence rate of the underlying network.\\
         A smaller $\rho$ (faster network mixing) reduces the error bound significantly.
 \end{itemize}
+
+\subsection*{Discussions}
+
+\subsubsection*{(b)}
+
+Spectral radius of \( [A - J] \) would be strictly less than 1.
+Since \( A \) is doubly stochastic and \( \lim_{k \to \infty} A^k = J \), eigenvalue 1 will cancel out, and all other eigenvalue's magnitudes are less than 1.

@@ -310,3 +310,16 @@ Thereby, \underline{the limit \( \lim_{k \to \infty} x(k) \) exists}, and is giv
     }
 \end{equation*}
 where \( \bar{x} \) is any fixed point to the system \( x(k+1) = A x(k) + b \).
+
+\subsection*{Discussions}
+
+Alternatively, for a particular fixed point, we could use the pseudo-inverse.
+\begin{equation*}
+    x_p
+    =
+    {[I - A]}^{+}
+    b
+\end{equation*}
+\\
+Fixed point may not exist in general.
+It exists only when \( b \) lies in the null space of \( (I - A) \).

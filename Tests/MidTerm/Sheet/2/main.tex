@@ -1,0 +1,486 @@
+\documentclass[10pt,twocolumn,a4paper]{article}
+\usepackage[a4paper,margin=1.3cm,top=1.6cm,bottom=1.6cm,headheight=14pt,footskip=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools,booktabs,array,enumitem,xcolor,titlesec,fancyhdr,microtype}
+
+\newcommand{\myname}{Ashrith Sagar Yedlapalli}
+
+% ---------- layout ----------
+\setlength{\columnsep}{0.45cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1pt}
+\setlength{\abovedisplayskip}{2.5pt}\setlength{\belowdisplayskip}{2.5pt}
+\setlength{\abovedisplayshortskip}{1.5pt}\setlength{\belowdisplayshortskip}{1.5pt}
+\setlist{nosep,leftmargin=*,topsep=1pt,itemsep=0pt}
+\renewcommand{\arraystretch}{1.05}
+\titleformat{\section}{\normalsize\bfseries\color{blue!55!black}}{\thesection.}{0.4em}{}
+\titlespacing*{\section}{0pt}{4pt}{2pt}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.4em}{}
+\titlespacing*{\subsection}{0pt}{3pt}{1pt}
+
+% ---------- header / footer (all pages) ----------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyfoot[C]{\normalsize \myname\ $|$ Multi Agent Systems, Control and Learning $|$ Page \thepage/8}
+
+% ---------- semantic macros ----------
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\ones}{\mathbf{1}}
+\newcommand{\T}{^{\top}}
+\newcommand{\spec}{\sigma}
+
+\newcommand{\BR}{\mathrm{BR}}
+\newcommand{\NE}{\mathrm{NE}}
+\newcommand{\RE}{\mathrm{RE}}
+\newcommand{\Nin}{\mathcal{N}^{\mathrm{in}}}
+\newcommand{\Nout}{\mathcal{N}^{\mathrm{out}}}
+\newcommand{\defn}[1]{\textcolor{blue!65!black}{\textbf{#1}}}
+\newcommand{\res}[1]{\textcolor{green!40!black}{\textbf{#1}}}
+\newcommand{\trap}[1]{\textcolor{red!70!black}{\textbf{Trap:} #1}}
+\newcommand{\suppl}{\textcolor{gray}{\textit{[suppl.]}\ }}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\avg}{avg}
+\DeclareMathOperator{\range}{range}
+\DeclareMathOperator{\supp}{supp}
+\newcommand{\pone}{\,\cdot\,}
+
+\begin{document}
+
+\begin{center}\textbf{\large Multi Agent Systems, Control and Learning --- Exam Notes}\\[-1pt]
+    {\normalsize \myname}
+\end{center}
+
+%==================================================================
+\section{Graphs [M1]}
+\textbf{Undirected} $G=(V,E)$: $E$ = unordered pairs $\{i,j\}$. Neighbours $\mathcal N_G(i)$; degree $=$ \#neighbours; \defn{regular} = all degrees equal. Examples: path, cycle, star, complete, complete bipartite, grid.
+\defn{Path}: sequence of nodes with consecutive pairs edges. \defn{Simple path}: no repeated node (except possibly first $=$ last). \defn{Cycle}: simple path returning to start with $\ge 3$ distinct nodes. Connected: a path between any two nodes. Components: maximal connected subgraphs. Tree = connected and acyclic.
+
+\textbf{Digraph} $G=(V,E)$: $E$ = ordered pairs (arcs); $(i,j)\neq(j,i)$; self-loop $(v,v)$. $\Nin(v)$, $\Nout(v)$, $d_{\rm in}(v)=|\Nin(v)|$, $d_{\rm out}(v)=|\Nout(v)|$. Source: $d_{\rm in}=0$. Sink: $d_{\rm out}=0$. Every acyclic digraph has a source and a sink. Convention: self-loops are cycles of length 1; 2-cycles allowed. Every node reaches itself (length-0 path). Subgraph/spanning/induced subgraph: standard.
+
+\defn{Connectivity table.}
+\begin{center}
+    \begin{tabular}{@{}p{2.3cm}p{5.3cm}@{}}
+        \toprule
+        Property & Definition\\ \midrule
+        strongly connected & directed path between every ordered pair\\
+        weakly connected & undirected version connected\\
+        globally reachable node $j$ & every other node has a directed path to $j$\\
+        directed spanning tree & a root reaching all nodes by directed paths\\
+        \bottomrule
+    \end{tabular}
+\end{center}
+\textbf{Implications:} strongly conn.\ $\Rightarrow$ every node globally reachable $\Rightarrow$ directed spanning tree $\Rightarrow$ weakly conn. The converses fail.
+
+\defn{Periodic:} strongly connected $G$ with $k>1$ dividing every cycle length; period = largest such $k$. \defn{Aperiodic:} otherwise.
+
+\defn{SCC} $H$: strongly connected, maximal. \defn{Condensation} $C(G)$: contract each SCC to a node; arc $H_1\to H_2$ iff some arc of $G$ goes from $H_1$ to $H_2$. \res{Lemma 1.1:} (1) $C(G)$ is acyclic; (2) $G$ weakly conn.\ $\iff C(G)$ weakly conn.; (3) TFAE: $G$ has a globally reachable node; $C(G)$ has one; $C(G)$ has a unique sink.
+
+\defn{Weighted digraph:} $w_{ij}>0$ on arcs (not always). $d_{\rm out}(v_i)=\sum_j w_{ij}$, $d_{\rm in}(v_i)=\sum_j w_{ji}$. \defn{Weight-balanced:} $d_{\rm out}(v_i)=d_{\rm in}(v_i)$ for all $i$.
+
+%==================================================================
+\section{Adjacency matrices [M1]}
+$A_{ij}=w_{ij}$ (0 if no arc $(i,j)$); binary $B_{ij}=\mathbf 1[(i,j)\in E]$. $D_{\rm out}=\diag(A\ones)$, $D_{\rm in}=\diag(A\T\ones)$.
+\begin{center}
+    \begin{tabular}{@{}p{4.1cm}p{3.6cm}@{}}
+        \toprule
+        Property & Equivalent condition\\ \midrule
+        undirected & $A=A\T$\\
+        weight-balanced & $A\ones=A\T\ones$ ($D_{\rm out}=D_{\rm in}$)\\
+        no self-loops & zero diagonal\\
+        sink $i$ / source $i$ & $i$-th row-sum $=0$ / $i$-th column-sum $=0$\\
+        row stochastic & $D_{\rm out}=I$\\
+        column stochastic & $D_{\rm in}=I$\\
+        doubly stochastic & both\\
+        \bottomrule
+    \end{tabular}
+\end{center}
+\res{Lemma 1.2:} $(B^k)_{ij}$ = number of directed walks of length $k$ from $i$ to $j$ (repeats and self-loops allowed); $(A^k)_{ij}>0\iff$ such a walk exists. (In particular $(A^2)_{ij}>0\iff$ a path of length 2.)
+
+\res{Thm 1.3} ($n\ge2$). TFAE: (1) $A$ irreducible, i.e.\ $\sum_{k=0}^{n-1}A^k>0$; (2) no permutation $P$ makes $PAP\T$ block triangular; (3) $G$ strongly connected; (4) for every partition $(I,J)$ of $\{1,\dots,n\}$ there is an arc $i\to j$ with $i\in I$, $j\in J$.\\
+\suppl Proof of (4)$\Rightarrow$(3): let $R_i$ = nodes reachable from $i$, $U_i$ = complement. If $U_i\neq\emptyset$, (4) gives an arc from $R_i$ into $U_i$, contradiction.
+
+\res{Lemma 1.4:} node $j$ globally reachable $\iff$ $j$-th column of $\sum_{k=0}^{n-1}A^k$ is positive.\\
+\res{Cor 1.5:} if every node has a self-loop: $G$ strongly conn.\ $\iff$ $A^{n-1}>0$, and $j$ globally reachable $\iff$ $j$-th column of $A^{n-1}$ positive.\\
+\res{Thm 1.6:} $G$ strongly connected and aperiodic $\iff$ $A$ primitive ($\exists k:A^k>0$).
+
+\defn{Hierarchy:} positive $\subseteq$ primitive $\subseteq$ irreducible $\subseteq$ nonnegative. A directed cycle is irreducible but not primitive.
+
+\textbf{Spectral radius of nonnegative matrices} ($A\ge0$, $\rho(A)=\max|\lambda|$):
+\res{Lemma 1.7:} for $x\ge0$, $x\ne0$, $r_1,r_2>0$: if $r_1x\le Ax$ then $r_1\le\rho(A)$; if $Ax\le r_2x$ then $\rho(A)\le r_2$. If $A$ irreducible and $r_1x\le Ax\le r_2x$ with both inequalities not equalities, then $r_1<\rho(A)<r_2$ and $x>0$.\\
+\res{Lemma 1.8 (monotonicity):} $0\le A\le A'\Rightarrow\rho(A)\le\rho(A')$; strict if $A\neq A'$ and $A'$ irreducible.\\
+\res{Thm 1.9:} $\min(A\ones)\le\rho(A)\le\max(A\ones)$ (row sums).\\
+\defn{Row-substochastic:} $A\ge0$, $A\ones\le\ones$, some row sum $<1$. \res{Cor 1.11:} (a) convergent iff from every row-sum-1 node there is a directed path to a row-sum-$<1$ node; (b) irreducible substochastic $\Rightarrow$ convergent.
+
+%==================================================================
+\section{Laplacian [M1]}
+\defn{Laplacian} $L:=D_{\rm out}-A$: $L_{ij}=-A_{ij}$ ($i\ne j$), $L_{ii}=\sum_{h\neq i}A_{ih}$. Independent of self-loops. Undirected $\Rightarrow L=L\T$. $L$ irreducible iff $G$ strongly connected.
+$(Lx)_i=\sum_{j\in\Nout(i)}A_{ij}(x_i-x_j)$. For symmetric $L$: $x\T Lx=\sum_{\{i,j\}\in E}A_{ij}(x_i-x_j)^2=\tfrac12\sum_{i,j}A_{ij}(x_i-x_j)^2$ (energy of springs; force $=-Lx$).
+\textbf{Props:} (1.13) $L\ones=0$. (1.14) any matrix with zero row sums, $\le0$ off-diagonal, $\ge0$ diagonal is a Laplacian of some weighted digraph. (1.15) weight-balanced $\iff \ones\T L=0\T$. (1.16) every eigenvalue $\ne0$ has $\mathrm{Re}>0$ (Gershgorin). (1.17) let $n_s$ = number of sinks of $C(G)$: eigenvalue 0 semisimple with multiplicity $n_s$; TFAE: globally reachable node; 0 simple; $\mathrm{rank}(L)=n-1$.
+
+\defn{Undirected case:} $0=\lambda_1\le\lambda_2\le\dots\le\lambda_n$. \defn{Algebraic connectivity} $\lambda_2$; eigenvector = \defn{Fiedler vector}. \res{Cor 1.19:} $G$ connected $\iff\lambda_2>0$; multiplicity of $0$ = number of components. \res{Lemma 1.20:} $\lambda_2=\min\{x\T Lx:\|x\|_2=1,\ x\perp\ones\}$; $A\le A'\Rightarrow\lambda_2\le\lambda_2'$.
+
+%==================================================================
+\section{Linear systems [M2]}
+$x(k+1)=Ax(k)\Rightarrow x(k)=A^kx(0)$; $\dot x=Ax\Rightarrow x(t)=e^{At}x(0)$.
+\defn{Semi-convergent:} $\lim_k A^k$ exists. \defn{Convergent (Schur stable):} $A^k\to0$. If semi-convergent with $A_\infty=\lim A^k$, then $x(k)\to A_\infty x(0)$.
+\defn{Jordan form} (\res{Thm 2.2}): $J=TAT^{-1}$, block diagonal with blocks $J_i=\lambda_iI+N$ ($N$ = superdiagonal ones). Algebraic multiplicity $am$, geometric $gm$; $\lambda$ \emph{simple} if $am=gm=1$; \emph{semisimple} if $am=gm$ (all Jordan blocks of $\lambda$ have size 1). Generalized eigenvector of rank $k$: $(A-\lambda)^{k-1}v\neq0$, $(A-\lambda)^kv=0$.
+\res{Thm 2.3:} $A$ (semi-)convergent $\iff$ every Jordan block is. Powers of a block: entries $\binom{k}{r}\lambda^{k-r}$. Such entries $\to 0$ if $|\lambda|<1$; they diverge if $|\lambda|>1$ or $|\lambda|=1,\lambda\neq1$; for $\lambda=1$ they converge iff the block has size 1.
+\defn{Spectral radius} $\rho(A)=\max\{|\lambda|:\lambda\in\spec(A)\}$.
+\res{Thm 2.5:} $A$ convergent $\iff\rho(A)<1$. $A$ semi-convergent but not convergent $\iff$ $1$ is semisimple and all other eigenvalues satisfy $|\lambda|<1$.
+
+\defn{Stochastic.} $A\ge0$ is \emph{row stochastic} if $A\ones=\ones$ (so $(Ax)_i$ is a convex combination of the $x_j$); \emph{column stochastic} if $\ones\T A=\ones\T$; \emph{doubly stochastic} if both.
+\res{Thm 2.6 (Gershgorin):} $\spec(A)\subseteq\bigcup_i\{z:|z-A_{ii}|\le\sum_{j\neq i}|A_{ij}|\}$. \suppl Proof: take $x_i$ with max $|x_i|$ in an eigenvector.
+\res{Lemma 2.7:} $A$ row stochastic $\Rightarrow 1\in\spec(A)$, $|\lambda|\le1$, $\rho(A)=1$.
+\defn{Irreducible:} $\sum_{k=0}^{n-1}A^k>0$. \defn{Primitive:} $\exists k$, $A^k>0$.
+
+\res{Thm 2.9 (Perron--Frobenius).} $A\ge0$: (1) $\lambda=\rho(A)$ is a real eigenvalue with $\lambda\ge|\mu|$ for all eigenvalues $\mu$; (2) nonnegative left and right eigenvectors for $\lambda$. If $A$ irreducible: (3) $\lambda>0$ and simple; (4) its left/right eigenvectors are unique up to scaling and positive. If $A$ primitive: (5) $\lambda>|\mu|$ for every other eigenvalue $\mu$.
+\res{Thm 2.10:} $A$ row stochastic, irreducible, digraph periodic with period $d>1$: $\spec(A)=\gamma\cup\beta$, $\gamma=\{e^{2\pi ik/d}\}$ (all simple), and $|\lambda|<1$ for $\lambda\in\beta$.
+\res{Thm 2.12 (dominant eigenvalue):} if $\lambda=\rho(A)$ is simple and strictly dominant, then $(A/\lambda)^k\to vw\T$ with $v\T w=1$, $v,w$ right/left dominant eigenvectors (nonnegative if $A\ge0$).
+
+\textbf{Steady state.} For $x(k+1)=Mx(k)+Lu(k)$: $x(k)=M^kx(0)+\sum_{r=0}^{k-1}M^{k-r-1}Lu(r)$. If $\rho(M)<1$ and $u(k)\to u_\infty$, then $x(k)\to(I-M)^{-1}Lu_\infty$.
+
+%==================================================================
+\section{Discrete-time consensus [M3]}
+Agent update $x_i(k+1)=\sum_j A_{ij}x_j(k)$, i.e.\ $x(k+1)=Ax(k)$ with $A$ row stochastic whose digraph is $G$. E.g.\ two agents: $x_1^+=\alpha_1x_1+(1-\alpha_1)x_2$, $x_2^+=(1-\alpha_2)x_1+\alpha_2x_2$, $\alpha_i\in(0,1)$.
+\res{Thm 3.1 (consensus, row stochastic):} TFAE: (a) $1$ is a simple eigenvalue and all other $|\lambda|<1$; (b) $A$ semi-convergent with $\lim A^k=\ones\omega\T$, where $\omega\ge0$, $\ones\T\omega=1$, $\omega\T A=\omega\T$; (c) $G$ has a globally reachable node and the subgraph of globally reachable nodes is aperiodic. Then: $\omega$ is the left dominant eigenvector, $\omega_i>0\iff i$ globally reachable; $x(k)\to(\omega\T x(0))\ones$; if $A$ is doubly stochastic, $\omega=\ones/n$ and the limit is $\avg(x(0))\ones$.
+\res{Thm 3.2 (sinks):} with $n_s\ge2$ sinks of $C(G)$, TFAE: $1$ semisimple with multiplicity $n_s$ and other $|\mu|<1$; $A$ semi-convergent; each sink SCC aperiodic. Then the limit of $x_i$ equals $(w^p)\T x(0)$ if $i$ is in sink $p$, and a convex combination $\sum_p z_{ip}(w^p)\T x(0)$ otherwise, with $z_{ip}>0$ iff $i$ has a directed path to sink $p$.
+\suppl Proof idea: order sinks first; each sink block is row stochastic, irreducible, aperiodic (Perron--Frobenius gives limit); the remaining block $A_{qq}$ is substochastic so $\rho(A_{qq})<1$ and $(I-A_{qq})^{-1}$ exists.
+
+\trap{Consensus needs a globally reachable node, not strong connectivity. Aperiodicity is needed for $A^k$ to converge (a directed cycle oscillates forever).}
+
+\textbf{Convergence rate (undirected, row stochastic $A=A\T$ with $|\lambda_i|<1$ for $i\ge2$):} $\|x(k)-\avg(x(0))\ones\|_2^2\le\rho_e^{2k}\|x(0)-\avg(x(0))\ones\|_2^2$, $\rho_e=\max_{i\ge2}|\lambda_i|$. Lyapunov route for digraphs: if $M$ Schur stable, $\exists L\succ0$ with $M\T LM-L=-Q$, giving $V(k+1)\le cV(k)$, $c\in[0,1)$.
+
+\textbf{Node centrality.} Degree: $C(i)=d_{\rm in}(i)$. Eigenvector: left dominant eigenvector $C_{\rm ev}$ with $A\T C_{\rm ev}=\rho(A)C_{\rm ev}$, $\ones\T C_{\rm ev}=1$ (needs a unique sink SCC). Katz: $C_k(i)=\alpha\sum_jA_{ji}(C_k(j)+1)$, $\alpha\in(0,1/\rho(A))$. PageRank ($A$ row stochastic): $M=\alpha A+\frac{1-\alpha}{n}\ones\ones\T$, $C_{\rm pr}=M\T C_{\rm pr}$, $\ones\T C_{\rm pr}=1$, $\alpha\in(0,1)$.
+
+%==================================================================
+\section{Continuous-time consensus [M3]}
+Euler limit of $x(k+1)-x(k)=-Lx(k)$ gives $\dot x=-Lx$, i.e.\ $\dot x_i=\sum_jA_{ij}(x_j-x_i)$; solution $x(t)=e^{-Lt}x(0)$.
+\res{Thm 3.3:} with $L_{\max}=\max_iL_{ii}$: (1) $e^{-L}\ge e^{-L_{\max}}I\ge0$; (2) $e^{-L}\ones=\ones$; (3) $\ones\T e^{-L}=\ones\T$ iff weight-balanced; (4) $e^{-L}e_j>0$ iff node $j$ globally reachable; (5) $e^{-L}>0$ iff strongly connected.\\
+\res{Lemma 3.4:} with a globally reachable node, equilibria of $\dot x=-Lx$ are $\{\alpha\ones\}$.\\
+\res{Thm 3.5:} TFAE: (a) $0$ simple eigenvalue of $-L$, all others $\mathrm{Re}<0$; (b) $e^{-Lt}\to\ones w\T$ with $w\ge0$, $\ones\T w=1$, $w\T L=0\T$; (c) globally reachable node. Then $x(t)\to(w\T x(0))\ones$, $w_i>0\iff i$ globally reachable; if weight-balanced then $w=\ones/n$ and the limit is $\avg(x(0))\ones$.
+
+\suppl Two-node example: $L=c
+\begin{pmatrix}1&-1\\-1&1
+\end{pmatrix}$: $x_1+x_2$ conserved, so both $\to\avg(x(0))$.
+
+\suppl Undirected case with eigen-decomposition: $y_i(t)=v_i\T x(t)$ satisfies $\dot y_i=-\lambda_iy_i$; disagreement decays like $e^{-\lambda_2t}$, so $\lambda_2$ sets the rate.
+
+%==================================================================
+\section{Time-varying and random graphs [M3]}
+Time-varying: $x(k+1)=A(k)x(k)$, $\dot x=-L(t)x$. Union graph $G(k)\cup\dots\cup G(k+\delta-1)$ has arcs of all these digraphs.
+\res{Thm 3.6:} assume (A1) every $G(k)$ has a self-loop at each node; (A2) nonzero weights (incl.\ self-loops) $\ge\varepsilon>0$; (A3) $\exists\delta$ s.t.\ every union of $\delta$ consecutive graphs has a globally reachable node. Then (i) $\lim_k A(k)\cdots A(0)=\ones w\T$ with $w\ge0$, $\ones\T w=1$; (ii) $x(k)\to(w\T x(0))\ones$ exponentially; (iii) doubly stochastic $\Rightarrow$ $w=\ones/n$.
+\trap{Semi-convergence of each $A(k)$ does not give convergence of the product. $A_1=
+    \begin{pmatrix}0&1&0\\0&0&1\\0&0&1
+    \end{pmatrix}$, $A_2=
+    \begin{pmatrix}1&0&0\\0&1&0\\1&0&0
+\end{pmatrix}$ are both semi-convergent but $A_2A_1$ has spectrum $\{0,\pm1\}$, not semi-convergent (Remark 3.7).}
+\res{Thm 3.8 (randomized):} $A(k)$ i.i.d.\ random row-stochastic with positive diagonal and $\mathbb E[A(k)]$ having a globally reachable node $\Rightarrow$ almost surely consensus to $w\T x(0)$ (random $w$); doubly stochastic $\Rightarrow$ average.
+
+%==================================================================
+\section{Dynamic average consensus [M3]}
+Each agent $i$ has reference $u_i(t)$; goal: track $u_{\rm avg}(t)=\frac1N\sum_iu_i(t)$.
+\textbf{Algo 1:} $\dot x=-Lx+\dot u$. If weight-balanced, $\frac{d}{dt}\ones\T x=\ones\T\dot u$, so $\frac1N\ones\T x(t)=u_{\rm avg}(t)+\frac1N\ones\T(x(0)-u(0))$. Tracking error $e=x-u_{\rm avg}\ones$.
+\res{Thm 3.9:} if $G$ strongly connected, weight-balanced, $\ones\T x(0)=\ones\T u(0)$, and $\gamma(t):=\sup_{\tau\ge t}\|(I-\tfrac1N\ones\ones\T)\dot u(\tau)\|<\infty$, then $\ones\T(x(t)-u(t))=0$ for all $t$ and $\limsup_t|x_i(t)-u_{\rm avg}(t)|\le\gamma(\infty)/\hat\lambda_2$, $\hat\lambda_2=\lambda_2(\tfrac{L+L\T}{2})$.
+\textbf{Limits of Algo 1:} needs $\dot u$; high gain $\dot x=-\beta Lx+\dot u$ shrinks error but increases control effort; needs initialization $\ones\T(x(0)-u(0))=0$; fragile to agents joining/leaving.
+\textbf{Algo 2:} $p=u-x$; $\dot p=Lx$, $x=u-p$, $\ones\T p(0)=0$. Avoids $\dot u$; easy init; still fragile to membership changes.
+\textbf{Algo 3 (PI, robust to membership changes):} $\dot q_i=\alpha\beta\sum_j a_{ij}(x_i-x_j)$, $\dot x_i=-\alpha(x_i-u_i)-\beta\sum_ja_{ij}(x_i-x_j)-q_i+\dot u_i$, with $\sum_jq_j(t_0)=0$. Discretize by Euler for discrete time.
+
+%==================================================================
+\section{Applications [M3]}
+\textbf{Clock synchronisation.} Clocks $x_i(k+1)=x_i(k)+d_i+u_i(k)$. Averaging-based proportional control $u_i=\sum_j\kappa_{ij}(x_j-x_i)$ gives $x(k+1)=(I-L)x(k)+d$ ($I-L$ row stochastic if $\max_i\sum_{j\neq i}\kappa_{ij}<1$). Proportional control keeps errors bounded but does \emph{not} synchronise. PI: $u(k)=-Lx(k)-w(k)$, $w(k+1)=w(k)+\gamma Lx(k)$, $0<\gamma<1$, connected undirected graph $\Rightarrow x(k)-t_{\rm avg}(k)\ones\to0$, with $t_{\rm avg}(k)=d_{\rm avg}k+\avg(x(0))$.\\
+\textbf{Formation control.} Targets move rigidly, $x_i^T(t)$; each robot runs dynamic average consensus on $u_i=x_i^T$ to find $\avg(x^T)+b_i$, $b_i=x_i^T-\avg(x^T)$.\\
+\textbf{Distributed Kalman filter.} Centralised information form: $M^{-1}=P^{-1}+H\T R^{-1}H$, $K=MH\T R^{-1}$, $\hat x=\bar x+K(z-H\bar x)$, $P(k+1)=AMA\T+BQB\T$, $\bar x(k+1)=A\hat x(k)$. With $n$ sensors: $S=\frac1n\sum_iH_i\T R_i^{-1}H_i$ and $y=\frac1n\sum_iH_i\T R_i^{-1}z_i$ are averages, computed by dynamic average consensus. With $P_\mu=nP$: $M_\mu^{-1}=P_\mu^{-1}+S$, $\hat x=\bar x+M_\mu(y-S\bar x)$, $P_\mu(k+1)=AM_\mu A\T+BQ_\mu B\T$ ($Q_\mu=nQ$).\\
+\textbf{Distributed optimisation.} Solve $\min_{x\in X}\sum_{i=1}^mf_i(x)$; $f_i$ convex, private; $X$ closed convex, known. Lift to $\bar x=(x_1,\dots,x_m)$ with consensus constraints. Surrogate: $F_{i,k}=f_i+\delta_X+\frac12\sum_jw_{ij}\|x-x_j\|^2$, giving the algorithm
+\[
+    \begin{aligned}y_i(k+1)&=\sum_{j\in\mathcal N_i(k)}w_{ij}(k)x_j(k),\\ x_i(k+1)&=\Pi_X\!\big[y_i(k+1)-\alpha_{k+1}g_i(k+1)\big].
+\end{aligned}\]
+$g_i\in\partial f_i(y_i)$ (subgradient: $f_i(x)+\langle g,y-x\rangle\le f_i(y)$ for all $y$). \res{Thm 3.10:} with (i) convexity and connectivity, (ii) $w_{ii}(k)\ge\eta$, $w_{ij}(k)\ge\eta$ on edges, (iii) $\|s\|\le C_f$ for subgradients on $X$, (iv) $0<\alpha_{k+1}\le\alpha_k$, $\sum\alpha_k=\infty$, $\sum\alpha_k^2<\infty$, and a solution exists: $x_i(k)\to x^*\in X^*$ for all $i$.
+\suppl Least squares $\min\|Ax-b\|^2=\min\sum_i\|A_ix-b_i\|^2$ fits this framework. Economic dispatch $\min\sum_if_i(x_i)$ s.t. $\sum_ix_i=d$: saddle-point dynamics $\dot\mu=\sum_ix_i-d$, $\dot x_i=-\nabla f_i(x_i)-\mu$.\\
+\textbf{Federated learning.} $\min_wf(w)=\sum_k\frac{n_k}{n}F_k(w)$, $F_k=\frac1{n_k}\sum_{i\in\mathcal D_k}f_i$. FedAvg: server samples clients $S_t$; each runs local updates from $w_t$; $w_{t+1}=\sum_k\frac{n_k}{n}w_{t+1}^k$. Challenges: non-iid, unbalanced, many clients, limited communication.\\
+\textbf{Opinion dynamics.} French--DeGroot: $x(k+1)=Wx(k)$, $W$ row stochastic: consensus under the usual connectivity. Taylor: $\dot x_i=\sum_ja_{ij}(x_j-x_i)+\sum_k b_{ik}(s_k-x_i)$, external sources $s_k$; can polarise even if strongly connected. Friedkin--Johnsen: $x(k+1)=\Lambda Wx(k)+(I-\Lambda)u$. Bounded confidence (Hegselmann--Krause): $\mathcal I_i(x)=\{j:|x_j-x_i|\le d\}$, $x_i^+=\frac{1}{|\mathcal I_i|}\sum_{j\in\mathcal I_i}x_j$ (state-dependent graph, can cluster).
+
+%==================================================================
+\section{Strategic-form games [M4]}
+Game $\mathcal G=\langle\mathcal N,(\mathcal A_i),(u_i)\rangle$; $a=(a_i,a_{-i})$; costs $J_i$: use $u_i=-J_i$.
+\textbf{Examples.} Prisoner's dilemma: $D$ strictly dominant, $(D,D)$ unique NE, but $(C,C)$ Pareto better. Coordination: $(L,L),(R,R)$ NE. Battle of the sexes: two PSNE, with conflict. Matching pennies: no PSNE. Rock--paper--scissors: no PSNE.
+
+\defn{Strongly dominant:} $u_i(a_i^*,a_{-i})>u_i(a_i,a_{-i})$ $\forall a_i\neq a_i^*,\forall a_{-i}$. \defn{Weakly dominant:} $\ge$ everywhere, strict for some pair. \defn{Dominant-strategy eq.:} every player plays a dominant action.
+\defn{Strictly dominated:} $a_i$ beaten by some $a_i'$ for all $a_{-i}$. Iterated elimination of strictly dominated actions is order independent; for weakly dominated actions it can depend on the order.
+\res{Prop 4.8:} strictly dominant-strategy equilibrium $\Rightarrow$ NE.\\
+\defn{BR:} $\BR_i(a_{-i})=\argmax_{a_i}u_i(a_i,a_{-i})$. \defn{PSNE:} $a^*_i\in\BR_i(a^*_{-i})$ for all $i$ (equivalently no profitable unilateral deviation).
+
+\defn{Pure maxmin/minmax.} $\underline v_i=\max_{a_i}\min_{a_{-i}}u_i$; $\overline v_i=\min_{a_{-i}}\max_{a_i}u_i$. \res{Prop 4.11:} $\underline v_i\le\overline v_i$; if $a^*$ is PSNE then $u_i(a^*)\ge\overline v_i\ge\underline v_i$. \trap{Order of max and min matters; $\underline v_i\le\overline v_i$ always. The PSNE bound is necessary, not sufficient.}
+
+\textbf{Mixed strategies.} $\Delta(\mathcal A_i)$ = simplex; $U_i(x)=\sum_a\big(\prod_jx_j(a_j)\big)u_i(a)$ (multilinear, independent randomization). Mixed NE: $U_i(x_i^*,x_{-i}^*)\ge U_i(x_i,x_{-i}^*)$. Mixed maxmin $\underline v_i=\max_{\sigma_i}\min_{\sigma_{-i}}U_i$, minmax $\overline v_i=\min_{\sigma_{-i}}\max_{\sigma_i}U_i$; Prop 4.16 same bound: MSNE $\Rightarrow U_i\ge\overline v_i\ge \underline v_i$.
+\res{Prop 4.18:} $\max_{\sigma_i}U_i(\sigma_i,\sigma_{-i})=\max_{s_i}U_i(s_i,\sigma_{-i})$. Thus $\sigma_i$ is a BR iff $\sigma_i$ puts zero mass outside $\argmax_{s_i}U_i(s_i,\sigma_{-i})$.
+\defn{Support:} $\supp(\sigma_i)=\{s_i:\sigma_i(s_i)>0\}$.
+\res{Thm 4.20 (MSNE characterization):} $\sigma^*$ is MSNE iff for each $i$: (a) $U_i(s_i,\sigma_{-i}^*)$ is the same for all $s_i\in\supp(\sigma_i^*)$, and (b) it is $\ge U_i(s_i',\sigma^*_{-i})$ for all $s_i'\notin\supp(\sigma_i^*)$.
+\res{Prop 4.21:} $(e(s_1^*),\dots)$ with $e(s)$ the pure mixed strategy is MSNE iff $(s^*)$ is PSNE.
+
+\textbf{Worked: Battle of the sexes} ($
+    \begin{pmatrix}(2,1)&(0,0)\\(0,0)&(1,2)
+\end{pmatrix}$). Let $\sigma_1(A)=p$, $\sigma_2(A)=q$. P1 indifferent: $2q=1-q\Rightarrow q=\tfrac13$. P2 indifferent: $p=2(1-p)\Rightarrow p=\tfrac23$. MSNE $(\tfrac23,\tfrac13)$, payoffs $U_1=\tfrac23$, $U_2=\tfrac23$.
+
+\textbf{2$\times$2 recipe:} to find $\sigma_1$, make P2 indifferent between her actions; to find $\sigma_2$, make P1 indifferent. Then check the Thm 4.20 conditions for off-support actions.
+
+\textbf{Matrix (zero-sum) games.} $u_1=-u_2$, payoff matrix $A$ for P1. \defn{Saddle point} $(i,j)$: $a_{ij}\ge a_{kj}\ \forall k$ and $a_{ij}\le a_{i\ell}\ \forall\ell$.
+\res{Prop 4.23:} (a) saddle point $\iff$ PSNE; (b) if $(p,q)$ saddle, $a_{pq}=\underline v=\overline v$; (c) saddle point exists $\iff\underline v=\overline v$; (d) if $(i,j),(h,k)$ are saddle points, so are $(i,k),(h,j)$.\\
+\res{Lemma 4.24:} $\min_{y}x\T Ay=\min_j\sum_ia_{ij}x_i$; $\max_xx\T Ay=\max_i\sum_ja_{ij}y_j$.\\
+\res{Thm 4.25 (minimax, von Neumann):} every matrix game has $(x^*,y^*)$ with $\max_x x\T Ay^*=\min_y x^{*\T}Ay$; it is an MSNE. \res{Thm 4.26:} $(x^*,y^*)$ is MSNE iff $x^*$ maximizes $\min_yx\T Ay$ and $y^*$ minimizes $\max_xx\T Ay$; then $U_1=\max_x\min_y=\min_y\max_x$.
+\textbf{Example:} matching pennies $A=
+\begin{pmatrix}1&-1\\-1&1
+\end{pmatrix}$: no saddle point, MSNE $(\tfrac12,\tfrac12)$ both, value $0$.
+
+%==================================================================
+\section{Existence of equilibria [M4]}
+\defn{Brouwer:} $X\subseteq\R^n$ nonempty, compact, convex; $f:X\to X$ continuous $\Rightarrow$ fixed point.
+\defn{Correspondence} $f:X\rightrightarrows Y$; closed graph $\{(x,y):y\in f(x)\}$; \defn{uhc}: closed graph and bounded images (compact images for compact $X$).
+\res{Kakutani:} $X$ nonempty, compact, convex; $f:X\rightrightarrows X$ uhc with nonempty convex values $\Rightarrow$ fixed point.
+\res{Lemma 4.33:} if $\mathcal S_i$ nonempty compact convex, $u_i$ continuous, and $u_i(\cdot,s_{-i})$ quasi-concave, then $\BR_i$ is nonempty, convex-valued and uhc. \res{Thm 4.34:} then a PSNE exists. \res{Thm 4.35 (Nash):} every finite game has an MSNE (apply Kakutani to $\sigma\mapsto\prod_i\BR_i(\sigma_{-i})$ on $\prod_i\Delta(\mathcal S_i)$; $U_i$ is multilinear, hence quasi-concave in $\sigma_i$).
+
+%==================================================================
+\section{Bayesian games [M4]}
+Types $\theta_i\in\Theta_i$; belief $p_i(\cdot\mid\theta_i)\in\Delta(\Theta_{-i})$; payoffs $u_i(\theta,s)$. \defn{Consistency:} $\exists$ common prior $P$ with $p_i(\theta_{-i}\mid\theta_i)=\frac{P(\theta_i,\theta_{-i})}{\sum_tP(\theta_i,t)}$. Then the game is Bayesian.
+\defn{Selten (agent-normal) form:} one agent per (player, type), actions $S_{\theta_i}=S_i$, payoffs $U_{\theta_i}(s)=\mathbb E_{\theta_{-i}\sim p_i(\cdot\mid\theta_i)}[u_i(\theta_i,\theta_{-i},s_i,s_{-i})]$.
+\defn{PSBNE:} $s^*$ such that $U_i(s^*\mid\theta_i)\ge U_i(s_i,s^*_{-i}\mid\theta_i)$ for every type $\theta_i$ and every $s_i$ (equivalently, type-by-type best response). Equivalent to PSNE of the Selten game.
+\suppl Solve by: for each type, compute its expected payoff under each action given the others' type-contingent strategies, pick the best action.
+
+%==================================================================
+\section{Aggregative, potential and congestion games [M4]}
+\defn{Aggregative:} $u_i(s_i,s_{-i})=u_i(s_i,\sigma(s))$, e.g.\ $\sigma=\sum_js_j$ or $\sum_jw_js_j$. Parameters grow slowly with $n$. Cournot: $P(Q)=(\alpha-Q)^+$ with $Q=\sum q_j$, profit $u_i=q_iP(Q)-c_iq_i$.
+\defn{Congestion game:} resources $R$, $\mathcal A_i\subseteq 2^R\setminus\{\emptyset\}$, congestion $n_k(a)=|\{i:k\in a_i\}|$, $u_i(a)=-\sum_{k\in a_i}c_k(n_k(a))$.
+\defn{Exact potential:} $\exists P:\mathcal A\to\R$ with $u_i(a_i,a_{-i})-u_i(a_i',a_{-i})=P(a_i,a_{-i})-P(a_i',a_{-i})$ for all $i,a_{-i},a_i,a_i'$.
+\res{Thm 4.40:} finite potential game $\Rightarrow$ PSNE (any maximizer of $P$). \res{Cor 4.41:} if $P$ attains a max (infinite games), PSNE exists.
+\res{Thm 4.42:} congestion games are exact potential games with $P(a)=-\sum_r\sum_{j=1}^{n_r(a)}c_r(j)$.
+\res{Thm 4.43:} sequential myopic best-response dynamics (pick $i$ with $a_i\notin\BR_i(a_{-i})$ and switch to a BR) reaches a PSNE in finitely many steps: each switch strictly increases $P$, and $\mathcal A$ is finite.
+
+%==================================================================
+\section{Population games [M5]}
+Populations $p\in\mathcal P$, mass $m^p$, strategies $\mathcal S^p$, state $x^p\in\mathcal X^p=\{x^p\ge0:\sum_ix^p_i=m^p\}$; social state $x=(x^1,\dots,x^P)$; payoffs $F_i^p(x)$. Single population: $m=1$, $\mathcal X=\Delta$.
+\res{Def 5.1 (NE):} $x^p_i>0\Rightarrow i\in\argmax_jF_j^p(x)$ for all $p$. \res{Thm 5.2:} every continuous population game with finite strategies has an NE.
+
+\textbf{Examples.} (i) Pairwise matching of a symmetric matrix game $A$: $F(x)=Ax$ (random matching gives the expected payoff). $A=\mathrm{diag}(2,1)$: $F_1=2x_1$, $F_2=1-x_1$; NE $(1,0),(0,1),(\tfrac13,\tfrac23)$. (ii) Congestion with routes: $F_i=-c_i(x_i)$, used routes have minimal cost. (iii) Hawk--Dove, $V=2$, $C=4$: $A=
+\begin{pmatrix}-1&2\\0&1
+\end{pmatrix}$ with $F_H=2-3x_H$, $F_D=1-x_H$; unique NE $x^*=(\tfrac12,\tfrac12)$. (iv) RPS: $A=
+\begin{pmatrix}0&-1&1\\1&0&-1\\-1&1&0
+\end{pmatrix}$, unique NE $(\tfrac13,\tfrac13,\tfrac13)$.
+
+\textbf{Geometry.} \defn{Affine space} $\mathcal A=Z+\{v\}$, tangent space $Z$; for the simplex $T\mathcal X=\{z:\ones\T z=0\}$ (feasible displacements). \defn{Projection} $\Phi=I-\frac1n\ones\ones\T$; $\Phi\pi=\pi-\ones\,\avg(\pi)$. Incentives depend only on payoff differences, so $\Phi F(x)$ suffices. Coordination example: $\Phi F(x)=\frac{3x_1-1}{2}
+\begin{pmatrix}1\\-1
+\end{pmatrix}$ points away from $x^*$ (outward force). HD: $\Phi F(x)=\frac{1-2x_H}{2}
+\begin{pmatrix}1\\-1
+\end{pmatrix}$ points toward $x^*$. RPS: $\ones\T A=0$, so $\Phi F=F$ everywhere; projected payoffs cycle around $x^*$.
+
+\defn{Cone} $K$: $z\in K\Rightarrow\alpha z\in K$ ($\alpha>0$). \defn{Polar} $K^\circ=\{y:y\T z\le0\ \forall z\in K\}$.
+\defn{Tangent cone} $T_C(x)=\mathrm{cl}\{\alpha(y-x):y\in C,\alpha\ge0\}$; \defn{normal cone} $N_C(x)=T_C(x)^\circ$. For a polytope, $T_C(x)$ = feasible directions. For $x\in\mathrm{relint}C$, $N_C(x)=(T C)^\perp$.
+\res{Prop 5.8 (simplex cones):} $T_X(x)=\{z\in T X: z_j\ge0\ \forall j\notin\supp(x)\}$; $N_X(x)=\{v: v_i=\max_kv_k\ \forall i\in\supp(x)\}$; $N_X(x)=\Phi(N_X(x))+\mathrm{span}(\ones)$.
+
+\res{Thm 5.9:} $x\in\NE(F)\iff F(x)\in N_X(x)$, equivalently $(y-x)\T F(x)\le0$ for all $y\in\mathcal X$ (variational inequality). \res{Cor 5.10:} $x\in\NE(F)\iff\Phi F(x)\in\Phi(N_X(x))$. \suppl Remark: $F(x)\in\Phi(N_X(x))$ is not equivalent to NE in general.
+\trap{NE = maximal payoff on the \emph{support}; it is not "every strategy is a best response".}
+
+\textbf{Revision protocols.} \defn{Revision protocol} $\rho:\R^n\times\mathcal X\to\R^{n\times n}_{\ge0}$, $\rho_{ij}(\pi,x)$ = switch rate $i\to j$. Agent-level: alarm clocks with rate $R\ge\max\sum_{j\neq i}\rho_{ij}$; exact protocol if $\sum_j\rho_{ij}=R$.
+\defn{Mean dynamic} (M):
+\[\dot x_i=\underbrace{\sum_jx_j\rho_{ji}(F(x),x)}_{\text{inflow}}-\underbrace{x_i\sum_j\rho_{ij}(F(x),x)}_{\text{outflow}}=:(V_F)_i(x).\]
+\res{Remark 5.14:} for fixed $x$ with arc weights $\rho_{ij}$ and Laplacian $L(x)$: $\dot x=-L(x)\T x$; mass conserved.
+\suppl Mass conservation: $\sum_i\dot x_i=\sum_{i,j}x_j\rho_{ji}-\sum_{i,j}x_i\rho_{ij}=0$ (relabel $i\leftrightarrow j$).
+\defn{Target protocol:} $\rho_{ij}=\tau_j(\pi,x)$; then $\dot x=\lambda(\sigma-x)$ with $\lambda=\sum_j\tau_j$, $\sigma=\tau/\lambda$.
+
+\textbf{Examples (single population, $\bar F=x\T F$, $\hat F_i=F_i-\bar F$).}
+\begin{itemize}[leftmargin=1.2em]
+    \item Imitative: $\rho_{ij}=x_j r_{ij}(\pi,x)$ (pick a random opponent, observe it, copy with rate $r$). Pairwise proportional imitation $\rho_{ij}=x_j[\pi_j-\pi_i]_+$ gives \textbf{replicator}: $\dot x_i=x_i\hat F_i(x)$.
+    \item Logit ($\eta>0$, exact target $\tau_j=\exp(\pi_j/\eta)$): $\dot x_i=\frac{\exp(F_i/\eta)}{\sum_k\exp(F_k/\eta)}-x_i$.
+    \item BNN: $\tau_j=[\hat\pi_j]_+$: $\dot x_i=[\hat F_i]_+-x_i\sum_k[\hat F_k]_+$.
+    \item Smith: $\rho_{ij}=[\pi_j-\pi_i]_+$: $\dot x_i=\sum_jx_j[F_i-F_j]_+-x_i\sum_j[F_j-F_i]_+$.
+\end{itemize}
+
+\defn{Properties.} \res{Thm 5.16:} if $V$ is Lipschitz with $V(x)\in T_X(x)$ for all $x$, solutions from each $\xi\in\mathcal X$ are unique and remain in $\mathcal X$. \res{Thm 5.17:} if $\rho$ is Lipschitz, the mean dynamic satisfies this (since $\ones\T V_F=0$ and $x_i=0\Rightarrow (V_F)_i\ge0$).
+\defn{(PC) positive correlation:} $V_F(x)\neq0\Rightarrow V_F(x)\T F(x)>0$. \defn{(NS) Nash stationarity:} $V_F(x)=0\iff x\in\NE(F)$. \res{Prop 5.19:} (PC) implies every NE is a rest point. \suppl Geometric meaning of (PC): $V_F$ makes an acute angle with $F$ (equivalently with $\Phi F$).
+
+\res{RPS under replicator:} $\frac{d}{dt}\ln(x_Rx_Px_S)=\sum_i\hat F_i=0$, so $x_Rx_Px_S$ is conserved: interior orbits are closed around $x^*$ (neutrally stable, not asymptotically stable).
+
+\defn{Imitative dynamics} (Def 5.20): $\rho_{ij}=x_jr_{ij}$ with $r$ Lipschitz and net imitation rates monotone: $\pi_j\ge\pi_i\iff r_{kj}-r_{jk}\ge r_{ki}-r_{ik}$ for all $k\in\supp(x)$.
+\res{Prop 5.21:} (a) extinction: $x_i=0\Rightarrow\dot x_i=0$; (b) $F_i\ge F_j\iff G_i\ge G_j$ where $\dot x_i=x_iG_i$.
+\res{Thm 5.22:} support invariance (sign of $x_i(t)$ constant). \res{Thm 5.23:} imitative dynamics satisfy (PC). \res{Thm 5.25:} rest points of imitative dynamics $=\RE(F)$.
+\defn{Restricted equilibrium:} $x\in\RE(F)$ iff $F_i(x)=\max_{j\in\supp(x)}F_j(x)$ for all $i\in\supp(x)$. $\NE(F)\subseteq\RE(F)$.
+\trap{Imitative dynamics fail (NS): pure states are rest points even when not NE. Under the replicator, unused strategies stay unused (extinction).}
+\textbf{Example.} Coordination $A=\mathrm{diag}(2,1)$: $F_1-F_2=3x_1-1$, replicator $\dot x_1=x_1(1-x_1)(3x_1-1)$: rest points $0,\tfrac13,1$, all NE; $0,1$ stable, $\tfrac13$ unstable. HD: $\dot x_H=x_H(1-x_H)(1-2x_H)$: rest points $0,\tfrac12,1$; only $\tfrac12$ is NE (pure states are RE, not NE). Smith on HD: only rest point $\tfrac12$.
+
+\defn{Excess payoff dynamics} (Def 5.26): $\dot x=\tau(\hat F(x))-x\,\ones\T\tau(\hat F(x))$ with $\tau$ Lipschitz, nonnegative, acute: $\hat\pi\in\mathrm{int}(\R^n_*)\Rightarrow\tau(\hat\pi)\T\pi>0$ (on average revisers move toward above-average strategies). BNN is an example. \res{Thm 5.27:} with sign preservation $\mathrm{sgn}\,\tau_i(\hat\pi)=\mathrm{sgn}[\hat\pi_i]_+$, excess payoff dynamics satisfy (PC) and (NS).
+\defn{Pairwise comparison} (Def 5.28): $\mathrm{sgn}\,\rho_{ij}(\pi)=\mathrm{sgn}[\pi_j-\pi_i]_+$. \res{Thm 5.29:} satisfy (PC) and (NS). (Smith is an example.)
+\res{Thm 5.30 (hybrid):} if $V_F$ satisfies (PC) and $W_F$ satisfies (PC)+(NS), then $aV_F+bW_F$ ($a,b>0$) satisfies both. Thus adding a little Smith to imitation removes non-Nash rest points.
+
+%==================================================================
+\section{Appendices [M6]}
+\textbf{A. Community detection.} For $\{V_1,V_2\}$ partition with cut $J(V_1,V_2)=\sum_{i\in V_1,j\in V_2}a_{ij}$; for $x\in\{\pm1\}^n$ ($x_i=1$ iff $i\in V_1$): $J(x)=\frac18\sum_{i,j}a_{ij}(x_i-x_j)^2=\frac14x\T Lx$. Relaxing $x\in\{\pm1\}^n$ to $\|y\|_2=1$, $y\perp\ones$ gives $\min y\T Ly=\lambda_2$: the Fiedler vector heuristic.
+\textbf{B. Lagrange duality.} For $\min f(x)$ s.t.\ $g_i(x)\le0$, $h_i(x)=0$ with $L(x,\lambda,\mu)=f+\sum\lambda_ig_i+\sum\mu_ih_i$: dual $d(\lambda,\mu)=\inf_xL$ is concave; weak duality $d\le f^*$ for $\lambda\ge0$. Strong duality $d^*=f^*$ holds for convex problems under Slater's condition ($\exists x$ with $g_i(x)<0$, $Ax=b$).
+
+%==================================================================
+
+\section{Proof sketches from the notes [M1--M5]}
+\textbf{Thm 3.5 (continuous consensus).} Let $0$ be simple and the other eigenvalues of $-L$ have negative real part. Jordan decomposition gives $e^{-Lt}=\sum_\lambda e^{\lambda t}P_\lambda$ (with a nilpotent part vanishing because $0$ is semisimple); as $t\to\infty$ only $P_0$ survives, $e^{-Lt}\to P_0=\ones w\T$. Since $-L\,P_0=0$, $w\T L=0\T$; $w\ge0$ and $\ones\T w=1$ come from the nonnegativity of $e^{-Lt}$ (Thm 3.3).\\
+\textbf{Thm 5.9 (NE $\Leftrightarrow F(x)\in N_X(x)$).} $x$ is NE iff each population's used strategies maximize $F$. For linear $y\mapsto y\T F(x)$, the maximum over $\mathcal X$ is attained exactly when mass sits on maximizers, so NE $\Leftrightarrow (y-x)\T F(x)\le0$ for all $y\in\mathcal X$. The tangent cone is generated by $\{\alpha(y-x)\}$, so this is $(z)\T F(x)\le 0$ on $T_X(x)$, i.e.\ $F(x)\in N_X(x)$.\\
+\textbf{Thm 5.16 (well-posedness).} Extend $V$ to $\bar V(y)=V(\Pi_X y)$ (projection onto $\mathcal X$): $\bar V$ is Lipschitz and bounded, so Picard--Lindel\"of gives global unique solutions. On the boundary $V(x)\in T_X(x)$ prevents exit, so $\mathcal X$ is forward invariant. Gr\"onwall gives $\|x_t(\xi)-x_t(\chi)\|\le\|\xi-\chi\|e^{Kt}$.\\
+\textbf{Thm 5.29 (pairwise comparison satisfies PC and NS).} $V_F\T F=\sum_{i,j}x_i\rho_{ij}(F_j-F_i)=\sum_{i,j}x_i\rho_{ij}[F_j-F_i]_+\ge0$ (relabel, then sign preservation). If $V_F\neq0$ some strategy gains mass, so some term is $>0$: (PC). If $x$ is NE, no used strategy has a better alternative, so $\rho_{ij}=0$ whenever $x_i>0$; then $V_F=0$. Conversely $V_F=0$ forces every term $x_i\rho_{ij}[F_j-F_i]_+=0$, i.e.\ no profitable switch from a used strategy: NE.\\
+\textbf{Thm 5.23 (imitative $\Rightarrow$ PC).} Let $S_+=\{i:V_i>0\}$, $S_-=\{j:V_j<0\}$. Both lie in $\supp(x)$ (extinction). By monotone growth rates $F_i>F_j$ for $i\in S_+$, $j\in S_-$. Since $\ones\T V=0$, $\sum_{S_+}V_k=-\sum_{S_-}V_k>0$, so $V\T F\ge(\min_{S_+}F-\max_{S_-}F)\sum_{S_+}V_k>0$.\\
+\textbf{Thm 4.35 (Nash).} $\prod_i\Delta(\mathcal S_i)$ is nonempty compact convex; $U_i$ is continuous and multilinear, hence quasi-concave in $\sigma_i$; so each mixed BR is nonempty, convex, uhc (Lemma 4.33); $\sigma\mapsto\prod_i\BR_i(\sigma_{-i})$ is uhc with convex values; Kakutani gives a fixed point, an MSNE.\\
+\textbf{Thm 4.40 (potential).} $a^*\in\argmax P$. For each $i$, $u_i(a^*)-u_i(a_i,a_{-i}^*)=P(a^*)-P(a_i,a^*_{-i})\ge0$, so $a^*$ is PSNE.\\
+\textbf{Thm 3.9 (dynamic average consensus, outline).} $\ones\T\dot x=\ones\T\dot u$ (weight balance), giving $\ones\T(x-u)=0$. The error $e=x-u_{\rm avg}\ones$ lies in $\ones^\perp$, where $\dot e=-Le+(I-\frac1N\ones\ones\T)\dot u$ on the disagreement subspace; on $\ones^\perp$ the symmetric part $\tfrac12(L+L\T)$ has smallest eigenvalue $\hat\lambda_2>0$, which gives the asymptotic bound $\gamma(\infty)/\hat\lambda_2$.\\
+\textbf{Thm 2.5 (direction).} $A$ convergent $\Rightarrow$ $\rho<1$: an eigenvector $v$ with $|\lambda|\ge1$ would give $A^kv=\lambda^kv\not\to0$. Converse: Jordan form, $J^k\to0$ iff all $|\lambda|<1$.\\
+\textbf{Prop 5.21(b) (growth rates).} Suppose $F_i<F_j$. Then by monotonicity $r_{ki}-r_{ik}\le r_{kj}-r_{jk}$ for all $k\in\supp$, with strict inequality for some $k^*\in\supp$ (otherwise $F_j\le F_i$). So $G_i-G_j=\sum_k x_k[(r_{ki}-r_{ik})-(r_{kj}-r_{jk})]<0$.
+
+\section{Worked examples [M1--M5]}
+\textbf{W1 (consensus limit).} $A=
+\begin{pmatrix}\tfrac12&\tfrac12&0\\\tfrac13&\tfrac13&\tfrac13\\0&\tfrac12&\tfrac12
+\end{pmatrix}$ (path $1$--$2$--$3$, self-weights). Row stochastic, irreducible, aperiodic (self-loops) $\Rightarrow$ Thm 3.1 applies. Solve $\omega\T A=\omega\T$: column 1 gives $\tfrac12\omega_1+\tfrac13\omega_2=\omega_1\Rightarrow\omega_2=\tfrac32\omega_1$; column 3 gives $\omega_2=\tfrac32\omega_3$. Normalize: $\omega=(\tfrac27,\tfrac37,\tfrac27)$. For $x(0)=(0,6,12)$: limit $=\tfrac37\cdot6+\tfrac27\cdot12=6=\omega\T x(0)$. Here the column sums of $A$ are not all $1$, so $A$ is not doubly stochastic and the limit must use $\omega$, not $\avg$.\\
+\textbf{W2 (two-agent).} $A=
+\begin{pmatrix}a&1-a\\1-b&b
+\end{pmatrix}$, $a,b\in(0,1)$: $\omega\propto(1-b,\,1-a)$, so $\omega=\frac{(1-b,\,1-a)}{2-a-b}$.\\
+\textbf{W3 (two sinks).} $C(G)$ with two sink SCCs $\Rightarrow$ eigenvalue $1$ has multiplicity $2$; the limit has two clusters, each with its own $\omega^p$; no single consensus. Node with paths to both sinks gets a convex combination (Thm 3.2).\\
+\textbf{W4 (Laplacian $P_3$).} Unweighted path $1$--$2$--$3$: $L=
+\begin{pmatrix}1&-1&0\\-1&2&-1\\0&-1&1
+\end{pmatrix}$, eigenvalues $0,1,3$; $\lambda_2=1>0$ (connected). $(1,0,-1)$ is an eigenvector for $\lambda=1$ and $\perp\ones$. Removing edge $\{2,3\}$ gives components $\{1,2\},\{3\}$ and $\lambda_2=0$.\\
+\textbf{W5 (Gershgorin).} $A=
+\begin{pmatrix}.5&.3&.1\\.2&.6&.1\\.1&.2&.5
+\end{pmatrix}$: discs centred $.5,.6,.5$ with radii $.4,.3,.3$; eigenvalues $0.879,\,0.300,\,0.421$, all inside the union. $\rho(A)=0.879<1\Rightarrow$ convergent.\\
+\textbf{W6 (game with no strict dominance).} $
+\begin{pmatrix}(3,1)&(0,0)&(1,2)\\(2,1)&(2,2)&(0,0)\\(0,0)&(1,1)&(4,1)
+\end{pmatrix}$ (rows $T,M,B$; columns $L,C,R$). No strictly dominated row or column (check every pair). PSNE: $(M,C)$: in column $C$, $u_1=0,2,1$ for $T,M,B$, so $M$ is best; in row $M$, $u_2=1,2,0$ for $L,C,R$, so $C$ is best. $(B,R)$: in column $R$, $u_1=1,0,4$, so $B$ is best; in row $B$, $u_2=0,1,1$, so $R$ is a (weak) best response, as $u_2=1$ is the row maximum. Pure values for P1: $\underline v_1=\max_i\min_ju_1=0$, $\overline v_1=\min_j\max_iu_1=\min(3,2,4)=2$; both PSNE give $u_1\ge\overline v_1$, as Prop 4.11 requires.\\
+\textbf{W7 (population: from protocol to dynamic).} $\rho_{ij}=x_j[\pi_j-\pi_i]_+$, $\pi=F(x)$. Then $\dot x_i=\sum_jx_jx_i[F_i-F_j]_+-x_i\sum_jx_j[F_j-F_i]_+=x_i\sum_jx_j(F_i-F_j)=x_i(F_i-\bar F)$ (using $[a]_+-[-a]_+=a$). Replicator, (R).\\
+\textbf{W8 (population: stability vs NE).} $F_1=3x_1$, $F_2=1$, replicator $\dot x_1=x_1(1-x_1)(3x_1-1)$. NE $=\{0,\tfrac13,1\}$; the interior NE $\tfrac13$ is unstable. An NE is always a rest point, but not necessarily stable.
+
+%==================================================================
+\section{Problem-solving procedures [M1--M5]}
+\textbf{Graph / Laplacian problems.} (1) Write $A$ (weights, arcs $i\to j$ means $A_{ij}>0$); (2) compute $D_{\rm out}=\diag(A\ones)$, $D_{\rm in}=\diag(A\T\ones)$; (3) $L=D_{\rm out}-A$; check $L\ones=0$; (4) classify: undirected ($A=A\T$)? weight-balanced ($D_{\rm out}=D_{\rm in}$)? strongly connected (Thm 1.3, or $\sum_kA^k>0$)? aperiodic (cycle lengths, Thm 1.6)? (5) use the spectral facts: $\mathrm{rank}L=n-1$ iff globally reachable node; for symmetric $L$, multiplicity of $0$ = components and $\lambda_2$ by Cor 1.19.
+
+\textbf{Consensus problems.} (1) Discrete ($x(k+1)=Ax$, needs $A$ row stochastic) or continuous ($\dot x=-Lx$, needs $L$ Laplacian)? (2) Directed or undirected? (3) Check stochasticity or zero row sums; (4) find sinks of $C(G)$: $n_s=1$ and globally reachable $\Rightarrow$ consensus; $n_s\ge2\Rightarrow$ clusters; (5) check aperiodicity of sink SCCs for discrete time; (6) limit $=(\omega\T x(0))\ones$, $\omega$ from $\omega\T A=\omega\T$ (or $w\T L=0\T$); if weight-balanced (or doubly stochastic), $\omega=\ones/n$ and the limit is the average; otherwise a weighted average.
+
+\textbf{Game problems.} (1) Payoff table; (2) mark best responses in each column (for P1) and each row (for P2); (3) strictly dominated actions (for each pair, all columns) and iterated elimination; (4) PSNE = cells where both are best responses; (5) MSNE for $2\times2$ or on a candidate support: make opponent indifferent over the support (Thm 4.20); (6) check off-support actions are not better; (7) for zero-sum games, compute $\underline v,\overline v$ (Prop 4.23); saddle $\iff$ $\underline v=\overline v$; otherwise use the minimax value.
+
+\textbf{Population-game problems.} (1) State $x$, strategy set $\mathcal S$, mass $m$; (2) payoffs $F(x)$ (for symmetric matrix game $F=Ax$); (3) NE: candidate supports, equal and maximal payoffs on the support (Def 5.1 / Def 5.24 for RE); (4) if asked for dynamics: write $\rho_{ij}$, then (M): inflow minus outflow; simplify with $\hat F_i=F_i-\bar F$; (5) rest points $V_F(x)=0$; (6) (PC): compute $V_F\T F$ and check its sign; (7) stability: linearize or use phase line sign of $\dot x$; (8) NE is a rest point under (PC); rest points need not be NE for imitative dynamics.
+
+\textbf{Potential games.} Find $P$ with $u_i(a_i,a_{-i})-u_i(a_i',a_{-i})=P(a)-P(a_i',a_{-i})$; PSNE = maximizer of $P$.
+
+\section{Proof templates [M1--M5]}
+\textbf{T1 (convergence via Jordan form).} Write $A=TJT^{-1}$; $A^k=TJ^kT^{-1}$; $J^k$ has blocks with entries $\binom{k}{r}\lambda^{k-r}$; so $A^k$ converges iff $\rho<1$, or $\lambda=1$ semisimple and all others inside. Conclude with Thm 2.5 / 3.1.\\
+\textbf{T2 (nonnegative matrices).} Use Lemma 1.7 (Collatz--Wielandt) with a test vector $x=\ones$: $\min(A\ones)\le\rho(A)\le\max(A\ones)$. For irreducibility use $\sum_kA^k>0$ and Lemma 1.4.\\
+\textbf{T3 (Schur stability, Lyapunov).} If $\rho(M)<1$ choose $Q\succ0$, solve $M\T LM-L=-Q$ with $L\succ0$; then $V(x)=x\T Lx$ decreases geometrically: $V(k+1)\le cV(k)$, $c=1-\lambda_{\min}(Q)/\lambda_{\max}(L)$.\\
+\textbf{T4 (condensation argument).} Group nodes by SCC; sink SCCs are closed (no outflow), so each has its own consensus; upstream nodes are driven by sinks via $(I-A_{qq})^{-1}$ with $\rho(A_{qq})<1$ (Thm 3.2).\\
+\textbf{T5 (NE existence).} Compact convex $\mathcal S_i$, continuous $u_i$, quasi-concave in own action $\Rightarrow$ $\BR$ nonempty, convex, closed graph (Lemma 4.33); Kakutani gives a fixed point $=$ PSNE. For mixed NE, $U_i$ is multilinear so the mixed BR is convex, closed, nonempty $\Rightarrow$ Nash.\\
+\textbf{T6 (potential argument).} $P$ exact potential; any improving switch increases $P$; $P$ takes finitely many values $\Rightarrow$ finite termination; maximizer of $P$ is PSNE.\\
+\textbf{T7 (PC for a dynamic).} $\dot x_i=\sum_jx_j\rho_{ji}-x_i\sum_j\rho_{ij}$; then $V\T F=\sum_{i,j}x_i\rho_{ij}(F_j-F_i)$ (relabel); with sign preservation each term is $\ge0$, and $=0$ only if no profitable switch is taken from a used strategy $\Rightarrow$ (PC) and (NS).\\
+\textbf{T8 (mass conservation).} $\ones\T V_F=\sum_{i,j}x_j\rho_{ji}-\sum_{i,j}x_i\rho_{ij}=0$.\\
+\textbf{T9 (averages preserved).} $\ones\T\dot x=\ones\T(-Lx)=0$ when $\ones\T L=0$; hence $\ones\T x(t)$ is constant (Thm 3.5, weight-balanced case).
+
+\section{Summary tables [M1--M5]}
+\begin{center}
+    \begin{tabular}{@{}p{2.6cm}p{2.6cm}p{2.0cm}@{}}
+        \toprule
+        Result & Needs & Gives\\ \midrule
+        Thm 3.1 (discrete consensus) & row stoch., globally reachable node, aperiodic sinks & $A^k\to\ones\omega\T$\\
+        Thm 3.5 (continuous) & Laplacian, globally reachable node & $e^{-Lt}\to\ones w\T$\\
+        average consensus & weight-balanced or doubly stoch.\ & limit $=\avg(x(0))$\\
+        Thm 3.9 (dyn.\ avg.) & strong conn., weight-balanced, bounded $\dot u$ & bounded tracking error\\
+        Thm 3.10 (dist.\ opt.) & convex $f_i$, bounded subgrads, step sizes & $x_i\to X^*$\\
+        Thm 2.9 (PF) & $A\ge0$ (irreducible / primitive) & $\rho$ eigenvalue, positive eigenvectors\\
+        Thm 4.35 (Nash) & finite game & MSNE\\
+        Thm 4.40 (potential) & exact potential, finite & PSNE\\
+        Thm 5.2 (pop.\ NE) & continuous, finite strategies & NE exists\\
+        Thm 5.23, 5.27, 5.29 & imitative / excess payoff / pairwise & (PC) (and (NS) except imitative)\\
+        \bottomrule
+    \end{tabular}
+\end{center}
+\begin{center}
+    \begin{tabular}{@{}p{2.6cm}p{2.6cm}p{2.0cm}@{}}
+        \toprule
+        Concept & Condition & Note\\ \midrule
+        PSNE & $a_i^*\in\BR_i(a_{-i}^*)$ $\forall i$ & may not exist\\
+        MSNE & equal payoffs on support, $\ge$ off support & always exists\\
+        Dominant-str.\ eq. & each plays a dominant action & $\Rightarrow$ NE\\
+        Saddle point & PSNE of zero-sum game & iff $\underline v=\overline v$\\
+        NE of pop.\ game & $x_i>0\Rightarrow i\in\argmax F$ & support condition\\
+        RE & same, max over support only & $\supseteq$ NE\\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+\textbf{W9 (game, prisoner's dilemma and strict dominance).} $
+\begin{pmatrix}(3,3)&(0,5)\\(5,0)&(1,1)
+\end{pmatrix}$: $D$ gives $5>3$ against $C$ and $1>0$ against $D$, so $D$ is strictly dominant for both; $(D,D)$ is a dominant-strategy equilibrium, hence NE (Prop 4.8), although $(C,C)$ is better for both.\\
+\textbf{W10 (Bayesian pricing, Selten form).} Types of $C_1$: $\{x_1\}$; of $C_2$: $\{x_2,y_2\}$, with $p_1(x_2\mid x_1)=0.6$, $p_1(y_2\mid x_1)=0.4$. $U_{x_1}(a_1)=0.6u_1(x_1,x_2,a_1,a_2)+0.4u_1(x_1,y_2,a_1,b_2)$. Using the two tables from the notes, $U_{x_1}(a_1,a_2,b_2)=0.6$ vs $U_{x_1}(b_1,a_2,b_2)=0.4$; type $x_2$ prefers $a_2$ to $b_2$ against $a_1$ ($2>1$); type $y_2$ prefers $b_2$ against $a_1$ ($4>3$). So $(a_1,a_2,b_2)$ is a PSBNE: $s_2(x_2)=a_2$, $s_2(y_2)=b_2$.\\
+\textbf{W11 (Brouwer / Kakutani sanity check).} $f(x)=x^2$ on $[0,1]$ has fixed points $0$ and $1$; the mixed-strategy BR map of a game is a correspondence and Kakutani guarantees a fixed point even when no PSNE exists (matching pennies).\\
+\textbf{W12 (potential game, two routes).} Two players each pick one of two resources $\{1,2\}$; $c_k(n)=n$. Congestion game $\Rightarrow$ exact potential $P(a)=-\sum_r\sum_{j=1}^{n_r(a)}j$. Profile with both on resource 1 has $P=-3$; both split has $P=-2$; so the maximizer of $P$ (split) is PSNE, consistent with Thm 4.40.\\
+\textbf{W13 (Perron--Frobenius, primitive).} $A=
+\begin{pmatrix}\tfrac12&\tfrac12\\\tfrac14&\tfrac34
+\end{pmatrix}$ (all entries positive, so primitive). Left eigenvector for $1$: $\omega\propto(1,2)$, i.e.\ $\omega=(\tfrac13,\tfrac23)$. Thm 2.12: $A^k\to\ones\omega\T$. \suppl[the notes' form $vw\T$ with $v=\ones$, $w=\omega$].\\
+\textbf{W14 (distributed optimisation, scalar).} $\min_{x\in\R}(x-1)^2+(x+1)^2=\min 2x^2+2$, $x^*=0$, $f^*=2$. With $w_{ij}=\tfrac12$ on the complete graph, each step averages then takes a gradient step: $y=\tfrac{x_1+x_2}2$, $x_1^+=y-2\alpha(y-1)$, $x_2^+=y-2\alpha(y+1)$. Both iterates approach $0$ when $\alpha_k\to0$, $\sum\alpha_k=\infty$ (Thm 3.10). \suppl
+\textbf{W15 (Hawk--Dove, Smith vs replicator).} Replicator: $\dot x_H=x_H(1-x_H)(1-2x_H)$; Smith: $\dot x_H=(1-x_H)[1-2x_H]_+-x_H[2x_H-1]_+$. Only $x_H=\tfrac12$ is a rest point under Smith; the pure states are not rest points there, so Smith satisfies (NS) while replicator does not.
+
+\section{Population dynamics comparison [M5]}
+\begin{center}
+    \begin{tabular}{@{}p{2.0cm}p{3.0cm}p{1.6cm}@{}}
+        \toprule
+        Protocol & Dynamic (single pop.) & (PC),(NS)\\ \midrule
+        pairwise prop.\ imitation & $\dot x_i=x_i\hat F_i$ (replicator) & (PC), not (NS)\\
+        Smith & $\dot x_i=\sum_jx_j[F_i-F_j]_+-x_i\sum_j[F_j-F_i]_+$ & both\\
+        BNN & $\dot x_i=[\hat F_i]_+-x_i\sum_k[\hat F_k]_+$ & both\\
+        logit ($\eta$) & $\dot x_i=\frac{e^{F_i/\eta}}{\sum_ke^{F_k/\eta}}-x_i$ & not stated in notes\\
+        hybrid $aV+bW$ & linear in $\rho$ & both if $W$ has both\\
+        \bottomrule
+    \end{tabular}
+\end{center}
+\suppl Logit rest points satisfy $x_i\propto e^{F_i/\eta}$ and are interior, so for $\eta>0$ they are not NE (every strategy in use gets positive mass). The notes do not claim (PC)/(NS) for logit.
+
+\section{Appendix: Lagrangian example [M6]}
+\suppl For $\min x^2$ s.t.\ $1-x\le0$: $L=x^2+\lambda(1-x)$, $d(\lambda)=\inf_xL=\lambda-\lambda^2/4$ (at $x=\lambda/2$), $\lambda\ge0$; maximizing gives $\lambda^*=2$, $d^*=1=f^*$ at $x^*=1$: strong duality, Slater holds (strictly feasible $x=2$).
+
+\section{Glossary (quick lookup) [M1--M5]}
+\begin{itemize}[leftmargin=1.2em]
+    \item \defn{Arc / edge}: ordered pair (digraph) / unordered pair (graph).
+    \item \defn{Globally reachable node}: every other node has a directed path to it.
+    \item \defn{Sink (of $G$)}: out-degree $0$; \defn{sink SCC}: SCC with no outgoing arc in $C(G)$.
+    \item \defn{Periodic}: strongly connected with a common divisor $k>1$ of all cycle lengths.
+    \item \defn{Weight-balanced}: $d_{\rm out}(i)=d_{\rm in}(i)$ for all $i$.
+    \item \defn{Irreducible}: $\sum_{k<n}A^k>0$ (equiv.\ strongly connected). \defn{Primitive}: some $A^k>0$.
+    \item \defn{Semi-convergent}: $\lim A^k$ exists. \defn{Convergent}: $A^k\to0$ ($\rho<1$).
+    \item \defn{Semisimple}: algebraic $=$ geometric multiplicity.
+    \item \defn{Dominant eigenvalue}: $\lambda=\rho(A)$, simple and strictly dominant.
+    \item \defn{Algebraic connectivity}: $\lambda_2(L)$ for symmetric $L$; $>0$ iff connected.
+    \item \defn{Consensus value}: $\omega\T x(0)$ (average if weight-balanced / doubly stochastic).
+    \item \defn{Dominant (strict) strategy}: best against every $a_{-i}$.
+    \item \defn{BR}: best-response set. \defn{PSNE / MSNE}: pure / mixed Nash equilibrium.
+    \item \defn{Maxmin / minmax}: $\underline v_i=\max\min$, $\overline v_i=\min\max$.
+    \item \defn{Saddle point}: $a_{ij}\ge a_{kj}$, $a_{ij}\le a_{i\ell}$; PSNE of zero-sum game.
+    \item \defn{Exact potential}: $P$ tracks every unilateral payoff difference.
+    \item \defn{Type / consistent beliefs}: type $\theta_i$; beliefs are conditionals of a common prior.
+    \item \defn{Selten form}: one agent per (player, type) in a Bayesian game.
+    \item \defn{Population NE}: $x_i>0\Rightarrow i$ maximizes $F$ (support condition).
+    \item \defn{RE}: NE of the game restricted to the support.
+    \item \defn{Revision protocol}: $\rho_{ij}(\pi,x)$; \defn{mean dynamic}: inflow minus outflow.
+    \item \defn{(PC)}: $V_F\T F>0$ whenever $V_F\neq0$. \defn{(NS)}: $V_F=0\iff$ NE.
+    \item \defn{Imitative}: $\rho_{ij}=x_jr_{ij}$; \defn{excess payoff}: $\rho_{ij}=\tau_j(\hat\pi)$; \defn{pairwise comparison}: $\mathrm{sgn}\rho_{ij}=\mathrm{sgn}[\pi_j-\pi_i]_+$.
+    \item \defn{Tangent / normal cone}: $T_X(x)$ feasible directions; $N_X(x)=T_X(x)^\circ$.
+    \item \defn{Fiedler vector}: eigenvector of $\lambda_2$.
+\end{itemize}
+
+\section{Traps [M1--M5]}
+\begin{itemize}[leftmargin=1.2em]
+    \item $\rho(A)<1\iff A^k\to0$; row sums $<1$ alone do not determine $\rho$ unless checked by a norm.
+    \item Irreducible $\neq$ primitive: a directed cycle is irreducible but not primitive (oscillates).
+    \item Consensus needs a globally reachable node, not strong connectivity; for $A^k$ convergence also aperiodic sinks.
+    \item Row vs column stochastic: row stochastic $\Rightarrow$ $A\ones=\ones$ and consensus limit is $\omega\T x(0)$; column stochastic has $\ones\T A=\ones\T$ (sum conserved, not the limit).
+    \item Adjacency orientation: $A_{ij}>0$ means arc $(i,j)$. In the notes' update $x_i(k+1)=\sum_jA_{ij}x_j(k)$, agent $i$ uses values from $j\in\Nout(i)$; the Laplacian $(Lx)_i=\sum_{j\in\Nout(i)}A_{ij}(x_i-x_j)$ uses the same convention. Do not swap $A$ and $A\T$.
+    \item Average vs weighted consensus: the average needs weight balance; the general limit is $\omega\T x(0)$.
+    \item Weakly dominant $\neq$ strictly dominant; only strict dominance gives a unique BR.
+    \item PSNE $\subseteq$ MSNE (degenerate); an MSNE can have full support and no PSNE.
+    \item $\underline v_i\le\overline v_i$ always; PSNE $\Rightarrow u_i\ge\overline v_i$ (necessary, not sufficient).
+    \item $L$ not symmetric in general; $\lambda_2$ only for symmetric $L$.
+    \item NE of population games: maximal payoff on the \emph{support}, not on all strategies.
+    \item Imitative dynamics fail (NS): pure states are rest points though not NE; unused strategies stay unused (extinction); replicator, imitative, and (PC) are different properties.
+    \item Dynamic average consensus: without $\dot u$ or PI, there is steady-state error; the gain bound involves $\hat\lambda_2=\lambda_2(\tfrac{L+L\T}2)$, not $\lambda_2(L)$.
+\end{itemize}
+
+\end{document}

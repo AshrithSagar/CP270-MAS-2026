@@ -1,48 +1,581 @@
-\documentclass[12pt]{article}
+\documentclass[12pt,a4paper]{article}
+\usepackage[a4paper,top=1.5cm,bottom=1.3cm,left=1.2cm,right=1.2cm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools,multicol,enumitem,fancyhdr,xcolor,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[T1]{fontenc}
 
-\usepackage[utf8]{inputenc}
-\usepackage{latexsym, amsfonts, amssymb, amsthm, amsmath}
-\usepackage{enumitem, geometry, graphicx, fancybox, hyperref, footmisc}
-\usepackage{booktabs, multirow}
-\usepackage[inkscapelatex=false]{svg}
-\usepackage{listings, xcolor, cancel, dsfont, mathcommand}
+\newcommand{\myname}{Ashrith Sagar Yedlapalli}
 
-\hypersetup{
-    colorlinks=true,
-    linkcolor=,
-    urlcolor=,
-}
-\geometry{
-    left=1in,
-    right=1in,
-    top=1in,
-    bottom=1in
-}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\myname}
+\fancyhead[R]{\small MAS exam notes}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
 
-\input{../../../TeX/macros.tex}
+\setlength{\columnsep}{0.45cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1.5pt}
+\setlist{nosep,leftmargin=*,topsep=1pt}
+\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
+
+\definecolor{Myblue}{RGB}{0,60,120}
+\definecolor{lightblue}{RGB}{195,233,250}
+\definecolor{Myred}{RGB}{190,20,20}
+\definecolor{Mygreen}{RGB}{0,130,60}
+\newcommand{\hd}[1]{\par\vspace{3pt}\noindent{\color{Myblue}\textbf{#1}}\par\nopagebreak}
+\newcommand{\sub}[1]{\par\noindent\textit{#1.}\ }
+\DeclareMathOperator{\spec}{spec}
+\DeclareMathOperator*{\argmax}{argmax}
+\DeclareMathOperator*{\argmin}{argmin}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\BR}{\mathrm{BR}}
+\newcommand{\NE}{\mathrm{NE}}
+\newcommand{\figcap}[1]{\par{\small\itshape #1}\par}
 
 \begin{document}
+\sloppy
+\begin{multicols}{2}
+    \raggedcolumns{}
 
-\begin{center}
-    \doublebox{
-        \begin{minipage}{0.95\textwidth}
-            \centering
-            \textbf{Course:} CP 270: Multi-Agent Systems, Control and Learning\\
-            \textbf{Test:} MidTerm\\
-            \textbf{Student Name:} Ashrith Sagar Yedlapalli\\
-            \textbf{Due Date:} 31st October 2026
-        \end{minipage}
-    }
-\end{center}
+    \begin{center}\textbf{\large Multi-Agent Systems, Control and Learning --- Exam Sheet}
+    \end{center}
 
-\renewcommand{\baselinestretch}{1.5}
-\newtheorem{lemma}{Lemma}
-\newtheorem{definition}{Definition}
-\newtheorem{theorem}{Theorem}
-\input{sections/sheet.tex}
+    %=====================================================================
+    \hd{1. Graphs and digraphs}
+    Undirected $G=(V,E)$: $E$ = unordered pairs; degree = number of neighbours. Digraph $G=(V,E)$: $E$ = ordered pairs; $(i,j)$ is an arc $i\to j$, so $(i,j)\ne(j,i)$. Self-loop $=(v,v)$. $\mathcal N^{\rm in}_i$, $\mathcal N^{\rm out}_i$ = in-/out-neighbours. Weighted graph: $A_{ij}>0$ iff arc $(i,j)$ exists; $d_{\rm out}(i)=\sum_{j} A_{ij}$.
+    \begin{itemize}
+        \item \textbf{Walk/path}: sequence of arcs; path has distinct nodes. \textbf{Cycle}: closed walk.
+        \item \textbf{Strongly connected}: a directed path between every ordered pair. \textbf{Weakly connected}: undirected version connected.
+        \item \textbf{Globally reachable node}: $j$ such that every other node reaches $j$ by a directed path. \textbf{Directed spanning tree}: a root reaching all nodes.
+        \item \textbf{Periodic / aperiodic}: strongly connected $G$ is periodic if some $k>1$ divides every cycle length (period $=$ largest such $k$). Aperiodic otherwise.
+        \item \textbf{Condensation} $C(G)$: contract each strongly connected component (SCC) to a node. $C(G)$ is acyclic. $G$ weakly connected $\iff C(G)$ weakly connected. $G$ has a globally reachable node $\iff C(G)$ does. \textbf{Sink} of $C(G)$: SCC with no outgoing arc.
+        \item \textbf{Weight-balanced}: $\sum_{j} A_{ij}=\sum_{j} A_{ji}$ for all $i$ (out-weight = in-weight).
+    \end{itemize}
 
-% \newpage
-% \bibliographystyle{IEEEtran}
-% \bibliography{sections/references}
+    \begin{center}
+        \resizebox{\columnwidth}{!}{
+            \begin{tikzpicture}[>=Stealth, every node/.style={circle,draw,inner sep=1.2pt,minimum size=5mm,font=\scriptsize}, scale=0.8]
+                % (a) directed 3-cycle: periodic
+                \node (a1) at (0,1) {1}; \node (a2) at (0.87,-0.5) {2}; \node (a3) at (-0.87,-0.5) {3};
+                \draw[->,thick] (a1) -- (a2); \draw[->,thick] (a2) -- (a3); \draw[->,thick] (a3) -- (a1);
+                \node[draw=none,font=\scriptsize] at (0,-1.4) {(a) period 3};
+                % (b) 3-cycle + chord: aperiodic
+                \begin{scope}[xshift=3.2cm]
+                    \node (b1) at (0,1) {1}; \node (b2) at (0.87,-0.5) {2}; \node (b3) at (-0.87,-0.5) {3};
+                    \draw[->,thick] (b1) -- (b2); \draw[->,thick] (b2) -- (b3); \draw[->,thick] (b3) -- (b1);
+                    \draw[->,thick] (b3) to[bend left=20] (b2);
+                    \node[draw=none,font=\scriptsize] at (0,-1.4) {(b) aperiodic};
+                \end{scope}
+                % (c) condensation with one sink
+                \begin{scope}[xshift=7.2cm]
+                    \node (c1) at (0,1) {1}; \node (c2) at (0,0) {2}; \node (c3) at (1.6,0.5) {3}; \node (c4) at (2.6,0.5) {4};
+                    \draw[->,thick] (c1) to[bend left=15] (c2); \draw[->,thick] (c2) to[bend left=15] (c1);
+                    \draw[->,thick] (c2) -- (c3); \draw[->,thick] (c3) to[bend left=20] (c4); \draw[->,thick] (c4) to[bend left=20] (c3);
+                    \node[draw=none,font=\scriptsize] at (1.3,-1.0) {(c) sink $\{3,4\}$};
+                \end{scope}
+        \end{tikzpicture}}
+    \end{center}
+    \figcap{Left/middle: periodicity. Right: node 1 is globally reachable; $\{3,4\}$ is the unique sink, so consensus is driven by that sink.}
 
+    %=====================================================================
+    \hd{2. Adjacency matrices and paths}
+    $(B^k)_{ij}$ counts directed walks of length $k$ from $i$ to $j$. $(A^k)_{ij}>0\iff$ a walk of length $k$ from $i$ to $j$ exists.
+    \begin{itemize}
+        \item \textbf{Irreducible} $\iff\sum_{k=0}^{n-1}A^k>0\iff G$ strongly connected.
+        \item \textbf{Primitive} $\iff\exists k:A^k>0\iff G$ strongly connected and aperiodic. If every node has a self-loop, $A$ primitive $\iff A^{n-1}>0$.
+        \item Node $j$ globally reachable $\iff$ column $j$ of $\sum_{k=0}^{n-1}A^k$ is positive.
+        \item A directed cycle is irreducible but not primitive: $A^k$ is never positive.
+    \end{itemize}
+
+    %=====================================================================
+    \hd{3. Spectral facts}
+    \begin{itemize}
+        \item \textbf{Spectral radius} $\rho(A)=\max\{|\lambda|:\lambda\in\spec(A)\}$.
+        \item $A$ \textbf{convergent} (Schur stable, $A^k\to0$) $\iff\rho(A)<1$.
+        \item $A$ \textbf{semi-convergent}: $\lim_kA^k$ exists. Equivalent (for stochastic matrices): all eigenvalues with $|\lambda|=1$ are semisimple.
+        \item \textbf{Jordan form} $J=TAT^{-1}$, block diagonal. $A$ semi-convergent/convergent iff every Jordan block is.
+        \item \textbf{Gershgorin}: $\spec(A)\subseteq\bigcup_i\{z:|z-A_{ii}|\le\sum_{j\ne i}|A_{ij}|\}$.
+        \item \textbf{Row-stochastic} $A$ ($A\ge0$, $A\1=\1$): $1\in\spec(A)$, $\rho(A)=1$, $|\lambda|\le1$ for all $\lambda$.
+        \item \textbf{Bounds} for $A\ge0$: $\min(A\1)\le\rho(A)\le\max(A\1)$. Monotone: $0\le A\le A'\Rightarrow\rho(A)\le\rho(A')$, strictly if $A'$ irreducible and $A\ne A'$.
+        \item \textbf{Perron--Frobenius} ($A\ge0$): $\rho(A)$ is an eigenvalue with nonnegative left and right eigenvectors. If $A$ irreducible: $\rho(A)$ is simple with positive eigenvectors. If $A$ is row-stochastic, irreducible and periodic with period $d$: $\spec(A)$ contains all $d$-th roots of unity, and every other eigenvalue has modulus $<1$.
+        \item \textbf{Dominant eigenvalue}: if $\lambda=\rho(A)$ is simple and strictly dominant, $(A/\lambda)^k\to vw^\top$ with $v,w\ge0$, $v^\top w=1$.
+        \item \textbf{Steady state}: if $\rho(M)<1$ and $u(k)\to u_\infty$, then $x(k+1)=Mx(k)+Lu(k)$ has $x(k)\to(I-M)^{-1}Lu_\infty$.
+    \end{itemize}
+
+    %=====================================================================
+
+    \begin{center}
+        \resizebox{\columnwidth}{!}{
+            \begin{tikzpicture}[scale=2.0, >=Stealth]
+                \draw[->] (-1.2,0) -- (1.3,0) node[right] {\scriptsize Re};
+                \draw[->] (0,-1.1) -- (0,1.1) node[above] {\scriptsize Im};
+                \draw[dashed,gray] (0,0) circle (1cm);
+                \fill[Myblue,opacity=0.15] (0.5,0) circle (0.4cm);
+                \fill[Mygreen,opacity=0.15] (0.6,0) circle (0.3cm);
+                \fill[Myred,opacity=0.15] (0.5,0) circle (0.3cm);
+                \draw[Myblue,thick] (0.5,0) circle (0.4cm);
+                \draw[Mygreen,thick] (0.6,0) circle (0.3cm);
+                \draw[Myred,thick,dashed] (0.5,0) circle (0.3cm);
+                \foreach \x in {0.879,0.300,0.421} \fill[black] (\x,0) circle (0.9pt);
+                \node[font=\scriptsize,above] at (0.879,0) {$\lambda_1$};
+                \node[font=\scriptsize,below] at (0.3,0) {$\lambda_2$};
+                \node[font=\scriptsize,above right] at (0.421,0) {$\lambda_3$};
+        \end{tikzpicture}}
+    \end{center}
+    \figcap{Gershgorin discs for $A=
+        \begin{psmallmatrix}.5&.3&.1\\.2&.6&.1\\.1&.2&.5
+    \end{psmallmatrix}$: centres $0.5,0.6,0.5$, radii $0.4,0.3,0.3$. All eigenvalues lie in the union of the discs (black dots: $0.879,\,0.300,\,0.421$). Row sums are $\le1$, so the unit circle contains all discs, consistent with $\rho(A)\le1$ (here $\rho(A)=0.879$, and $A$ is convergent since $\rho<1$).}
+
+    \hd{4. Laplacians}
+    Weighted digraph: $L=D_{\rm out}-A$, $L_{ii}=\sum_{h\ne i}A_{ih}$, $L_{ij}=-A_{ij}$. Equivalently $(Lx)_i=\sum_{j} A_{ij}(x_i-x_j)$. Properties: $L\1=0$; off-diagonals $\le0$; diagonal $\ge0$; $L$ is not symmetric in general. $\exp(-L)$ is row-stochastic with $\exp(-L)\1=\1$. $\1^\top L=0$ iff $G$ is weight-balanced.
+    \begin{itemize}
+        \item \textbf{Undirected graphs}: $L=L^\top$ and $\lambda_1=0$. \textbf{Algebraic connectivity} $\lambda_2(L)=\min\{x^\top Lx:\|x\|=1,\ x\perp\1\}$. $\lambda_2>0\iff$ connected. Multiplicity of $0$ = number of connected components. $A\le A'\Rightarrow\lambda_2\le\lambda_2'$.
+        \item A digraph with a globally reachable node: eigenvalue $0$ of $L$ is simple and all others have $\mathrm{Re}>0$.
+    \end{itemize}
+
+    %=====================================================================
+
+    \begin{center}
+        \resizebox{\columnwidth}{!}{
+            \begin{tikzpicture}[every node/.style={circle,draw,minimum size=4.5mm,inner sep=0pt,font=\tiny}, scale=0.8]
+                % path P4
+                \node (p1) at (0,0) {}; \node (p2) at (0.8,0) {}; \node (p3) at (1.6,0) {}; \node (p4) at (2.4,0) {};
+                \draw (p1)--(p2)--(p3)--(p4);
+                \node[draw=none] at (1.2,-0.7) {\scriptsize path $P_4$};
+                % cycle C5
+                \begin{scope}[xshift=3.6cm]
+                    \foreach \a in {0,1,2,3,4} \node (c\a) at (90+72*\a:0.6) {};
+                    \foreach \a/\b in {0/1,1/2,2/3,3/4,4/0} \draw (c\a)--(c\b);
+                    \node[draw=none] at (0,-0.85) {\scriptsize cycle $C_5$};
+                \end{scope}
+                % star
+                \begin{scope}[xshift=7.4cm]
+                    \node (s0) at (0,0) {}; \foreach \a in {0,1,2,3} \node (t\a) at (90*\a:0.7) {};
+                    \foreach \a in {0,1,2,3} \draw (s0)--(t\a);
+                    \node[draw=none] at (0,-0.95) {\scriptsize star $K_{1,4}$};
+                \end{scope}
+                % complete K4
+                \begin{scope}[xshift=11.0cm]
+                    \node (k1) at (0,0.5) {}; \node (k2) at (0.5,0) {}; \node (k3) at (0,-0.5) {}; \node (k4) at (-0.5,0) {};
+                    \draw (k1)--(k2)--(k3)--(k4)--(k1)--(k3); \draw (k2)--(k4);
+                    \node[draw=none] at (0,-0.95) {\scriptsize complete $K_4$};
+                \end{scope}
+        \end{tikzpicture}}
+    \end{center}
+    \figcap{Undirected examples. $\lambda_2(P_4)=2-\sqrt2$, $\lambda_2(C_5)=2-2\cos(2\pi/5)$, $\lambda_2(K_{1,4})=1$, $\lambda_2(K_4)=4$. Larger $\lambda_2$ means better-connected graph and faster average consensus.}
+
+    \hd{5. Discrete-time consensus}
+    Dynamics $x(k+1)=Ax(k)$ with $A$ row-stochastic and graph $G$ (agent $i$ averages in-neighbour values).
+    \begin{itemize}
+        \item \textbf{Theorem}: the following are equivalent: (a) $1$ is a simple eigenvalue and all others have $|\lambda|<1$; (b) $A$ semi-convergent with $\lim A^k=\1\omega^\top$, $\omega\ge0$, $\1^\top\omega=1$, $\omega^\top A=\omega^\top$; (c) $G$ has a globally reachable node.
+        \item \textbf{Graph version}: with $n_s$ sinks in $C(G)$, eigenvalue 1 has multiplicity $n_s$ and $A$ is semi-convergent iff each sink is aperiodic. Then $\lim A^k$ has $n_s$ distinct consensus clusters.
+        \item \textbf{Consensus value}: $x(k)\to\1\,\omega^\top x(0)$, a convex combination of initial states; $\omega$ = left eigenvector for eigenvalue 1.
+        \item \textbf{Time-varying}: $A(k)$ with self-loops, weights $\ge\varepsilon$, and union digraph over windows of length $\delta$ strongly connected $\Rightarrow$ consensus. Products of convergent matrices need not converge (Rem.).
+        \item \textbf{Randomized}: i.i.d.\ $A(k)$ with positive diagonal and connected expected graph $\Rightarrow$ consensus a.s.
+    \end{itemize}
+
+    \begin{center}
+        \resizebox{\columnwidth}{!}{
+            \begin{tikzpicture}[x=0.36cm,y=0.2cm]
+                % axes
+                \draw[->] (0,0) -- (9.3,0) node[below right=-1pt] {\scriptsize $k$};
+                \draw[->] (0,0) -- (0,13) node[left] {\scriptsize $x_i(k)$};
+                \foreach \y in {0,6,12} \draw (0.1,\y) -- (-0.1,\y) node[left] {\scriptsize \y};
+                \foreach \k in {0,2,4,6,8} \draw (\k,0.1) -- (\k,-0.1) node[below] {\scriptsize \k};
+                % agent 1 (red), agent 2 (blue), agent 3 (green); path graph, A = [[.5,.5,0],[1/3,1/3,1/3],[0,.5,.5]]
+                \draw[Myred,thick] (0,0.000) -- (1,3.000) -- (2,4.500) -- (3,5.250) -- (4,5.625) -- (5,5.812) -- (6,5.906) -- (7,5.953) -- (8,5.977);
+                \draw[Myblue,thick] (0,6) -- (8,6);
+                \draw[Mygreen,thick] (0,12.000) -- (1,9.000) -- (2,7.500) -- (3,6.750) -- (4,6.375) -- (5,6.188) -- (6,6.094) -- (7,6.047) -- (8,6.023);
+                \node[Myred] at (7.1,5.2) {\scriptsize $x_1$};
+                \node[Mygreen] at (7.1,6.9) {\scriptsize $x_3$};
+                \node[Myblue] at (7.1,6.45) {\scriptsize $x_2$};
+        \end{tikzpicture}}
+    \end{center}
+    \figcap{Discrete consensus on the path $1$--$2$--$3$ with $x(0)=(0,6,12)$. All states converge to $\omega^\top x(0)=6$, with $\omega=(\tfrac27,\tfrac37,\tfrac27)$.}
+
+    \begin{center}
+        \resizebox{\columnwidth}{!}{
+            \begin{tikzpicture}[x=0.27cm,y=0.2cm]
+                \draw[->] (0,0) -- (12,0) node[below right=-1pt] {\scriptsize $k$};
+                \draw[->] (0,0) -- (0,14) node[left] {\scriptsize $x_i(k)$};
+                \foreach \k in {0,4,8,11} \draw (\k,0.1) -- (\k,-0.1) node[below] {\scriptsize \k};
+                \foreach \y in {4,8,12} \draw (0.1,\y) -- (-0.1,\y) node[left] {\scriptsize \y};
+                \draw[Myred,thick] (0,0.000) -- (1,4.000) -- (2,5.200) -- (3,5.560) -- (4,5.668) -- (5,5.700) -- (6,5.710) -- (7,5.713) -- (8,5.714) -- (11,5.714);
+                \draw[Myblue,thick] (0,10.000) -- (1,7.000) -- (2,6.100) -- (3,5.830) -- (4,5.749) -- (5,5.725) -- (6,5.717) -- (7,5.715) -- (8,5.715) -- (11,5.714);
+                \draw[Mygreen,thick] (0,12.000) -- (1,8.800) -- (2,7.840) -- (3,7.552) -- (4,7.466) -- (5,7.440) -- (6,7.432) -- (7,7.430) -- (8,7.429) -- (11,7.429);
+                \draw[Mygreen!60!black,thick,dashed] (0,4.000) -- (1,6.400) -- (2,7.120) -- (3,7.336) -- (4,7.401) -- (5,7.420) -- (6,7.426) -- (7,7.428) -- (8,7.428) -- (11,7.429);
+        \end{tikzpicture}}
+    \end{center}
+    \figcap{Two sinks, two clusters. Nodes $\{1,2\}$ and $\{3,4\}$ form two sink SCCs with no arcs between them, each with $B=
+        \begin{psmallmatrix}.6&.4\\.3&.7
+    \end{psmallmatrix}$ (so $\omega=(\tfrac37,\tfrac47)$). Red/blue converge to $\tfrac47\cdot10=5.71$; green/dashed converge to $\tfrac37\cdot12+\tfrac47\cdot4=7.43$. Consensus within a cluster, not across.}
+
+    \hd{6. Continuous-time consensus}
+    $x(k+1)-x(k)=-Lx(k)$, let $\Delta t\to0$: $\dot x=-Lx$, $x(t)=e^{-Lt}x(0)$.
+    \begin{itemize}
+        \item \textbf{Theorem}: $0$ is a simple eigenvalue of $-L$ and all other eigenvalues have negative real part $\iff$ $G$ has a globally reachable node. Then $\lim_{t\to\infty}e^{-Lt}=\1w^\top$, $w\ge0$, $\1^\top w=1$, $w^\top L=0$; the states reach $\1\,w^\top x(0)$.
+        \item \textbf{Average consensus}: $G$ strongly connected and weight-balanced $\Rightarrow w=\tfrac1n\1$, so the limit is the average $\frac1n\1^\top x(0)$. Also $\frac{d}{dt}\1^\top x=0$ (sum conserved) when $L$ is weight-balanced.
+        \item \textbf{Two-node example}: $L=c
+            \begin{psmallmatrix}1&-1\\-1&1
+            \end{psmallmatrix}$. $\dot x_1=-c(x_1-x_2)$, $\dot x_2=c(x_1-x_2)$. Sum constant; both $\to\frac{x_1(0)+x_2(0)}{2}$.
+    \end{itemize}
+
+    %=====================================================================
+    \hd{7. Applications (Ch.~3)}
+    \begin{itemize}
+        \item \textbf{Dynamic average consensus}: track $u^{\rm avg}(t)=\frac1N\1^\top u(t)$ with $\dot x=-\beta Lx+\dot u$ (needs $\dot u$; $\beta\gg1$ shrinks error but increases control effort). If $\mathcal G$ strongly connected, weight-balanced, $\1^\top x(0)=\1^\top u(0)$ and $\sup_{\tau\ge t}\|(I-\tfrac1N\1\1^\top)\dot u(\tau)\|=\gamma(t)<\infty$, then $\1^\top(x-u)=0$ for all $t$ and $\limsup_t|x^i-u^{\rm avg}|\le\gamma(\infty)/\hat\lambda_2$, $\hat\lambda_2=\lambda_2(\tfrac{L+L^\top}2)$.
+        \item \textbf{Clock synchronisation}: agents run average consensus on clock offsets.
+        \item \textbf{Distributed formation control, distributed Kalman filter}: consensus on local estimates or information terms; the same averaging structure.
+        \item \textbf{Distributed optimisation}: $\min_{x\in X}\sum_{i=1}^mf_i(x)$; $f_i$ convex and private to agent $i$, $X$ closed convex and known to all. Each step: average neighbours, $y_i(k+1)=\sum_jw_{ij}(k)x_j(k)$, then $x_i(k+1)=\Pi_X[y_i(k+1)-\alpha_{k+1}g_i(k+1)]$, $g_i$ a subgradient of $f_i$ at $y_i(k+1)$. Converges to an optimum if $\alpha_k$ is nonincreasing with $\sum\alpha_k=\infty$, $\sum\alpha_k^2<\infty$, subgradients are bounded, $w_{ii}\ge\eta$ and $w_{ij}\ge\eta$ on edges.
+        \item \textbf{Federated learning}: same pattern (local gradient steps, then averaging of models); \textbf{opinion dynamics}: $x(k+1)=Ax(k)$ with $A$ row-stochastic (DeGroot).
+    \end{itemize}
+
+    \begin{center}
+        \resizebox{\columnwidth}{!}{
+            \begin{tikzpicture}[>=Stealth, every node/.style={font=\scriptsize}, scale=0.95]
+                \foreach \a/\lab/\pos in {1/$f_1$/90, 2/$f_2$/0, 3/$f_3$/-90, 4/$f_4$/180}
+                \node[circle,draw,minimum size=8mm] (n\a) at (\pos:1.15) {\lab};
+                \draw[<->,thick] (n1) -- (n2); \draw[<->,thick] (n2) -- (n3); \draw[<->,thick] (n3) -- (n4); \draw[<->,thick] (n4) -- (n1);
+                \draw[<->,thick,dashed] (n1) -- (n3);
+                \node at (0,-1.9) {Agents know only their own $f_i$; communicate along edges (dashed: extra link).};
+        \end{tikzpicture}}
+    \end{center}
+    \figcap{Network for distributed optimisation / consensus: each agent talks only to neighbours.}
+
+    %=====================================================================
+    \hd{8. Strategic-form games (Ch.~4)}
+    $\mathcal G=\langle\mathcal N,(A_i)_i,(u_i)_i\rangle$, $|\mathcal N|=n$. Mixed strategy $x_i\in\Delta(A_i)$; $U_i(x)=\sum_a\prod_jx_j(a_j)\,u_i(a)$ (multilinear). Support $\delta(x_i)=\{a_i:x_i(a_i)>0\}$.
+    \begin{itemize}
+        \item \textbf{Strictly dominant} $a_i^*$: $u_i(a_i^*,a_{-i})>u_i(a_i,a_{-i})$ for all $a_i\ne a_i^*$ and all $a_{-i}$. \textbf{Weakly dominant}: $\ge$ everywhere, strict somewhere. \textbf{Dominant-strategy equilibrium}: every player plays a dominant action. Strictly dominant profiles are NE.
+        \item \textbf{Strictly dominated} action: strictly worse than another action for all $a_{-i}$; removing it (iterated elimination) never removes NE.
+        \item \textbf{Best response}: $\BR_i(a_{-i})=\argmax_{a_i}u_i(a_i,a_{-i})$.
+        \item \textbf{Pure NE}: $a^*_i\in\BR_i(a^*_{-i})$ for all $i$, i.e.\ $u_i(a^*)\ge u_i(a_i,a^*_{-i})$.
+        \item \textbf{Mixed NE}: $U_i(x^*_i,x^*_{-i})\ge U_i(x_i,x^*_{-i})$ for all $x_i$. \textbf{Characterisation}: $\sigma^*$ is MSNE iff for each $i$, (a) $U_i(s_i,\sigma^*_{-i})$ is the same for all $s_i\in\delta(\sigma^*_i)$, and (b) it is $\ge U_i(s_i',\sigma^*_{-i})$ for all $s_i'\notin\delta(\sigma^*_i)$. Only pure actions in the support need checking against the others.
+        \item \textbf{Maxmin / minmax} (pure or mixed): $\underline v_i=\max_{\sigma_i}\min_{\sigma_{-i}}u_i$, $\overline v_i=\min_{\sigma_{-i}}\max_{\sigma_i}u_i$. Always $\underline v_i\le\overline v_i$, and any NE gives $U_i\ge\overline v_i\ge\underline v_i$.
+    \end{itemize}
+
+    \hd{9. Matrix (two-player zero-sum) games}
+    Payoff $A\in\real^{m\times n}$ for P1 (P2 receives $-A$). $x^\top Ay$ with $x\in\Delta_m$, $y\in\Delta_n$.
+    \begin{itemize}
+        \item \textbf{Saddle point} $(i,j)$: $a_{ij}\ge a_{kj}$ for all $k$ and $a_{ij}\le a_{i\ell}$ for all $\ell$. Equivalent to a PSNE. Exists iff $\underline v=\overline v$ (pure values), and then $a_{pq}=\underline v=\overline v$ at every saddle point.
+        \item \textbf{Minimax theorem} (von Neumann): $\max_x\min_yx^\top Ay=\min_y\max_xx^\top Ay$. $(x^*,y^*)$ is an MSNE iff $x^*$ is a maxmin and $y^*$ a minmax strategy.
+        \item \textbf{Worked: matching pennies} $A=
+            \begin{psmallmatrix}1&-1\\-1&1
+            \end{psmallmatrix}$: no saddle point; unique MSNE $((\tfrac12,\tfrac12),(\tfrac12,\tfrac12))$; value $0$.
+        \item \textbf{2$\times$2 mixed NE recipe}: P1 chooses $p=\Pr(\text{row }1)$ to make P2 indifferent: $pa_{11}+(1-p)a_{21}=pa_{12}+(1-p)a_{22}$. Likewise P2 chooses $q$ to make P1 indifferent.
+    \end{itemize}
+
+    \hd{10. Existence of equilibria}
+    \begin{itemize}
+        \item \textbf{Brouwer}: $X\subseteq\real^n$ nonempty, compact, convex; $f:X\to X$ continuous $\Rightarrow$ $f$ has a fixed point.
+        \item \textbf{Kakutani}: $f:X\rightrightarrows X$ with closed graph (upper hemicontinuous), nonempty convex values $\Rightarrow$ fixed point.
+        \item \textbf{Existence of PSNE}: $S_i$ nonempty compact convex, $u_i$ continuous, $u_i$ quasi-concave in $s_i$ $\Rightarrow$ BR correspondences are upper hemicontinuous with convex values, so a PSNE exists.
+        \item \textbf{Nash's theorem}: every finite strategic-form game has an MSNE (apply Kakutani to best responses in mixed strategies).
+    \end{itemize}
+
+    \hd{11. Bayesian games}
+    Types $\theta_i\in\Theta_i$, beliefs $p_i(\theta_{-i}\mid\theta_i)$, strategies $s_i:\Theta_i\to S_i$. Beliefs are \emph{consistent} if they are conditionals of a common prior. A PSBNE is a PSNE of the Selten (agent-form) game: $U_i(s^*\mid\theta_i)\ge U_i(s_i,s^*_{-i}\mid\theta_i)$ for every $s_i:\Theta_i\to S_i$ and every $\theta_i$, where $U_i(\cdot\mid\theta_i)$ is expectation under $p_i(\cdot\mid\theta_i)$.
+
+    \hd{12. Potential and congestion games}
+    \begin{itemize}
+        \item \textbf{Exact potential}: $P:A\to\real$ with $u_i(a_i,a_{-i})-u_i(a_i',a_{-i})=P(a_i,a_{-i})-P(a_i',a_{-i})$.
+        \item Finite potential game $\Rightarrow$ PSNE exists: a maximiser $a^*$ of $P$ has $u_i(a^*)\ge u_i(a_i,a^*_{-i})$ for all $i$. Sequential myopic best-response updates reach a PSNE in finitely many steps.
+        \item \textbf{Congestion games} are exact potential games.
+    \end{itemize}
+
+    \hd{13. Population games: setup and Nash equilibrium (Ch.~5)}
+    Populations $p\in\mathcal P$ with mass $m^p$, strategies $\mathcal S^p$, state $x^p\in X^p=\{x^p\ge0:\sum_ix^p_i=m^p\}$; social state $x=(x^1,\dots,x^P)$. Payoffs $F^p_i(x)$. For one population, $X$ is a simplex; the 3-strategy simplex is a triangle, the 2-strategy simplex is a segment.
+    \begin{itemize}
+        \item \textbf{NE}: $x_i^p>0\Rightarrow i\in\argmax_{j\in\mathcal S^p}F^p_j(x)$. Every continuous population game with finite strategy sets has an NE.\@
+        \item \textbf{Geometry}: $x\in\NE(F)\iff F(x)\in N_X(x)$ ($N_X$ = normal cone of the simplex). Equivalently the projection $\Phi F(x)$ lies in $N_X(x)$ (only tangent directions matter). For the simplex, $N_X(x)=\{v:v_i=\max_kv_k$ for every $i\in\mathrm{supp}(x)\}$ up to adding multiples of $\1$.
+    \end{itemize}
+
+    \begin{center}
+        \resizebox{\columnwidth}{!}{
+            \begin{tikzpicture}[scale=3.1]
+                % triangle for RPS simplex; vertices: e1=(0,0) Rock, e2=(1,0) Paper, e3=(.5,.866) Scissors
+                \fill[lightblue!40] (0,0) -- (1,0) -- (0.5,0.866) -- cycle;
+                \draw[thick] (0,0) -- (1,0) -- (0.5,0.866) -- cycle;
+                \node[below left] at (0,0) {\scriptsize Rock $e_1$};
+                \node[below right] at (1,0) {\scriptsize Paper $e_2$};
+                \node[above] at (0.5,0.866) {\scriptsize Scissors $e_3$};
+                \node[circle,fill=Myred,inner sep=1pt] at (0.3333,0.2887) {};
+                \node[font=\tiny,Myred,above right] at (0.3333,0.2887) {$x^*$};
+                \draw[Myblue,thick] plot coordinates {(0.150,0.087) (0.186,0.058) (0.256,0.041) (0.358,0.033) (0.482,0.029) (0.610,0.031) (0.720,0.038) (0.799,0.052) (0.845,0.077) (0.859,0.117) (0.846,0.179) (0.808,0.265) (0.752,0.371) (0.687,0.483) (0.624,0.582) (0.569,0.653) (0.524,0.691)};
+                \draw[Mygreen,thick] plot coordinates {(0.600,0.520) (0.565,0.555) (0.530,0.577) (0.497,0.583) (0.463,0.574) (0.429,0.550) (0.393,0.513) (0.357,0.464) (0.321,0.408) (0.288,0.349) (0.261,0.291) (0.242,0.238) (0.234,0.193) (0.237,0.156) (0.253,0.127) (0.284,0.105) (0.327,0.090) (0.382,0.080) (0.445,0.075) (0.513,0.073) (0.580,0.076) (0.641,0.083) (0.692,0.095) (0.731,0.112)};
+        \end{tikzpicture}}
+    \end{center}
+    \figcap{Rock--Paper--Scissors on the simplex. Payoff $F(x)=Ax$ with $A=
+        \begin{psmallmatrix}0&-1&1\\1&0&-1\\-1&1&0
+    \end{psmallmatrix}$, unique NE $x^*=(\tfrac13,\tfrac13,\tfrac13)$ (red). Under the replicator dynamic (Sec.~14) trajectories circle around $x^*$ (closed orbits).}
+
+    \hd{14. Revision protocols and mean dynamics (Ch.~5.2)}
+    A revision protocol $\rho_{ij}(\pi,x)\ge0$ is the conditional switch rate from $i$ to $j$ given payoffs $\pi=F(x)$ and state $x$.
+    \begin{itemize}
+        \item \textbf{Mean dynamic}: $\dot x_i=\underbrace{\sum_jx_j\rho_{ji}}_{\rm inflow}-\underbrace{x_i\sum_j\rho_{ij}}_{\rm outflow}=:(V_F)_i(x)$. Mass conserved: $\sum_i\dot x_i=0$ (double sums cancel after relabelling).
+        \item \textbf{Laplacian form}: for fixed $x$, let $\mathcal G(x)$ have weights $\rho_{ij}(F(x),x)$ on arcs $i\to j$ and Laplacian $L(x)$; then $\dot x=-L(x)^\top x$.
+        \item With Lipschitz $\rho$: unique solutions that stay in $X$ (Lipschitz ODE theorem on the simplex).
+        \item \textbf{(PC) positive correlation}: $V_F(x)\ne0\Rightarrow V_F(x)^\top F(x)>0$. \textbf{(NS) Nash stationarity}: $V_F(x)=0\iff x\in\NE(F)$. (PC) implies every NE is a rest point.
+        \item \textbf{Imitative dynamics}: $\rho_{ij}=x_jr_{ij}(\pi,x)$ with monotone net imitation rates; they keep unused strategies unused (extinction), keep supports fixed (support invariance), satisfy (PC), and rest points are the restricted equilibria $\mathrm{RE}(F)$ (NE of the game restricted to the support).
+        \item \textbf{Pairwise comparison}: $\mathrm{sgn}(\rho_{ij}(\pi))=\mathrm{sgn}([\pi_j-\pi_i]_+)$. Satisfy (PC) and (NS). Positive combinations of (PC)+(NS) dynamics also satisfy both.
+        \item \textbf{Excess payoff}: $\tau$ Lipschitz, nonnegative and acute ($\tau(\hat\pi)^\top\hat\pi>0$ on the interior), $\hat\pi=\pi-\bar\pi\1$. With sign preservation they satisfy (PC) and (NS). Example: BNN, $\tau_i=[\hat\pi_i]_+$.
+    \end{itemize}
+
+    \begin{center}
+        \resizebox{\columnwidth}{!}{
+            \begin{tikzpicture}[>=Stealth, every node/.style={circle,draw,minimum size=8mm,font=\scriptsize,inner sep=0pt}, scale=0.95]
+                \node (a) at (90:1.0) {$1$};
+                \node (b) at (210:1.0) {$2$};
+                \node (c) at (330:1.0) {$3$};
+                \draw[->,thick] (a) to[bend left=12] node[draw=none,circle=false,font=\tiny,fill=white,inner sep=0pt] {$\rho_{12}$} (b);
+                \draw[->,thick] (b) to[bend left=12] node[draw=none,circle=false,font=\tiny,fill=white,inner sep=0pt] {$\rho_{23}$} (c);
+                \draw[->,thick] (c) to[bend left=12] node[draw=none,circle=false,font=\tiny,fill=white,inner sep=0pt] {$\rho_{31}$} (a);
+                \draw[->,thick,dashed] (a) to[bend right=12] node[draw=none,circle=false,font=\tiny,fill=white,inner sep=0pt] {$\rho_{21}$} (b);
+                \node[draw=none,circle=false,font=\scriptsize] at (0,-1.5) {$\dot x_i = \sum_j x_j\rho_{ji}-x_i\sum_j\rho_{ij}$};
+        \end{tikzpicture}}
+    \end{center}
+    \figcap{Revision protocol as a switching digraph. Each strategy $i$ gains mass from in-arcs (inflow) and loses mass along out-arcs (outflow); total mass is conserved.}
+
+    \hd{15. Specific population dynamics and their rest points}
+    \begin{itemize}
+        \item \textbf{Replicator (BNN-type)}: $\dot x_i=x_i(F_i(x)-\bar F(x))$, $\bar F=\sum_jx_jF_j$. Preserves the simplex and has (PC), (NS).
+        \item \textbf{2-strategy games} (phase line): the state is one-dimensional, rest points occur where $F_1=F_2$ or at the boundary. The sign of $F_1-F_2$ decides the direction of motion. NE are always rest points, but stability is a separate question (see 16e).
+        \item \textbf{RPS}: replicator orbits are closed around the interior NE $x^*=(\tfrac13,\tfrac13,\tfrac13)$ (figure above): NE is stable, but not asymptotically stable.
+    \end{itemize}
+
+    \hd{16. Worked examples and short proofs}
+    \textbf{(i) Discrete consensus, two agents.} $A=
+    \begin{psmallmatrix}a&1-a\\1-b&b
+    \end{psmallmatrix}$, $a,b\in(0,1)$. From $\omega^\top A=\omega^\top$: $\omega\propto(1-b,\,1-a)$, so $\omega=\frac{(1-b,\,1-a)}{2-a-b}$ and $x(k)\to\1\,\omega^\top x(0)$.
+
+    \textbf{(ii) Two sinks.} If $C(G)$ has two sinks, $\lim A^k$ exists, but each sink forms its own consensus cluster with a different value. No globally reachable node.
+
+    \textbf{(iii) $\rho(A)=1$ for row-stochastic $A$.} If $Av=\lambda v$ and $|v_i|=\max_j|v_j|$, then $|\lambda||v_i|=|\sum_{j} A_{ij}v_j|\le\sum_{j} A_{ij}|v_j|\le|v_i|$, so $|\lambda|\le1$. And $A\1=\1$ gives $1\in\spec(A)$.
+
+    \textbf{(iv) Mass conservation.} $\sum_i\dot x_i=\sum_i\sum_jx_j\rho_{ji}-\sum_i\sum_jx_i\rho_{ij}=0$, since swapping $i\leftrightarrow j$ in the first double sum gives the second.
+
+    \textbf{(v) Strictly dominant $\Rightarrow$ NE.} $u_i(a^*_i,a^*_{-i})>u_i(a_i,a^*_{-i})$ for all $a_i\ne a^*_i$, so $a_i^*\in\BR_i(a^*_{-i})$ for every $i$.
+
+    \textbf{(vi) Potential game PSNE.} If $a^*\in\argmax P$, then for each $i$, $u_i(a^*)-u_i(a_i,a^*_{-i})=P(a^*)-P(a_i,a^*_{-i})\ge0$, so $a^*$ is a PSNE.
+
+    \textbf{(vii) Average consensus on two nodes.} Continuous time, $L=c
+    \begin{psmallmatrix}1&-1\\-1&1
+    \end{psmallmatrix}$: $\frac{d}{dt}(x_1+x_2)=0$ and $\frac{d}{dt}(x_1-x_2)=-2c(x_1-x_2)$, so $x_1,x_2\to\frac{x_1(0)+x_2(0)}2$.
+
+    \textbf{(viii) Laplacian of an unweighted path $P_3$.} $L=
+    \begin{psmallmatrix}1&-1&0\\-1&2&-1\\0&-1&1
+    \end{psmallmatrix}$ has eigenvalues $0,1,3$, so $\lambda_2=1>0$ (connected), and the eigenvector $(1,0,-1)$ for $\lambda_2$ is $\perp\1$ as the variational formula predicts. Removing the middle edge gives two components and $\lambda_2=0$.
+
+    \textbf{(ix) Perron example.} $A=
+    \begin{psmallmatrix}\tfrac12&\tfrac12\\\tfrac14&\tfrac34
+    \end{psmallmatrix}$ is primitive (all entries positive). Left eigenvector for $1$: $\omega\propto(1,2)$, so $\omega=(\tfrac13,\tfrac23)$. Hence $A^k\to\1\omega^\top$ and consensus value $=\tfrac13x_1(0)+\tfrac23x_2(0)$.
+
+    \textbf{(x) 2$\times$2 Nash with pure equilibria.} Coordination game $
+    \begin{psmallmatrix}(2,1)&(0,0)\\(0,0)&(1,2)
+    \end{psmallmatrix}$: PSNE $(1,1)$ and $(2,2)$. Mixed NE: $p=\Pr(\text{P1 plays }1)=\tfrac23$, $q=\Pr(\text{P2 plays }1)=\tfrac13$ (each makes the opponent indifferent), and its payoffs are $U_1=\tfrac23$, $U_2=\tfrac23$.
+
+    \begin{center}
+        \resizebox{\columnwidth}{!}{
+            \begin{tikzpicture}[scale=2.4, >=Stealth]
+                \fill[lightblue!40] (0,0) rectangle (1,1);
+                \draw[thick] (0,0) rectangle (1,1);
+                % BR of P1 (vertical line p=... as function of q): p=0 if q<1/3, p=1 if q>1/3, [0,1] at q=1/3
+                \draw[Myred,very thick] (0,0) -- (0,1/3) -- (1,1/3) -- (1,1);
+                % BR of P2 (horizontal): q=0 if p<2/3, q=1 if p>2/3
+                \draw[Mygreen,very thick] (0,0) -- (2/3,0) -- (2/3,1) -- (1,1);
+                \node[circle,fill=black,inner sep=1pt] at (0,0) {};
+                \node[circle,fill=black,inner sep=1pt] at (1,1) {};
+                \node[circle,fill=Myblue,inner sep=1pt] at (2/3,1/3) {};
+                \node[font=\tiny,below] at (0.5,-0.12) {$p=\Pr(\text{P1 plays }1)$};
+                \node[font=\tiny,rotate=90,above] at (-0.14,0.5) {$q=\Pr(\text{P2 plays }1)$};
+        \end{tikzpicture}}
+    \end{center}
+    \figcap{Best-response curves on the unit square. Red: BR of P1 (as a function of $q$). Green: BR of P2 (as a function of $p$). Intersections are NE: $(0,0)$, $(1,1)$ (pure), and $(\tfrac23,\tfrac13)$ (mixed, blue dot). Read the coordinates carefully: the mixed NE is at $p=\tfrac23$, $q=\tfrac13$.}
+
+    \begin{center}
+        \resizebox{\columnwidth}{!}{
+            \begin{tikzpicture}[scale=3.0, >=Stealth]
+                % Hawk-Dove phase line: x_H in [0,1]; rest points 0 (unstable), 1/2 (stable), 1 (stable?)
+                \draw[thick] (0,0) -- (1,0);
+                \node[font=\scriptsize,below] at (0,0) {$x_H=0$};
+                \node[font=\scriptsize,below] at (1,0) {$x_H=1$};
+                \node[font=\scriptsize,below] at (0.5,0) {$\tfrac12$};
+                \draw[->,very thick,Myblue] (0.05,0.12) -- (0.42,0.12);
+                \draw[<-,very thick,Myblue] (0.58,0.12) -- (0.95,0.12);
+                \node[circle,fill=Myred,inner sep=1.2pt] at (0.5,0) {};
+                \node[font=\tiny,Myred,above] at (0.5,0.02) {stable NE};
+                \node[circle,draw,inner sep=1.2pt] at (0,0) {};
+                \node[circle,draw,inner sep=1.2pt] at (1,0) {};
+                \node[font=\tiny,above] at (0.1,0.22) {};
+        \end{tikzpicture}}
+    \end{center}
+    \figcap{Phase line for Hawk--Dove with $A=
+        \begin{psmallmatrix}-1&2\\0&1
+    \end{psmallmatrix}$. $F_H-F_D=1-2x_H$, so under the replicator dynamic $\dot x_H=x_H(1-x_H)(1-2x_H)$. Rest points $0,1$ (unstable) and $\tfrac12$ (stable, the NE).}
+
+    \begin{center}
+        \resizebox{\columnwidth}{!}{
+            \begin{tikzpicture}[scale=3.0, >=Stealth]
+                \fill[lightblue!60] (0,0) -- (1,0) -- (0.5,0.866) -- cycle;
+                \draw[thick] (0,0) -- (1,0) -- (0.5,0.866) -- cycle;
+                % tangent cone at e1 (vertex (0,0)): wedge between the two edges
+                \fill[Myblue!25] (0,0) -- (0.55,0) -- (0.275,0.4763) -- cycle;
+                \node[circle,fill=black,inner sep=1pt] at (0,0) {};
+                \node[font=\scriptsize,below left] at (0,0) {$x=e_1$};
+                \node[font=\scriptsize,Myblue] at (0.42,0.12) {$T_X(x)$};
+                % normal cone: outward directions
+                \draw[->,very thick,Myred] (0,0) -- (-0.35,0.0);
+                \draw[->,very thick,Myred] (0,0) -- (-0.2,-0.3);
+                \node[font=\scriptsize,Myred,left] at (-0.35,0.05) {$N_X(x)$};
+        \end{tikzpicture}}
+    \end{center}
+    \figcap{Tangent cone $T_X(x)$ (blue wedge, feasible directions into the simplex) and normal cone $N_X(x)=T_X(x)^\circ$ (red, outward) at the vertex $x=e_1$. $x\in\NE(F)$ iff $F(x)$ lies in this red cone.}
+
+    \begin{center}\small
+        \begin{tabular}{p{2.6cm}p{5.6cm}}
+            \textbf{Concept} & \textbf{Condition}\\ \hline
+            PSNE & $a^*_i\in\BR_i(a^*_{-i})$ for all $i$\\
+            MSNE & each $i$: equal payoffs on support, $\ge$ off support\\
+            Dominant-strategy eq. & each player plays a dominant action\\
+            Saddle point & PSNE in a zero-sum game\\
+            NE of population game & $x_i>0\Rightarrow$ $i$ maximises $F$\\
+            RE$(F)$ & same, but max taken over support only\\
+        \end{tabular}
+    \end{center}
+
+    \hd{16b. Full worked game (exam style)}
+    Payoffs $(u_1,u_2)$ for $P_1\in\{T,M,B\}$, $P_2\in\{L,C,R\}$:
+    \begin{center}\small
+        \begin{tabular}{c|ccc}
+            & L & C & R\\ \hline
+            T & (3,1) & (0,0) & (1,2)\\
+            M & (2,1) & (2,2) & (0,0)\\
+            B & (0,0) & (1,1) & (4,1)\\
+        \end{tabular}
+    \end{center}
+    \textbf{(a) Dominance.} Compare every pair. P1: row $T=(3,0,1)$ vs.\ $M=(2,2,0)$ vs.\ $B=(0,1,4)$ in $u_1$: no row is beaten in every column. P2: columns $(1,1,0)$, $(0,2,1)$, $(2,0,1)$ in $u_2$: no column is beaten in every row. So no strictly dominated strategies; we must solve for NE directly.\\
+    \textbf{(b) Pure NE.} For each cell check both best responses. $(M,C)$: $u_1=2$ is best vs.\ $\{T,B\}$ in column C ($0,1$), and $u_2=2$ is best vs.\ $\{L,R\}$ in row M ($1,0$): NE. $(B,R)$: $u_1=4$ beats $\{0,1\}$ in column R, $u_2=1$ beats $\{0,1\}$ in row B: NE. Result: exactly two PSNE.\\
+    \textbf{(c) Pure maxmin / minmax for P1.} $\underline v_1=\max_{\rm row}\min_{\rm col}u_1=0$. $\overline v_1=\min_{\rm col}\max_{\rm row}u_1=\min(3,2,4)=2$. Check: $\underline v_1\le\overline v_1$; both PSNE give $u_1\ge\overline v_1$.\\
+    \textbf{(d) Consequence.} Because a PSNE exists, the value of each PSNE payoff is $\ge\overline v_i$; this is a necessary condition, not sufficient.
+
+    \hd{16c. Distributed optimisation example}
+    Two agents, scalar $X=\real$, $f_1(x)=(x-1)^2$, $f_2(x)=(x+1)^2$. Then $f=2x^2+2$ and $x^*=0$, $f^*=2$. With $w_{ij}=\tfrac12$ on the complete graph, each step averages the two estimates, then takes a gradient step: $y_1=\tfrac{x_1+x_2}2$, $x_1^+=y_1-\alpha\cdot2(y_1-1)$, similarly for $x_2$ with $+1$. Both iterates approach the common minimiser $0$ as $\alpha_k\to0$ with $\sum\alpha_k=\infty$.
+
+    \hd{16d. Notation at a glance}
+    \begin{tabular}{p{2.1cm}p{5.8cm}}
+        $\1$, $e_i$ & all-ones vector; $i$-th unit vector\\
+        $\rho(A)$ & spectral radius; $\spec(A)$ spectrum\\
+        $L$, $\lambda_2(L)$ & Laplacian; algebraic connectivity\\
+        $\omega$ & left eigenvector of $A$ for eigenvalue $1$\\
+        $\BR_i$, $\NE$, $\underline v_i,\overline v_i$ & best response, Nash set, maxmin/minmax\\
+        $V_F$, $\rho_{ij}$, $\mathrm{PC}$, $\mathrm{NS}$ & mean dynamic, switch rate, properties\\
+        $T_X(x)$, $N_X(x)$ & tangent and normal cones\\
+    \end{tabular}
+
+    \hd{16e. Population game worked example (replicator)}
+    Two strategies, mass $m=1$, $x_1+x_2=1$. Payoffs $F_1(x)=3x_1$, $F_2(x)=1$. Let $D(x)=F_1-F_2=3x_1-1$.
+    \begin{itemize}
+        \item \textbf{NE}: $x_1=0$ (all play 2, and $F_2=1>F_1=0$), $x_1=1$ (all play 1), and the mixed NE $x_1=\tfrac13$ (where $F_1=F_2$ on the support). So $\NE=\{0,\tfrac13,1\}$.
+        \item \textbf{Replicator}: $\dot x_1=x_1(1-x_1)(3x_1-1)$. Rest points $0,\tfrac13,1$. For $x_1<\tfrac13$, $\dot x_1<0$ (moves to $0$); for $x_1\in(\tfrac13,1)$, $\dot x_1>0$ (moves to $1$).
+        \item \textbf{Trap}: the interior NE $\tfrac13$ is an \emph{unstable} rest point; the pure NE $0$ and $1$ are the stable ones. An NE is always a rest point (NS/PC), but rest points need not be stable.
+    \end{itemize}
+    \begin{center}
+        \resizebox{\columnwidth}{!}{
+            \begin{tikzpicture}[scale=3.0]
+                \draw[thick] (0,0) -- (1,0);
+                \node[font=\scriptsize,below] at (0,0) {$x_1=0$};
+                \node[font=\scriptsize,below] at (1,0) {$x_1=1$};
+                \node[font=\scriptsize,below] at (1/3,0) {$\tfrac13$};
+                \draw[->,very thick,Myblue] (0.25,0.12) -- (0.12,0.12);
+                \draw[->,very thick,Myblue] (0.42,0.12) -- (0.7,0.12);
+                \draw[->,very thick,Myblue] (0.8,0.12) -- (0.92,0.12);
+                \node[circle,draw,inner sep=1.2pt] at (0,0) {};
+                \node[circle,draw,inner sep=1.2pt] at (1,0) {};
+                \node[circle,fill=Myred,inner sep=1.2pt] at (1/3,0) {};
+        \end{tikzpicture}}
+    \end{center}
+    \figcap{Phase line for $\dot x_1=x_1(1-x_1)(3x_1-1)$. Arrows show flow. $x_1=0,1$ (hollow circles) are stable; $x_1=\tfrac13$ (red) is an unstable rest point, yet it is a Nash equilibrium.}
+
+    \hd{16f. Chapter-by-chapter summary}
+    \textbf{Ch.~1 Graphs.} Digraph vocabulary (strong/weak connectivity, globally reachable node, spanning tree, periodicity, condensation) and the link between walks and powers of $A$. Irreducibility/primitivity are characterised purely by $A$'s powers.\\
+    \textbf{Ch.~2 Linear systems.} Convergence $\iff\rho<1$; Jordan form; Gershgorin localisation; Perron--Frobenius for nonnegative and irreducible matrices; steady state of $x(k+1)=Mx+Lu$.\\
+    \textbf{Ch.~3 Consensus.} Row-stochastic matrices and Laplacians both give consensus exactly when a globally reachable node exists. Discrete time needs aperiodicity for convergence of $A^k$; continuous time has no periodicity issue. Applications use averaging plus tracking (dynamic average consensus), projected subgradient steps (distributed optimisation), or Kalman-type fusion.\\
+    \textbf{Ch.~4 Games.} Strategic form, dominance, best response, PSNE/MSNE, maxmin/minmax, matrix games and the minimax theorem, existence via Brouwer/Kakutani/Nash, Bayesian games via the Selten form, potential games with myopic dynamics.\\
+    \textbf{Ch.~5 Population games.} NE as a normal-cone condition; revision protocols and the mean dynamic (conserves mass, Laplacian form); properties (PC), (NS); imitative, excess payoff, pairwise comparison families; stability is a separate question from NE.
+
+    \hd{16g. Derivation checklist (be able to write these)}
+    \begin{itemize}
+        \item $\rho(A)\le\max_i\sum_j|A_{ij}|$ and row-stochastic $\Rightarrow\rho=1$ (eigenvector argument).
+        \item $(A^k)_{ij}>0\iff$ walk of length $k$ (induction on $k$).
+        \item $L\1=0$; $\dot x=-Lx$ conserves $\1^\top x$ iff $\1^\top L=0$.
+        \item Mass conservation of mean dynamic (double-sum relabelling).
+        \item Strictly dominant $\Rightarrow$ NE; potential maximiser $\Rightarrow$ PSNE.
+        \item $\underline v_i\le\overline v_i$ (swap max/min), and PSNE $\Rightarrow u_i\ge\overline v_i$.
+        \item Mixed NE support characterisation (indifference on the support).
+        \item 2$\times$2 mixed NE via indifference.
+    \end{itemize}
+
+    \hd{16h. Model answer outlines (for long questions)}
+    \sub{Q: Show that a row-stochastic irreducible $A$ has a consensus limit.}
+    (1) $A\1=\1\Rightarrow1\in\spec(A)$ and $\rho(A)=1$ (eigenvector argument). (2) Irreducible $\Rightarrow$ by Perron--Frobenius $\rho(A)=1$ is simple with a positive left eigenvector $\omega$, normalised so $\1^\top\omega=1$. (3) All other eigenvalues satisfy $|\lambda|<1$ or lie on the unit circle; on the circle only the periodic case produces extra eigenvalues, so for aperiodic $A$ we get $A^k\to\1\omega^\top$ by the dominant-eigenvalue theorem. (4) Each row of the limit is $\omega^\top$, so all agents converge to $\omega^\top x(0)$. Note: convergence needs aperiodicity, not just irreducibility; for periodic $A$ only the Cesaro averages converge.
+
+    \sub{Q: Find the NE of a population game and check (PC) for a given dynamic.}
+    (1) Write $F(x)$ and find the used strategies in each candidate (pure supports first, then interior). (2) On each support the payoffs must be equal and maximal: solve those equations. (3) Verify each candidate is an NE by checking the best-response condition. (4) For the dynamic, compute $V_F(x)^\top F(x)$ and show it is $>0$ whenever $V_F\ne0$. For the replicator $V_F(x)=(x_i(F_i-\bar F))_i$ gives $V_F^\top F=\sum_ix_i(F_i-\bar F)F_i=\sum_ix_i(F_i-\bar F)^2\ge0$ (with $\bar F=\sum_jx_jF_j$), so the sign is right; a zero needs $F_i=\bar F$ on the support, i.e.\ an NE.
+
+    \sub{Q: Dynamic average consensus with bounded error.}
+    (1) Write $\dot x=-\beta Lx+\dot u$ and check $\1^\top\dot x=\1^\top\dot u$ (weight-balance kills the Laplacian term), giving $\1^\top(x-u)=0$. (2) Let $e=x-\1 u^{\rm avg}$ and derive $\dot e=-\beta Le+(I-\tfrac1N\1\1^\top)\dot u$. (3) Restrict to $\1^\perp$ where $L$ has smallest eigenvalue $\hat\lambda_2$; the input is bounded by $\gamma(t)$, so $|e|$ converges to a ball of radius $\gamma(\infty)/(\beta\hat\lambda_2)$. (4) Choosing $\beta$ large shrinks the error but raises control effort.
+
+    \sub{Q: Potential games: existence of PSNE and convergence of myopic dynamics.}
+    (1) Define the exact potential $P$ and show differences in $u_i$ equal differences in $P$ (definition). (2) For finite $A$, a maximiser $a^*$ of $P$ exists, and it is a PSNE (differences argument). (3) Myopic dynamics: each switch that improves player $i$'s payoff strictly increases $P$. $P$ takes finitely many values, so no cycle; hence convergence to a PSNE in finitely many steps.
+
+    \sub{Q: Bayesian game equilibrium conditions.}
+    (1) Write interim utilities $U_i(s\mid\theta_i)=\sum_{\theta_{-i}}p_i(\theta_{-i}\mid\theta_i)u_i(s(\theta),\theta)$. (2) A strategy profile is a PSBNE iff for every $i$ and every type $\theta_i$, $s_i^*(\theta_i)\in\argmax_{a_i}\sum_{\theta_{-i}}p_i(\theta_{-i}\mid\theta_i)u_i(a_i,s^*_{-i}(\theta_{-i}),\theta)$. (3) Thus the equilibrium is type-by-type best response; a Bayesian game is solved as a family of coupled decision problems. (4) Existence follows by applying the strategic-form existence results to the Selten game.
+
+    \hd{16i. Theorem $\to$ hypotheses $\to$ conclusion (one-glance table)}
+    \begin{center}\small
+        \begin{tabular}{p{2.6cm}p{2.6cm}p{2.4cm}}
+            \textbf{Result} & \textbf{Needs} & \textbf{Gives}\\ \hline
+            Row-stoch. $A$ consensus & globally reachable node (+ aperiodic for $A^k$) & $A^k\to\1\omega^\top$\\
+            $\dot x=-Lx$ consensus & globally reachable node & $e^{-Lt}\to\1w^\top$\\
+            Average consensus & strong conn.\ + weight-balanced & limit $=$ average\\
+            Dyn.\ avg.\ consensus & strong conn., weight-balanced, bounded $\dot u$ & bounded tracking error\\
+            Dist.\ optimisation & convex $f_i$, bounded subgrad., $\sum\alpha=\infty$, $\sum\alpha^2<\infty$ & $x_i\to x^*\in X^*$\\
+            Perron--Frobenius & $A\ge0$ (irreducible for simplicity) & $\rho$ eigenvalue, positive eigenvector\\
+            Brouwer / Kakutani & compact convex $X$; (u.h.c., convex values) & fixed point\\
+            Nash (finite) & finite game & MSNE\\
+            Minimax theorem & matrix game & $\max\min=\min\max$\\
+            Potential game & exact potential, finite & PSNE; myopic convergence\\
+            Population NE & continuous payoffs, finite $\mathcal S$ & NE exists\\
+            (PC) for $V_F$ & imitative/pairwise/excess dynamics & NE are rest points\\
+        \end{tabular}
+    \end{center}
+
+    \hd{17. Proof sketches for the key theorems}
+    \sub{Discrete consensus (globally reachable node $\Rightarrow$ convergence)} With a globally reachable node, the irreducible (on its sink) structure gives: $1$ is a simple eigenvalue, all others have $|\lambda|<1$ (Perron--Frobenius/Gershgorin on the sink). Then the spectral decomposition $A=\1\omega^\top+\sum_{\lambda\ne1}\lambda P_\lambda$ gives $A^k\to\1\omega^\top$, where $\omega^\top A=\omega^\top$ and $\omega^\top\1=1$.
+    \sub{Continuous consensus} $e^{-Lt}=\sum_\lambda e^{-\lambda t}P_\lambda$. Only the simple eigenvalue $0$ survives as $t\to\infty$, so $e^{-Lt}\to P_0=\1w^\top$ with $w^\top L=0$. Weight-balance gives $w^\top\1=\frac{1}{n}$-normalised uniform $w$.
+    \sub{Mixed NE existence (Nash)} Mixed best response $\BR_i(\sigma_{-i})$ is nonempty and convex (payoff is linear in own mixed strategy) and has closed graph (continuity of $U_i$ and compactness). Kakutani on $\sigma\mapsto\prod_i\BR_i(\sigma_{-i})$ gives a fixed point, which is an MSNE.
+    \sub{Minimax from Nash} For zero-sum $A$, an MSNE $(x^*,y^*)$ satisfies $x^{*\top}Ay^*\ge x^\top Ay^*$ and $\le$ the opponent's best reply, which forces $\max_x\min_y=\min_y\max_x$.
+    \sub{Potential maximiser} If $a^*\in\argmax P$ and $P$ is exact potential, then $u_i(a^*)-u_i(a_i,a^*_{-i})=P(a^*)-P(a_i,a^*_{-i})\ge0$, so each player is best responding.
+    \sub{NE as a normal-cone condition} $x\in\NE(F)$ iff $F(x)^\top(y-x)\le0$ for all $y\in X$: on each population the used strategies earn the maximum payoff. This is exactly $F(x)\in N_X(x)$ with $N_X(x)=(T_X(x))^\circ$, the polar of the tangent cone.
+    \sub{Mass conservation and PC} Mean dynamic conserves mass since the flow out of $i$ equals inflow to $j$ summed over all arcs. Under imitative dynamics the sign of $\dot x_i$ matches the payoff ranking, which yields (PC): $V_F^\top F>0$ whenever $V_F\ne0$.
+    \sub{Distributed optimisation (intuition)} The average $\bar x(k)=\frac1m\sum_ix_i(k)$ behaves approximately like a projected subgradient method on $f=\sum f_i$. Consensus error between agents is driven to zero by averaging, while the diminishing step $\alpha_k$ averages out the mismatch between local and global subgradients.
+
+    \hd{18. Common exam traps}
+    \begin{itemize}
+        \item $\rho(A)<1\Leftrightarrow A^k\to0$. Row sums $<1$ do not by themselves give $\rho<1$ unless checked by a norm.
+        \item Irreducible $\ne$ primitive: a directed cycle is irreducible but not primitive.
+        \item Consensus needs only a \emph{globally reachable node}; primitivity/strong connectivity is stronger.
+        \item Weakly dominant $\ne$ strictly dominant; only strict dominance gives a unique BR.
+        \item PSNE $\subseteq$ MSNE (degenerate mixtures). An MSNE can have full support with no PSNE.
+        \item $\max\min\le\min\max$ always; equality needs a saddle point (pure) or the minimax theorem (mixed, always holds for matrix games).
+        \item $L$ is not symmetric in general; $\lambda_2$ is defined only for symmetric $L$.
+        \item Population NE: the condition is on the \emph{support} (payoff maximal among used strategies), not on all strategies being best.
+        \item (PC) and (NS) are different: (PC) is a sign condition, (NS) is an equivalence of rest points with NE.
+    \end{itemize}
+
+    \hd{19. Quick reminders}
+    Row-stochastic $\Rightarrow\rho=1$. $\rho<1\Rightarrow$ convergent. Irreducible $\Leftrightarrow$ strongly connected. Primitive $\Leftrightarrow$ strongly connected and aperiodic. Laplacian rows sum to 0. Consensus needs a globally reachable node. Mixed NE: equal payoffs on the support.
+
+\end{multicols}
 \end{document}

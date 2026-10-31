@@ -1,3 +1,24 @@
 \section*{Question 4}
 
+Let $A \in \mathbb{R}^{n \times n}$ be row-stochastic, irreducible and aperiodic.
+Consider
+\[
+    y(k+1)=A\lfloor y(k)\rfloor, \quad y(0) \in \mathbb{R}^{n},
+\]
+where $\lfloor\cdot\rfloor$ is applied elementwise.
+Let $z(k):=\lfloor y(k)\rfloor \in \mathbb{Z}^{n}, M(k):=\max _{i} z_{i}(k)$ and $m(k):=\min _{i} z_{i}(k)$.
+\begin{itemize}
+    \item[(a)] Show that $z(k+1)=\lfloor A z(k)\rfloor$, and that $M(k)$ is non-increasing and $m(k)$ is non-decreasing in $k$.
+    \item[(b)] Fix $k$ and let $M=M(k)$.
+        Show that if $z_{i}(k+t)=M$ for some $t \geq 1$, then $z_{j}(k)=M$ for every node $j$ that can be reached from $i$ by a directed path of length exactly $t$ (repeated nodes allowed).
+    \item[(c)] Show that there exist $K \in \mathbb{N}$ and $c \in \mathbb{Z}$ such that $y(k)=\lfloor y(k)\rfloor=c \mathbf{1}_{n}$ for all $k \geq K$.
+        Give bounds on $c$ in terms of $y(0)$.
+    \item[(d)] Suppose in addition that $A$ is doubly stochastic.
+        \begin{itemize}
+            \item[(i)] Show that $c \leq\left\lfloor\frac{1}{n} 1_{n}^{\top}\lfloor y(0)\rfloor\right\rfloor$.
+            \item[(ii)] For the 4-node cycle with $A_{i i}=\frac{1}{2}$ and weight $\frac{1}{4}$ on each of the two neighbours, and $y(0)=(0,0,3,5)$, iterate until consensus and find $c$.
+            \item[(iii)] Compare $c$ with the limit of the unquantized dynamics $x(k+1)=A x(k), x(0)=y(0)$, and explain the source of the discrepancy.
+        \end{itemize}
+\end{itemize}
+
 \subsection*{Solution}

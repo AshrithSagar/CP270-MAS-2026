@@ -1,3 +1,27 @@
 \section*{Question 2}
 
+Consider $x(k+1)=A x(k)$ with the row-stochastic matrix
+\begin{equation*}
+    A
+    =
+    \begin{bmatrix}
+        1/2 & 1/2 & 0 & 0 & 0 & 0 & 0 \\
+        1 & 0 & 0 & 0 & 0 & 0 & 0 \\
+        0 & 0 & 0 & 1 & 0 & 0 & 0 \\
+        0 & 0 & 0 & 0 & 1 & 0 & 0 \\
+        0 & 0 & 1 & 0 & 0 & 0 & 0 \\
+        1/2 & 0 & 0 & 0 & 0 & 0 & 1/2 \\
+        0 & 0 & 1/2 & 0 & 0 & 1/2 & 0
+    \end{bmatrix},
+\end{equation*}
+and let $G$ be its digraph, with an edge $(i, j)$ iff $A_{i j}>0$.
+\begin{itemize}
+    \item[(a)] Find the strongly connected components of $G$ and draw the condensation digraph $C(G)$.
+        Does $G$ have a globally reachable node?
+    \item[(b)] Let $L=I_{7}-A$ be the Laplacian of $G$ (self-loops do not affect $L$).
+        What is the multiplicity of the eigenvalue 0 of $L$, and what is $\operatorname{rank}(L)$?
+    \item[(c)] Is $A$ semi-convergent?
+        Justify, and give non-trivial initial conditions for which $x(k)$ does not converge and it does converge, respectively.
+\end{itemize}
+
 \subsection*{Solution}

@@ -25,3 +25,108 @@ and let $G$ be its digraph, with an edge $(i, j)$ iff $A_{i j}>0$.
 \end{itemize}
 
 \subsection*{Solution}
+
+\subsubsection*{(a)}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.58\textwidth}
+        \centering
+        \begin{tikzpicture}[
+                ->,
+                >={Stealth[length=2.5mm, width=2mm]},
+                vertex/.style={
+                    circle,
+                    draw,
+                    thick,
+                    minimum size=8mm,
+                    inner sep=1pt
+                },
+                weight/.style={
+                    font=\small,
+                    inner sep=1pt
+                },
+                every edge/.style={very thick}
+            ]
+
+            %% Nodes
+            \foreach \i in {1,...,7}
+            \node[vertex] (v\i) at
+            ({2*cos(90-360/7*(\i-1))},
+            {2*sin(90-360/7*(\i-1))}) {\i};
+
+            %% Edges
+
+            % Self-loop at 1
+            \draw[->] (v1) to[out=110, in=70, looseness=5]
+            node[weight, above=3pt] {$\tfrac{1}{2}$} (v1);
+
+            % 1 <-> 2
+            \draw[->] (v1) to[bend left=20]
+            node[weight, above right, pos=0.5] {$\tfrac{1}{2}$} (v2);
+            \draw[->] (v2) to[bend left=20]
+            node[weight, below left, pos=0.5] {$1$} (v1);
+
+            % Cycle 3 -> 4 -> 5 -> 3
+            \draw[->] (v3) to[bend left=20]
+            node[weight, midway, above left] {$1$} (v4);
+            \draw[->] (v4) to[bend left=20]
+            node[weight, midway, above=3] {$1$} (v5);
+            \draw[->] (v5) to[bend left=20]
+            node[weight, midway, above left] {$1$} (v3);
+
+            % 6 -> 1
+            \draw[->] (v6) to[bend right=20]
+            node[weight, midway, below right] {$\tfrac{1}{2}$} (v1);
+
+            % 6 <-> 7
+            \draw[->] (v6) to[bend left=20]
+            node[weight, left, pos=0.5] {$\tfrac{1}{2}$} (v7);
+            \draw[->] (v7) to[bend left=20]
+            node[weight, right, pos=0.5] {$\tfrac{1}{2}$} (v6);
+
+            % 7 -> 3
+            \draw[->] (v7) to[bend left=20]
+            node[weight, midway, below left] {$\tfrac{1}{2}$} (v3);
+
+        \end{tikzpicture}
+        \caption{Digraph $G$ with edge weights $A_{ij}$}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.38\textwidth}
+        \centering
+        \begin{tikzpicture}[
+                >={Stealth[length=2.5mm, width=2mm]},
+                vertex/.style={
+                    circle,
+                    draw,
+                    thick,
+                    minimum size=8mm,
+                    inner sep=1pt
+                },
+                weight/.style={
+                    font=\small,
+                    inner sep=1pt
+                },
+                every edge/.style={very thick}
+            ]
+
+            %% Nodes
+            \node[vertex] (C3) at (0,0)    {$\{6,7\}$};
+            \node[vertex] (C1) at (3,1.5)  {$\{1,2\}$};
+            \node[vertex] (C2) at (3,-1.5) {$\{3,4,5\}$};
+
+            %% Edges
+            \draw[->, very thick] (C3) to[bend left=20]
+            node[weight, above left] {$\tfrac{1}{2}$} (C1);
+            \draw[->, very thick] (C3) to[bend right=20]
+            node[weight, below left] {$\tfrac{1}{2}$} (C2);
+
+        \end{tikzpicture}
+        \caption{Condensation digraph $C(G)$}
+    \end{subfigure}
+\end{figure}
+
+The strongly connected components of \( G \) are \underline{\( C_1 = \{ 1, 2 \} \), \( C_2 = \{ 3, 4, 5 \} \), \( C_3 = \{ 6, 7 \} \)}.
+
+Since \( C(G) \) has no unique sink, we have that \underline{\( G \) doesn't have a globally reachable node}.

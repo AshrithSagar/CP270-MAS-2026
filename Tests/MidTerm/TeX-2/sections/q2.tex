@@ -130,3 +130,15 @@ and let $G$ be its digraph, with an edge $(i, j)$ iff $A_{i j}>0$.
 The strongly connected components of \( G \) are \underline{\( C_1 = \{ 1, 2 \} \), \( C_2 = \{ 3, 4, 5 \} \), \( C_3 = \{ 6, 7 \} \)}.
 
 Since \( C(G) \) has no unique sink, we have that \underline{\( G \) doesn't have a globally reachable node}.
+
+\subsubsection*{(b)}
+
+The multiplicity of the eigenvalue \( 0 \) of \( L \) is equal to the number of sinks \( n_s \) in the condensation graph \( C(G) \).
+For the given graph, we can see that \( n_s = 2 \).
+
+Thereby, the \underline{multiplicity of the eigenvalue \( 0 \) of \( L \) is \( 2 \)}.
+
+When \( G \) has a globally reachable node, the rank of \( L \) is \( n - 1 = 7 - 1 = 6 \).
+But since \( G \) doesn't have a globally reachable node in this case, we have that \( \operatorname{rank}(L) < 6 \).
+
+Furthermore, in fact, \( \operatorname{rank}(L) = n - n_s = 7 - 2 = 5 \).

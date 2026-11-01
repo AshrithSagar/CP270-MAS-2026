@@ -20,3 +20,94 @@ Consider the single-population random matching game with \(
 \end{itemize}
 
 \subsection*{Solution}
+
+\subsubsection*{(a)}
+
+\begin{equation*}
+    F(x)
+    =
+    A x
+    =
+    \begin{bmatrix}
+        1 & 4 \\
+        2 & 2
+    \end{bmatrix}
+    \begin{bmatrix}
+        x_1 \\
+        1 - x_1
+    \end{bmatrix}
+    =
+    \begin{bmatrix}
+        4 - 3 x_1 \\
+        2
+    \end{bmatrix}
+\end{equation*}
+
+For \( x_1 > 0 \), we have
+\begin{equation*}
+    F_1(x)
+    =
+    F_2(x)
+    \quad
+    \implies
+    \quad
+    4 - 3 x_1
+    =
+    2
+    \implies
+    x_1
+    =
+    \frac{2}{3}
+    \quad
+    \implies
+    \quad
+    x
+    =
+    \begin{bmatrix}
+        2/3 \\
+        1/3
+    \end{bmatrix}
+\end{equation*}
+
+For the corners, we have
+\begin{equation*}
+    F \left(
+        \begin{bmatrix}
+            1 \\
+            0
+        \end{bmatrix}
+    \right)
+    =
+    \begin{bmatrix}
+        1 \\
+        2
+    \end{bmatrix},
+    \qquad
+    F \left(
+        \begin{bmatrix}
+            0 \\
+            1
+        \end{bmatrix}
+    \right)
+    =
+    \begin{bmatrix}
+        4 \\
+        2
+    \end{bmatrix}
+\end{equation*}
+
+Now, for the unused strategies;
+For \(
+    \begin{bmatrix}
+        1 \\
+        0
+    \end{bmatrix}
+\), we have that strategy 1 is worse than strategy 2 here, hence this is not a NE.\@
+For \(
+    \begin{bmatrix}
+        0 \\
+        1
+    \end{bmatrix}
+\), we have that strategy 2 is worse than strategy 1 here, hence this is also not a NE.\@
+
+Hence, the unique NE for this game is \underline{\( \left( \frac{2}{3}, \frac{1}{3} \right) \)}.

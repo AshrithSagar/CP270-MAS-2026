@@ -141,4 +141,65 @@ Thereby, the \underline{multiplicity of the eigenvalue \( 0 \) of \( L \) is \( 
 When \( G \) has a globally reachable node, the rank of \( L \) is \( n - 1 = 7 - 1 = 6 \).
 But since \( G \) doesn't have a globally reachable node in this case, we have that \( \operatorname{rank}(L) < 6 \).
 
-Furthermore, in fact, \( \operatorname{rank}(L) = n - n_s = 7 - 2 = 5 \).
+Furthermore, in fact,
+\begin{equation*}
+    \operatorname{rank}(L)
+    =
+    n
+    -
+    n_s
+    =
+    7
+    -
+    2
+    =
+    5
+\end{equation*}
+Therefore, \underline{\( \operatorname{rank}(L) = 5 \)}.
+
+\subsubsection*{(c)}
+
+Semi-convergence requires every sink SCC to be aperiodic.
+Here, \( C_2 = \{ 3, 4, 5 \} \) is periodic with period \( 3 \).
+Hence, \underline{\( A \) is not semi-convergent}.
+
+For the initial conditions
+\begin{equation*}
+    x_0
+    =
+    e_3
+    =
+    {
+        \begin{bmatrix}
+            0 & 0 & 1 & 0 & 0 & 0 & 0
+        \end{bmatrix}
+    }^\top
+\end{equation*}
+the system is non-convergent, since it oscillates within \( C_2 \).
+
+For the initial conditions
+\begin{equation*}
+    x_0
+    =
+    e_3
+    +
+    e_4
+    +
+    e_5
+    =
+    {
+        \begin{bmatrix}
+            0 & 0 & 1 & 1 & 1 & 0 & 0
+        \end{bmatrix}
+    }^\top
+\end{equation*}
+the system is convergent, and converges to
+\begin{equation*}
+    x(k)
+    \to
+    {
+        \begin{bmatrix}
+            0 & 0 & 1 & 1 & 1 & 1/3 & 2/3
+        \end{bmatrix}
+    }^\top
+\end{equation*}

@@ -111,3 +111,75 @@ For \(
 \), we have that strategy 2 is worse than strategy 1 here, hence this is also not a NE.\@
 
 Hence, the unique NE for this game is \underline{\( \left( \frac{2}{3}, \frac{1}{3} \right) \)}.
+
+\subsubsection*{(b)}
+
+Replicator dynamics for the \( i \)--th agent is given by
+\begin{equation*}
+    \dot x_i
+    =
+    x_i
+    \hat F_i(x)
+\end{equation*}
+
+\begin{align*}
+    \implies
+    \dot x_1
+    & =
+    x_1
+    \hat F_1(x)
+    =
+    x_1
+    [
+        F_1(x)
+        -
+        \bar F(x)
+    ]
+    =
+    x_1
+    [
+        F_1(x)
+        -
+        x^\top F(x)
+    ]
+    \\ & =
+    x_1
+    [
+        (4 - 3 x_1)
+        -
+        x_1 (4 - 3 x_1)
+        -
+        (1 - x_1) (2)
+    ]
+    =
+    x_1
+    [
+        (1 - x_1) (4 - 3 x_1 - 2)
+    ]
+\end{align*}
+\begin{equation*}
+    \therefore
+    \quad
+    \boxed{
+        {(V_F)}_1(x)
+        =
+        x_1
+        (1 - x_1)
+        (2 - 3 x_1)
+    }
+\end{equation*}
+
+The rest points are
+\begin{equation*}
+    \boxed{
+        x_1
+        =
+        \left\{
+            0,
+            1,
+            \frac{2}{3}
+        \right\}
+    }
+\end{equation*}
+
+Same as from part (a), we have that \underline{\( x_1 = 0 \) and \( x_1 = 1 \) are not NE, and  \( x_1 = 2/3 \) is a NE}.\@

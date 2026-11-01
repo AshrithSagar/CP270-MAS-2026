@@ -183,3 +183,124 @@ The rest points are
 \end{equation*}
 
 Same as from part (a), we have that \underline{\( x_1 = 0 \) and \( x_1 = 1 \) are not NE, and  \( x_1 = 2/3 \) is a NE}.\@
+
+\subsubsection*{(c)}
+
+Smith dynamics for the \( i \)--th agent is given by
+\begin{equation*}
+    \dot x_i
+    =
+    \sum_{j \in S}
+    x_j
+    {[
+            F_i(x)
+            -
+            F_j(x)
+    ]}_+
+    -
+    x_i
+    \sum_{j \in S}
+    {[
+            F_j(x)
+            -
+            F_i(x)
+    ]}_+
+\end{equation*}
+where \( {[ a ]}_+ \triangleq \max \{ 0, a \}, \forall a \in \mathbb{R} \).
+
+\begin{align*}
+    \implies
+    \dot x_1
+    & =
+    x_2
+    {[
+            F_1(x)
+            -
+            F_2(x)
+    ]}_+
+    -
+    x_1
+    {[
+            F_2(x)
+            -
+            F_1(x)
+    ]}_+
+    \\ & =
+    (1 - x_1)
+    {[
+            (4 - 3 x_1)
+            -
+            (2)
+    ]}_+
+    -
+    x_1
+    {[
+            (2)
+            -
+            (4 - 3 x_1)
+    ]}_+
+    \\ & =
+    (1 - x_1)
+    {[ 2 - 3 x_1 ]}_+
+    -
+    x_1
+    {[ -2 + 3 x_1 ]}_+
+    \\ & =
+    {[ 2 - 3 x_1 ]}_+
+    -
+    x_1
+    \left(
+        {[ 2 - 3 x_1 ]}_+
+        +
+        {[ -2 + 3 x_1 ]}_+
+    \right)
+\end{align*}
+Using the identity
+\begin{equation*}
+    {[ a ]}_+
+    +
+    {[ -a ]}_+
+    =
+    \vert a \vert,
+    \quad
+    \forall a \in \mathbb{R}
+\end{equation*}
+\begin{equation*}
+    \therefore
+    \quad
+    \boxed{
+        {(V_F)}_1(x)
+        =
+        {[ 2 - 3 x_1 ]}_+
+        -
+        x_1
+        \vert 2 - 3 x_1 \vert
+    }
+    =
+    \begin{cases}
+        (1 - x_1)
+        (2 - 3 x_1)
+        &
+        \text{if }
+        2 - 3 x_1
+        \geq
+        0
+        \\
+        x_1
+        (2 - 3 x_1)
+        &
+        \text{otherwise}
+    \end{cases}
+\end{equation*}
+
+The rest points are
+\begin{equation*}
+    \boxed{
+        x_1
+        =
+        \left\{
+            0,
+            \frac{2}{3}
+        \right\}
+    }
+\end{equation*}

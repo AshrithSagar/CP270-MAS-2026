@@ -1,0 +1,529 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usetheme{Madrid}
+\usecolortheme{dolphin}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+
+\usepackage{amsmath, amssymb, booktabs}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\title{Mathematical Models of Bounded Rationality}
+\author{Ashrith Sagar Yedlapalli}
+\institute{CP270: Multi-Agent Systems, Control and Learning, IISc}
+\date{November 5, 2026}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=magenta,
+}
+
+\newtheorem{proposition}{Proposition}
+
+\begin{document}
+
+% ---------- 1. Title ----------
+\begin{frame}
+    \titlepage{}
+    \note{Time: 0:00. Introduce yourself and the two-part structure.}
+\end{frame}
+
+% ---------- 2. Outline and time plan ----------
+\begin{frame}{Outline}
+    \textbf{Part I\@: Standard theory (15 min)}
+    \begin{itemize}
+        \item Classical rationality and Nash equilibrium
+        \item Simon's bounded rationality and three kinds of constraint
+        \item Two models: logit quantal response equilibrium and cognitive hierarchy
+    \end{itemize}
+    \vspace{0.5em}
+    \textbf{Part II\@: Research and project (15 min)}
+    \begin{itemize}
+        \item Results on the stag hunt, and where they stop
+        \item QRE versus CH, and the open comparison question
+        \item Project plan: reproduction, extensions, milestones
+    \end{itemize}
+    \note{Time: 1:00. Say explicitly that Part I is background and Part II is the research contribution.}
+\end{frame}
+
+% ---------- 3. Opener ----------
+\begin{frame}{Opening exercise: pick a number}
+    Choose a number $x\in[0,100]$.
+
+    \medskip
+    The player whose number is closest to $\tfrac23$ of the average of all numbers wins.
+
+    \medskip
+    \pause{}
+    Write it down. Hold your answer.
+
+    \medskip
+    \pause{}
+    \textit{Nash equilibrium predicts $x=0$. Experiments on this family of games find choices far above $0$~\cite{Nagel1995}.}
+    \note{Time: 1:00--2:00. Give the audience 20 seconds, then ask for a show of hands on whether they chose below 10, 10--30, or above 30. Use the result to motivate the talk.}
+\end{frame}
+
+% ---------- 4. Classical rationality ----------
+\begin{frame}{Classical rationality: the benchmark}
+    Preferences are complete and transitive, and are represented by $u\colon X\to\mathbb{R}$. The agent solves
+    \[
+        x^{*}\in\arg\max_{x\in A} u(x), \qquad A\subseteq X.
+    \]
+
+    \medskip
+    Three implicit assumptions:
+    \begin{enumerate}
+        \item \textbf{Computation is free.} The maximiser is found however large $A$ is.
+        \item \textbf{Information is complete.} Beliefs are correct posteriors.
+        \item \textbf{Equilibrium beliefs are common knowledge} in games.
+    \end{enumerate}
+    \note{Time: 2:00--3:00. Each assumption will be relaxed in a different model. Mention that the models keep optimisation and equilibrium, and only relax what is assumed about the agent.}
+\end{frame}
+
+% ---------- 5. Nash equilibrium ----------
+\begin{frame}{Nash equilibrium as the benchmark}
+    A profile $\sigma^{*}$ is a Nash equilibrium if for every player $i$,
+    \[
+        \sigma_i^{*}(a_i)>0 \;\Longrightarrow\; a_i\in\arg\max_{b_i}u_i(b_i,\sigma^{*}_{-i}).
+    \]
+
+    \medskip
+    In the $\tfrac23$-of-the-average game, iterated elimination of dominated strategies gives $x=0$.
+
+    \medskip
+    The argument requires every player to reason to infinite depth.
+    \note{Time: 3:00--4:00. Walk through one step of elimination briefly: $x\le 66.7$ is needed to be a best response to the belief that everyone picks uniformly on $[0,100]$, which is an average of $50$.}
+\end{frame}
+
+% ---------- 6. Simon ----------
+\begin{frame}{Simon: satisficing and procedural rationality}
+    Real agents face limits on information, time and computation~\cite{Simon1955}.
+
+    \medskip
+    \textbf{Satisficing:} search until an aspiration level $a$ is met. Choose the first $x$ with $u(x)\ge a$.
+
+    \medskip
+    \textbf{Environment matters:} rationality is a relation between a decision process and its environment~\cite{Simon1956}, not a property of an abstract optimiser.
+    \note{Time: 4:00--5:00. Simon's contribution was to make the process part of the model, not only the outcome.}
+\end{frame}
+
+% ---------- 7. Constraints ----------
+\begin{frame}{Three kinds of constraint}
+    \begin{center}
+        \begin{tabular}{p{2.6cm}p{4.2cm}p{4.2cm}}
+            \toprule
+            \textbf{Type} & \textbf{What is restricted} & \textbf{Example model}\\
+            \midrule
+            Computational & The algorithm, with a cost of computation & Halpern and Pass~\cite{Halpern2015}; resource-rational analysis~\cite{Lieder2020}\\
+            Informational & Mutual information between state and action & Rational inattention~\cite{Sims2003}; costly acquisition~\cite{Gabaix2006}\\
+            Cognitive & Depth of reasoning about others & Level-$k$ and cognitive hierarchy~\cite{StahlWilson1995,CamererHoChong2004}\\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+
+    \medskip
+    The choice of constraint is the main modelling decision. Each one gives a different mathematical object.
+    \note{Time: 5:00--6:00. Today's talk focuses on the noise in response (QRE) and the depth of reasoning (CH). Mention that these are two of many options.}
+\end{frame}
+
+% ---------- 8. Bounded vs irrational ----------
+\begin{frame}{Bounded rationality is not irrationality}
+    \begin{columns}[T]
+        \column{0.48\textwidth}
+        \textbf{Irrationality}
+        \begin{itemize}
+            \item Systematic violation of a normative axiom
+            \item Example: intransitive preferences
+        \end{itemize}
+
+        \column{0.48\textwidth}
+        \textbf{Bounded rationality}
+        \begin{itemize}
+            \item Optimises correctly under a constraint
+            \item The deviation from the unconstrained optimum is caused by the constraint
+        \end{itemize}
+    \end{columns}
+
+    \medskip
+    \textbf{Test:} does the model specify a constrained optimisation problem whose solution is the observed behaviour?
+
+    \medskip
+    Logit choice looks random, but its randomness has a precise structure.
+    \note{Time: 6:00--7:00. This is the criterion the course asked us to apply. Say clearly that a model that just adds noise fails the test unless it is derived from something.}
+\end{frame}
+
+% ---------- 9. Literature evolution ----------
+\begin{frame}{How the literature developed}
+    \begin{enumerate}
+        \item \textbf{Simon's program (1955--1975).} Satisficing and procedural rationality~\cite{Simon1955,Radner1975}. Conceptually rich, little formal game theory.
+        \item \textbf{Probabilistic choice (1959--1995).} Luce's axiom~\cite{Luce1959}; random utility and the logit form~\cite{McFadden1974}; trembling-hand perfection~\cite{Selten1975}.
+        \item \textbf{Noisy and cognitive game theory (1995--2004).} QRE~\cite{McKelveyPalfrey1995}; finite-step reasoning~\cite{StahlWilson1995,Nagel1995}; process data~\cite{CostaGomes2001}; CH~\cite{CamererHoChong2004}.
+        \item \textbf{Synthesis (2001--present).} Structural estimation~\cite{Crawford2013}; costly computation~\cite{Halpern2015}; resource rationality~\cite{Lieder2020}.
+    \end{enumerate}
+    \note{Time: 7:00--8:00. Stage 3 is the turning point. Say that the two models we study come from this stage.}
+\end{frame}
+
+% ---------- 10. Logit choice ----------
+\begin{frame}{Logit choice: where the noise comes from}
+    Random utility: $U(a)=u(a)+\varepsilon_a$, with $\varepsilon_a$ i.i.d.\ extreme value. Then
+    \[
+        \Pr(a)=\frac{\exp(\lambda\,u(a))}{\sum_{b}\exp(\lambda\,u(b))}.
+    \]
+
+    \medskip
+    \begin{itemize}
+        \item $\lambda$ is the precision: how sharply choice follows payoffs.
+        \item The choice probability is smooth and increasing in payoff.
+        \item The logit form follows from a rule, not from arbitrary error~\cite{McFadden1974}.
+    \end{itemize}
+    \note{Time: 8:00--9:00. Keep it short. The derivation from extreme-value errors is the key property; the audience can check it in the report.}
+\end{frame}
+
+% ---------- 11. QRE definition ----------
+\begin{frame}{Model 1: Logit quantal response equilibrium}
+    Each player best-responds to the \emph{true} behaviour of others, but with logit noise.
+
+    \medskip
+    A profile $\sigma$ is a logit QRE with precision $\lambda\ge 0$ if for every $i$ and $a_i$,
+    \[
+        \sigma_i(a_i)=\frac{\exp\bigl(\lambda\,u_i(a_i,\sigma_{-i})\bigr)}
+        {\sum_{b_i}\exp\bigl(\lambda\,u_i(b_i,\sigma_{-i})\bigr)}.
+    \]
+
+    \medskip
+    It is a fixed point. Existence follows from Brouwer's theorem, since the right-hand side is continuous in $\sigma$.
+    \note{Time: 9:00--10:00. Mention McKelvey and Palfrey~\cite{McKelveyPalfrey1995}. Existence by Brouwer is a standard argument; state it as such.}
+\end{frame}
+
+% ---------- 12. QRE limits ----------
+\begin{frame}{QRE\@: two limits}
+    \begin{itemize}
+        \item $\lambda\to 0$: choice is uniform, regardless of payoffs.
+        \item $\lambda\to\infty$: the QRE correspondence converges to the Nash equilibria.
+    \end{itemize}
+
+    \medskip
+    For intermediate $\lambda$, the path $\lambda\mapsto\sigma(\lambda)$ can be traced numerically by homotopy methods~\cite{Turocy2005}.
+
+    \medskip
+    \textit{This is the mechanism that connects QRE to Nash: the benchmark is recovered as the noise vanishes.}
+    \note{Time: 10:00--11:00. This is important for the comparison later, since CH recovers Nash by a different limit.}
+\end{frame}
+
+% ---------- 13. CH definition ----------
+\begin{frame}{Model 2: Cognitive hierarchy}
+    Levels $k\in\{0,1,2,\dots\}$ with Poisson shares
+    \[
+        f(k)=\frac{e^{-\tau}\tau^k}{k!}.
+    \]
+
+    \medskip
+    A level-$k$ player believes others are at levels $h<k$:
+    \[
+        g_k(h)=\frac{f(h)}{\sum_{j<k}f(j)}, \qquad h<k.
+    \]
+
+    \medskip
+    Level $0$ plays a default rule. Level $k$ best-responds to beliefs $g_k$.
+
+    \medskip
+    \textit{The key difference from QRE\@: beliefs are truncated. Others are assumed to reason less.}
+    \note{Time: 11:00--12:00. Camerer, Ho and Chong~\cite{CamererHoChong2004} unify level-k models with this single Poisson parameter $\tau$.}
+\end{frame}
+
+% ---------- 14. CH prediction in the 2/3 game ----------
+\begin{frame}{CH prediction in the $\tfrac23$-of-the-average game}
+    Level 0 is uniform on $[0,100]$, so $x_0=50$. Level $k$ best-responds with $x_k=\tfrac23 m_k$, where $m_k=\sum_{h<k}g_k(h)x_h$.
+
+    \medskip
+    \begin{center}
+        \small
+        \begin{tabular}{ccccc}
+            \toprule
+            $k$ & $\sum_{h<k}f(h)$ & $m_k$ & $x_k$ & $f(k)x_k$\\
+            \midrule
+            0 & --- & --- & 50.00 & 11.16\\
+            1 & 0.2231 & 50.00 & 33.33 & 11.16\\
+            2 & 0.5578 & 40.00 & 26.67 & 6.69\\
+            3 & 0.8089 & 35.86 & 23.91 & 3.00\\
+            4 & 0.9344 & 34.25 & 22.83 & 1.08\\
+            5 & 0.9815 & 33.72 & 22.48 & 0.32\\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+
+    \medskip
+    With $\tau=1.5$, the predicted average is about $33.8$, so the target is about $22.5$.
+    \note{Time: 12:00--13:00. Important caveat to say aloud: these are hand calculations to two decimals. They are the first thing the project will reproduce in code.}
+\end{frame}
+
+% ---------- 15. Stag hunt ----------
+\begin{frame}{Illustrative problem: a symmetric stag hunt}
+    \begin{columns}[T]
+        \column{0.5\textwidth}
+        \begin{center}
+            \begin{tabular}{c|cc}  % chktex 44
+                \toprule
+                & $A$ & $B$\\
+                \midrule
+                $A$ & 4 & 0\\
+                $B$ & 3 & 3\\
+                \bottomrule
+            \end{tabular}
+        \end{center}
+        \vspace{0.5em}
+        Row player's payoffs. The game is symmetric.
+
+        \column{0.5\textwidth}
+        \textbf{Nash equilibria:}
+        \begin{itemize}
+            \item $(A,A)$ and $(B,B)$ in pure strategies
+            \item Mixed: $\Pr(A)=\tfrac34$
+        \end{itemize}
+        \vspace{0.5em}
+        Nash says nothing about which equilibrium players reach.
+    \end{columns}
+    \note{Time: 13:00--14:00. Note that $A$ is payoff-dominant but risky, since miscoordinating against $B$ gives $0$.}
+\end{frame}
+
+% ---------- 16. Stag hunt: logit response plot ----------
+\begin{frame}{Stag hunt: the logit response $F(p)$}
+    With $p=\Pr(\text{opponent plays }A)$, the logit response is
+    \[
+        F(p)=\frac{1}{1+\exp\bigl(-\lambda(4p-3)\bigr)}.
+    \]
+    A symmetric QRE is a fixed point $p=F(p)$.
+
+    \medskip
+    \begin{center}
+        \begin{tikzpicture}
+            \begin{axis}[
+                    width=0.62\textwidth, height=0.42\textheight,
+                    xlabel={$p$}, ylabel={$F(p)$},
+                    domain=0:1, samples=200,
+                    xmin=0, xmax=1, ymin=0, ymax=1,
+                legend pos=north west, grid=major, grid style={gray!20}]
+                \addplot[black, dashed, thick] {x};
+                \addplot[blue, thick] {1/(1+exp(-1*(4*x-3)))};
+                \addplot[red, very thick] {1/(1+exp(-4*(4*x-3)))};
+                \legend{$y=p$, $\lambda=1$, $\lambda=4$}
+            \end{axis}
+        \end{tikzpicture}
+    \end{center}
+    \note{Time: 14:00--15:00. Point to the crossings for $\lambda=4$. Three crossings is the multiplicity result of the next part. Mention that $\lambda=4$ is above the threshold $\tfrac{10}{3}\ln 3\approx 3.67$.}
+\end{frame}
+
+% ---------- 17. Result 1 ----------
+\begin{frame}{Result 1: uniqueness for low precision}
+    \begin{proposition}
+        If $0\le\lambda<1$, the symmetric logit QRE of the stag hunt is unique.
+    \end{proposition}
+
+    \medskip
+    \textbf{Proof idea.}
+    \[
+        F'(p)=4\lambda\,F(p)\bigl(1-F(p)\bigr)\le \lambda, \qquad\text{since } F(1-F)\le\tfrac14.
+    \]
+    For $\lambda<1$, $F$ is a contraction on $[0,1]$. Banach's fixed-point theorem gives a unique fixed point.
+
+    \medskip
+    \textit{When players are close to uniform, the prediction is sharp.}
+    \note{Time: 15:00--16:00. Only the contraction argument needs to be on the board. The full details are in the report, Proposition 1.}
+\end{frame}
+
+% ---------- 18. Result 2 ----------
+\begin{frame}{Result 2: multiplicity for high precision}
+    \begin{proposition}
+        If $\lambda>\tfrac{10}{3}\ln 3\approx 3.67$, the symmetric logit QRE has at least three solutions, in $(0,\tfrac12)$, $(\tfrac34,\tfrac9{10})$ and $(\tfrac9{10},1)$.
+    \end{proposition}
+
+    \medskip
+    \textbf{Proof.} Let $G(p)=F(p)-p$. Evaluate the signs:
+    \begin{center}
+        \small
+        \begin{tabular}{cccccc}
+            \toprule
+            $p$ & $0$ & $\tfrac12$ & $\tfrac34$ & $\tfrac9{10}$ & $1$\\
+            \midrule
+            $\operatorname{sign} G(p)$ & $+$ & $-$ & $-$ & $+$ & $-$\\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    The sign change at $\tfrac9{10}$ holds exactly when $\lambda>\tfrac{10}{3}\ln 3$.
+    \note{Time: 16:00--17:00. The intermediate value theorem gives one zero per interval. The threshold is a sufficient condition for the sign change, not a sharp bound on the number of equilibria.}
+\end{frame}
+
+% ---------- 19. Middle equilibrium ----------
+\begin{frame}{Where the middle equilibrium goes}
+    For large $\lambda$, write $p_\lambda=\tfrac34+\delta_\lambda$. Setting $x=e^{-4\lambda\delta}$, the fixed-point equation becomes
+    \[
+        x=\frac{\tfrac14-\delta}{\tfrac34+\delta}\;\longrightarrow\;\tfrac13.
+    \]
+
+    \medskip
+    Hence
+    \[
+        \delta_\lambda\sim\frac{\ln 3}{4\lambda}.
+    \]
+
+    \medskip
+    The middle equilibrium converges to the mixed Nash point from \emph{above}, at rate $1/\lambda$.
+
+    \medskip
+    \textit{This is a leading-order calculation. A full proof of the rate is not yet written.}
+    \note{Time: 17:00--18:00. Be clear that this is a leading-order calculation. An audience member may ask for the error term.}
+\end{frame}
+
+% ---------- 20. QRE vs CH ----------
+\begin{frame}{Two models, two different routes to Nash}
+    \begin{center}
+        \small
+        \begin{tabular}{p{2.8cm}p{4.2cm}p{4.2cm}}
+            \toprule
+            & \textbf{QRE}~\cite{McKelveyPalfrey1995} & \textbf{CH}~\cite{CamererHoChong2004}\\
+            \midrule
+            Parameter & $\lambda$, precision & $\tau$, mean reasoning depth\\
+            Mechanism & Noise in response & Limited depth of beliefs\\
+            Beliefs & Correct about others & Truncated: others reason less\\
+            Limit to Nash & $\lambda\to\infty$ & Not a direct limit; $\tau\to\infty$ pushes the prediction toward the iterated best-response fixed point (heuristic in the $\tfrac23$ game)\\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \note{Time: 18:00--19:00. This table is the core of the comparison. The CH limit claim in the last row is a heuristic, not a theorem. Say so if asked.}
+\end{frame}
+
+% ---------- 21. Open comparison ----------
+\begin{frame}{The open question: same average, different distributions}
+    Both models can predict play away from $0$ in the $\tfrac23$ game.
+
+    \medskip
+    \textbf{Question:} can two models with similar average predictions be told apart?
+
+    \medskip
+    \begin{itemize}
+        \item QRE\@: every player has the same noisy response, so the individual choice distribution is smooth around the equilibrium.
+        \item CH\@: players are heterogeneous in depth, so the distribution is a mixture over levels with Poisson weights.
+    \end{itemize}
+
+    \medskip
+    The difference is testable with individual-level data, not with averages alone.
+    \note{Time: 19:00--20:00. This is the main research question. Make it explicit, since it is the bridge to the project.}
+\end{frame}
+
+% ---------- 22. Open problems ----------
+\begin{frame}{What the analysis leaves open}
+    \begin{enumerate}
+        \item \textbf{Gap in the multiplicity result.} For $1\le\lambda\le 3.67$, the analysis does not determine the number of symmetric QREs.
+        \item \textbf{Exact count.} The sign argument gives three solutions, not an exact count.
+        \item \textbf{CH asymptotics.} The limit of the CH prediction as $\tau\to\infty$ is heuristic.
+        \item \textbf{Heterogeneity.} The effect of player-specific $\lambda_i$ on the equilibrium set is unknown.
+        \item \textbf{Dynamics.} Whether adaptive play converges to QRE or CH is less developed than the static theory.
+    \end{enumerate}
+    \note{Time: 20:00--21:00. Items 1 and 2 are the most concrete. They are good candidates for numerical work in the project.}
+\end{frame}
+
+% ---------- 23. Other directions ----------
+\begin{frame}{Other directions I considered}
+    \begin{itemize}
+        \item \textbf{Rational inattention}~\cite{Sims2003}: a capacity constraint on mutual information gives logit-like choice from a principled constraint. Strategic extensions are less developed.
+        \item \textbf{Costly computation}~\cite{Halpern2015}: complexity-penalised utility in games.
+        \item \textbf{Resource rationality}~\cite{Lieder2020}: a general framework, but hard to make precise enough to test.
+    \end{itemize}
+
+    \medskip
+    I kept QRE and CH as the primary direction, since they have the most mathematical structure, the best data, and the clearest benchmark.
+    \note{Time: 21:00--22:00. Keep this short. The audience will want to know why these were not chosen. Give the one-line reason for each.}
+\end{frame}
+
+% ---------- 24. Project: three parts ----------
+\begin{frame}{Project: reproduce, verify, extend}
+    \begin{columns}[T]
+        \column{0.31\textwidth}
+        \textbf{Reproduce}
+        \begin{itemize}
+            \item QRE branches in the stag hunt via homotopy~\cite{Turocy2005}
+            \item CH prediction table in the $\tfrac23$ game
+        \end{itemize}
+
+        \column{0.31\textwidth}
+        \textbf{Verify}
+        \begin{itemize}
+            \item Propositions 1 and 2 numerically
+            \item The $\ln 3/(4\lambda)$ asymptotic
+        \end{itemize}
+
+        \column{0.31\textwidth}
+        \textbf{Extend}
+        \begin{itemize}
+            \item Critical $\lambda$ values where the equilibrium count changes
+            \item Heterogeneous $\lambda_i$
+            \item Fit QRE and CH to individual data
+        \end{itemize}
+    \end{columns}
+    \note{Time: 22:00--23:00. Be explicit that reproduction and verification are not extensions. Reproduction checks existing results; extension produces new analysis.}
+\end{frame}
+
+% ---------- 25. Project plan detail ----------
+\begin{frame}{Project plan: methods and tools}
+    \begin{enumerate}
+        \item \textbf{Equilibrium tracing.} Solve $p=F(p)$ on a grid of $\lambda$. Track branches by homotopy in $\lambda$, using Python with \texttt{scipy} root finding.
+        \item \textbf{CH computation.} Implement the level recursion exactly, with $\tau$ as a parameter. Check the hand table. Test sensitivity to $\tau$ and to the level-0 rule.
+        \item \textbf{Estimation.} Maximum likelihood for $\lambda$ and $\tau$ on published choice data, if available. Compare the two models by log-likelihood on the same data.
+    \end{enumerate}
+    \note{Time: 23:00--24:00. Data availability is an open item. I have not yet confirmed which published datasets are accessible. Say this honestly.}
+\end{frame}
+
+% ---------- 26. Milestones and risks ----------
+\begin{frame}{Milestones and risks}
+    \begin{columns}[T]
+        \column{0.48\textwidth}
+        \textbf{Milestones (relative)}
+        \begin{enumerate}
+            \item Code and check the CH table
+            \item Trace stag hunt QRE branches
+            \item Verify Propositions 1--2 numerically
+            \item First extension: critical $\lambda$ values
+            \item Estimation comparison, if data is available
+            \item Final write-up
+        \end{enumerate}
+
+        \column{0.48\textwidth}
+        \textbf{Risks}
+        \begin{itemize}
+            \item Homotopy may jump between branches. Check with a fine grid.
+            \item Hand calculations may contain errors. Reproduce first.
+            \item Data access may be limited. Fall back to simulation-based comparison.
+            \item Scope creep. Limit the extensions to two.
+        \end{itemize}
+    \end{columns}
+    \note{Time: 24:00--25:00. Fill in real dates once the course deadlines are confirmed.}
+\end{frame}
+
+% ---------- 27. Summary ----------
+\begin{frame}{Summary}
+    \begin{enumerate}
+        \item Bounded rationality models keep optimisation and equilibrium, and relax a specific assumption.
+        \item QRE relaxes response: noise recovers Nash as $\lambda\to\infty$. CH relaxes beliefs: finite depth gives a Poisson mixture.
+        \item In the stag hunt, low precision gives a unique QRE, and high precision gives multiplicity.
+        \item The central open question is whether QRE and CH can be told apart by individual data.
+    \end{enumerate}
+    \note{Time: 25:00--26:00. Close on the open question. It sets up the project.}
+\end{frame}
+
+% ---------- 28. Questions ----------
+\begin{frame}
+    \centering
+    \Huge Questions?
+    \note{Time: 26:00--30:00. Leave the questions slide up. Keep the references slide ready as backup.}
+\end{frame}
+
+% ---------- 29. References (backup) ----------
+\begin{frame}[allowframebreaks]{References}
+    \footnotesize
+    \bibliographystyle{plain}
+    \bibliography{../Common/references.bib}
+\end{frame}
+
+\end{document}

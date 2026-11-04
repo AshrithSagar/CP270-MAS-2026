@@ -1,0 +1,389 @@
+\documentclass[12pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage{latexsym, amsfonts, amssymb, amsthm, amsmath}
+\usepackage{enumitem, geometry, graphicx, fancybox, hyperref, footmisc}
+\usepackage{booktabs, multirow}
+\usepackage[inkscapelatex=false]{svg}
+\usepackage{listings, xcolor, cancel, dsfont, caption, mathcommand, microtype}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=magenta,
+}
+\geometry{
+    left=1in,
+    right=1in,
+    top=1in,
+    bottom=1in
+}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\title{Mathematical Models of Bounded Rationality}
+\author{Ashrith Sagar Yedlapalli\\[2pt]\small CP270: Multi-Agent Systems, Control and Learning, IISc}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+    Classical game theory assumes that players compute exact best responses and hold correct beliefs about one another.
+    Experiments show that observed behaviour departs from these assumptions in systematic ways.
+    This report surveys two families of boundedly rational models for finite normal-form games: the logit quantal response equilibrium (QRE) of McKelvey and Palfrey, which models noisy best response, and the cognitive hierarchy (CH) model of Camerer, Ho and Chong, which models finite-depth reasoning.
+    We set out the mathematical structure of both, prove two results for a symmetric $2\times 2$ coordination game, and compute the predictions of the CH model in the $\tfrac23$-of-the-average game.
+    We close by identifying extensions that the existing literature leaves open.
+\end{abstract}
+
+\section{Introduction}
+
+Game theory's central solution concept, Nash equilibrium, rests on three demanding assumptions: that agents can find optimal actions at no cost, that they hold correct beliefs about the behaviour of others, and that these beliefs are consistent with the behaviour of others in equilibrium.
+Laboratory evidence suggests that these assumptions often fail.
+Players in guessing games stop reasoning after a few steps, and players in coordination games do not reliably select equilibria that Nash theory identifies as focal.
+
+The aim of this report is to study mathematical models that retain optimisation and equilibrium reasoning, but relax these assumptions in a controlled way.
+We focus on two model families.
+The QRE relaxes \emph{how} players respond to their beliefs: choices are noisy functions of expected payoffs.
+The CH model relaxes \emph{what} beliefs players can form: each player reasons to a finite depth.
+We compare them on a stylised coordination game and on a guessing game with experimental evidence.
+
+The report is organised as follows.
+Section~\ref{sec:concept} explains bounded rationality and how it differs from irrationality.
+Section~\ref{sec:lit} summarises the literature.
+Section~\ref{sec:setup} introduces the model framework.
+Sections~\ref{sec:qre} and~\ref{sec:ch} define the two models.
+Sections~\ref{sec:stag} and~\ref{sec:beauty} analyse the illustrative problems.
+Section~\ref{sec:compare} compares the models with classical rationality, and
+Section~\ref{sec:future} discusses extensions.
+
+\section{The concept of bounded rationality}\label{sec:concept}
+
+\subsection{Classical rationality}
+
+The standard model of a decision-maker has a set of alternatives $X$ and a complete, transitive preference relation $\succsim$ on $X$.
+Under standard regularity conditions, this preference relation is represented by a utility function $u\colon X\to\mathbb{R}$, and the agent chooses
+\[
+    x^{*}\in\arg\max_{x\in A} u(x)
+\]
+from a feasible set $A\subseteq X$.
+Three implicit assumptions make this description work.
+Computation is free, so the agent finds the maximiser however large $A$ is.
+Information is complete, and beliefs are correct posteriors.
+In games, equilibrium beliefs are common knowledge.
+
+\subsection{Simon's notion}
+
+Herbert Simon argued that these assumptions misdescribe real decision-making, which is constrained by limited information, time and computational capacity~\cite{Simon1955}.
+He proposed two ideas that remain central.
+The first is \emph{satisficing}: rather than searching for the global maximum, an agent accepts the first alternative that meets an aspiration level.
+The second is that rationality is a relation between a decision process and its environment, not a property of an abstract optimiser~\cite{Simon1956}.
+Simon's emphasis was on procedures, not only on outcomes.
+
+\subsection{Why constraints matter}
+
+Constraints can enter a model in three ways.
+\emph{Computational} constraints restrict the algorithm that produces the choice, and a cost may be charged for computation.
+\emph{Informational} constraints restrict what the agent can observe or process.
+Under a Shannon capacity constraint, for instance, the mutual information between the state and the action is bounded~\cite{Sims2003}.
+\emph{Cognitive} constraints restrict the depth of reasoning, for example how many levels of ``I think that you think'' an agent can form.
+Each kind of constraint yields a different mathematical object, and the choice of constraint is the main modelling decision.
+
+\subsection{Bounded rationality versus irrationality}
+
+Irrationality means systematic violation of a normative standard, such as intransitive preferences.
+Bounded rationality means that the agent optimises correctly subject to a constraint, and the observed deviation from the unconstrained optimum is the consequence of that constraint.
+A practical test distinguishes the two: a model of bounded rationality should specify a constrained optimisation problem whose solution is the observed behaviour.
+A model that simply adds noise, or posits an unexplained heuristic, is closer to a descriptive theory and needs separate justification.
+
+The distinction matters for the models studied here.
+Logit choice looks random, but its randomness has a precise structure: the probability of an action is a smooth, increasing function of its expected payoff.
+The randomness is derived from a rule, not added as arbitrary error.
+
+\section{Overview of the literature}\label{sec:lit}
+
+The literature developed in four stages.
+
+\paragraph{Simon's program (1955--1975)}
+Simon introduced satisficing and the procedural view of rationality~\cite{Simon1955,Simon1956}.
+Later work formalised search and aspiration adjustment~\cite{Radner1975}.
+This literature is conceptually rich but has limited formal game theory.
+
+\paragraph{Probabilistic choice (1959--1995)}
+Luce's choice axiom gives a probabilistic model of choice from a single principle~\cite{Luce1959}, and random utility theory provides the econometric foundation for the logit form~\cite{McFadden1974}.
+In game theory, Selten's trembling-hand perfection introduces small errors as a refinement device, not as a behavioural model~\cite{Selten1975}.
+
+\paragraph{Noisy and cognitive game theory (1995--2004)}
+This is the turning point.
+McKelvey and Palfrey propose the QRE as a behavioural equilibrium concept and estimate it on data~\cite{McKelveyPalfrey1995}.
+Stahl and Wilson, and independently Nagel, show that players reason in finite steps~\cite{StahlWilson1995,Nagel1995}.
+Costa-Gomes, Crawford and Broseta use process data to show that individuals differ in reasoning depth~\cite{CostaGomes2001}.
+Camerer, Ho and Chong unify these findings in a cognitive hierarchy model with a single parameter~\cite{CamererHoChong2004}.
+
+\paragraph{Synthesis and constrained computation (2001--present)}
+Structural estimation of nonequilibrium models is surveyed in~\cite{Crawford2013}.
+Models of rational inattention and costly information acquisition formalise the informational constraint~\cite{Sims2003,Gabaix2006}.
+Halpern and Pass model games in which computation is costly~\cite{Halpern2015}, and Lieder and
+Griffiths argue for a general framework of resource-rational analysis~\cite{Lieder2020}.
+The book-length treatments are~\cite{Rubinstein1998, Gigerenzer2001, GoereeHoltPalfrey2016}.
+
+A thread runs through this literature.
+QRE and level-$k$ models answer the same question in different ways.
+QRE introduces noise between beliefs and actions, while CH limits the depth of beliefs.
+Comparing them directly is a productive research question, and the comparison is taken up in Section~\ref{sec:future}.
+
+\section{Model framework}\label{sec:setup}
+
+Let $G=(N,{(A_i)}_{i\in N},{(u_i)}_{i\in N})$ be a finite normal-form game.
+Let $\Delta(A_i)$ denote the probability simplex over $A_i$, and write
+$\sigma_i\in\Delta(A_i)$ for a mixed strategy of player $i$.
+The expected utility of pure action $a_i$ against the profile $\sigma_{-i}$ of the others is
+\[
+    u_i(a_i,\sigma_{-i}) = \sum_{a_{-i}\in A_{-i}} u_i(a_i,a_{-i})
+    \prod_{j\neq i}\sigma_j(a_j).
+\]
+A Nash equilibrium is a profile $\sigma^{*}$ such that $\sigma_i^{*}(a_i)>0$ only if $a_i\in\arg\max_{b_i\in A_i} u_i(b_i,\sigma^{*}_{-i})$ for every $i$.
+Nash equilibrium is the benchmark against which both models below are measured.
+
+\section{Model 1: Logit quantal response equilibrium}\label{sec:qre}
+
+\begin{definition}[Logit QRE]
+    Let $\lambda\ge 0$ be a precision parameter.
+    A profile $\sigma$ is a logit QRE with precision $\lambda$ if, for every player $i$ and action $a_i\in A_i$,
+    \[
+        \sigma_i(a_i)=\frac{\exp\bigl(\lambda\,u_i(a_i,\sigma_{-i})\bigr)}
+        {\sum_{b_i\in A_i}\exp\bigl(\lambda\,u_i(b_i,\sigma_{-i})\bigr)}.
+    \]
+\end{definition}
+
+The parameter $\lambda$ measures how sharply choice tracks expected payoffs.
+The logit form is the choice rule implied by random utility with independent extreme-value errors~\cite{McFadden1974}.
+Each player best-responds to the \emph{true} behaviour of the others, but the best response is noisy.
+
+\begin{remark}[Limiting behaviour]
+    As $\lambda\to 0$, every action is chosen with equal probability.
+    As $\lambda\to\infty$, the QRE correspondence converges to the set of Nash equilibria.
+    For intermediate $\lambda$, the path $\lambda\mapsto\sigma(\lambda)$ can be traced numerically by homotopy methods~\cite{Turocy2005}.
+\end{remark}
+
+\section{Model 2: Cognitive hierarchy}\label{sec:ch}
+
+Let $\tau>0$ and let $f(k)$ denote the fraction of players who reason to level $k\in\{0,1,2,\dots\}$.
+The CH model uses the Poisson distribution
+\[
+    f(k)=\frac{e^{-\tau}\tau^{k}}{k!}.
+\]
+A level-$0$ player chooses according to a fixed default rule $\pi_0$.
+A level-$k$ player, for $k\ge 1$, believes that opponents are distributed over the lower levels $h<k$ with probabilities
+\[
+    g_k(h)=\frac{f(h)}{\sum_{j<k}f(j)},\qquad h<k,
+\]
+and best-responds to these beliefs.
+
+The truncation to $h<k$ is the key feature.
+A level-$k$ player believes that others reason less than she does.
+Under QRE, by contrast, every player best-responds to the true equilibrium behaviour of others.
+The two models therefore differ in their assumptions about beliefs, not only about responses.
+
+\section{Illustrative problem 1: a symmetric stag hunt}\label{sec:stag}
+
+\subsection{The game}
+
+Consider the symmetric $2\times 2$ game in which both players choose between $A$ and $B$.
+The row player's payoff is
+\[
+    \begin{array}{c|cc}  % chktex 44
+        & A & B\\\hline  % chktex 44
+        A & 4 & 0\\
+        B & 3 & 3
+    \end{array}
+\]
+where the entry in row $a$ and column $b$ is the payoff when the row player chooses $a$ and the column player chooses $b$.
+The pure profiles $(A,A)$ and $(B,B)$ are both Nash equilibria, and there is a mixed equilibrium in which each player chooses $A$ with probability $3/4$.
+
+\subsection{Why the Nash benchmark is incomplete}
+
+Nash theory identifies three equilibria but gives no guidance on which one players will reach.
+It also says nothing about how play responds when players are uncertain or imperfect, which is the situation the QRE is designed to address.
+
+\subsection{The symmetric QRE}
+
+Let $p$ be the probability that the opponent chooses $A$.
+Then
+\[
+    u(A\mid p)=4p,\qquad u(B\mid p)=3.
+\]
+Under the logit rule, the probability that a player chooses $A$ is
+\[
+    F(p)=\frac{e^{4\lambda p}}{e^{4\lambda p}+e^{3\lambda}}
+    =\frac{1}{1+\exp\bigl(-\lambda(4p-3)\bigr)}.
+\]
+A symmetric logit QRE is a fixed point $p=F(p)$.
+Note that $F(3/4)=1/2\neq 3/4$, so the mixed Nash point is not a QRE for any finite $\lambda>0$.
+
+\begin{proposition}[Uniqueness for small precision]\label{prop:uniq}
+    If $0\le\lambda<1$, the symmetric logit QRE of the stag hunt is unique.
+\end{proposition}
+
+\begin{proof}
+    Differentiating gives
+    \[
+        F'(p)=4\lambda\,F(p)\bigl(1-F(p)\bigr).
+    \]
+    Since $F(p)(1-F(p))\le\tfrac14$ for all $p$, we have $|F'(p)|\le\lambda$ on $[0,1]$.
+    For $\lambda<1$, $F$ is a contraction on $[0,1]$.
+    Since $F$ maps $[0,1]$ into $(0,1)\subset[0,1]$, the Banach fixed-point theorem gives a unique fixed point.
+\end{proof}
+
+\begin{proposition}[Multiplicity for high precision]\label{prop:multi}
+    If $\lambda>\tfrac{10}{3}\ln 3\approx 3.67$, the symmetric logit QRE of the stag
+    hunt has at least three solutions, one in each of the intervals
+    $(0,\tfrac12)$, $(\tfrac34,\tfrac9{10})$ and $(\tfrac9{10},1)$.
+\end{proposition}
+
+\begin{proof}
+    Let $G(p)=F(p)-p$.
+    A fixed point is a zero of $G$.
+    We evaluate $G$ at four points.
+    \begin{itemize}
+        \item $G(0)=F(0)>0$.
+        \item $G(\tfrac12)=\dfrac{1}{1+e^{\lambda}}-\dfrac12<0$, since $\lambda>0$.
+        \item $G(\tfrac34)=\tfrac12-\tfrac34<0$.
+        \item $G(\tfrac9{10})=\dfrac{1}{1+e^{-0.6\lambda}}-\dfrac9{10}$.
+            This is positive exactly when $e^{-0.6\lambda}<\tfrac19$, that is, when $\lambda>\dfrac{\ln 9}{0.6}=\dfrac{10}{3}\ln 3$.
+        \item $G(1)=F(1)-1<0$.
+    \end{itemize}
+    Under the stated condition on $\lambda$, $G$ changes sign on each of the three intervals.
+    The intermediate value theorem gives a zero in each.
+    \qed{}
+\end{proof}
+
+\begin{remark}[Asymptotics of the middle equilibrium]\label{rem:asym}
+    For large $\lambda$, the middle fixed point has the form $p_\lambda=\tfrac34+\delta_\lambda$ with $\delta_\lambda\to 0$.
+    Substituting into $F(p)=p$ and writing $x=e^{-4\lambda\delta}$, one gets $x=\dfrac{1/4-\delta}{3/4+\delta}\to\tfrac13$, which gives $\delta_\lambda\sim \dfrac{\ln 3}{4\lambda}$.
+    So the middle equilibrium converges to the mixed Nash point, but it lies slightly above it, not at it.
+    The argument is a leading-order calculation, not a full proof of the rate.
+\end{remark}
+
+\begin{remark}[Interpretation]
+    Proposition~\ref{prop:uniq} says that when players are nearly indifferent to noise, the model makes a sharp prediction: play is close to uniform and the path of play is determined.
+    Proposition~\ref{prop:multi} says that when precision is high, the model reproduces the multiplicity of Nash equilibria.
+    For $1\le\lambda\le 3.67$, the arguments above do not settle how many symmetric QREs exist.
+    Determining this range is a question that a numerical computation can answer and that the analysis here does not.
+\end{remark}
+
+\section{Illustrative problem 2: the \texorpdfstring{$\tfrac23$}{2/3}-of-the-average game}\label{sec:beauty}
+
+\subsection{The game}
+
+Each of many players chooses a number $x_i\in[0,100]$.
+The player whose number is closest to $\tfrac23$ of the average of all chosen numbers wins a fixed prize.
+Iterated elimination of dominated strategies gives $x=0$ as the unique Nash equilibrium.
+
+\subsection{Why Nash is unrealistic here}
+
+The elimination argument requires every player to assume that every other player performs the same argument to infinite depth.
+In experiments on related ``$p$-beauty contest'' games, choices cluster well above $0$, and the typical choice is consistent with only a few steps of reasoning~\cite{Nagel1995}.
+
+\subsection{Cognitive hierarchy prediction}
+
+Let the level-$0$ rule be uniform on $[0,100]$, so that $x_0=50$ in expectation.
+A level-$k$ player who believes the average of others is $m_k$ best-responds with $x_k=\tfrac23 m_k$.
+Her belief about the average is
+\[
+    m_k=\sum_{h<k} g_k(h)\,x_h,\qquad x_k=\tfrac23\,m_k.
+\]
+The population average predicted by the model is $\sum_{k\ge 0} f(k)\,x_k$.
+
+We take $\tau=1.5$, a value in the range that Camerer, Ho and Chong estimate~\cite{CamererHoChong2004}.
+The Poisson weights are $f(0)\approx 0.2231$, $f(1)\approx 0.3347$, $f(2)\approx 0.2510$, $f(3)\approx 0.1255$, $f(4)\approx 0.0471$, $f(5)\approx 0.0141$.
+Levels $0$ to $5$ together carry about $98.1\%$ of the mass.
+
+\begin{center}
+    \begin{tabular}{ccccc}
+        \toprule
+        $k$ & $\sum_{h<k} f(h)$ & $m_k$ & $x_k=\tfrac23 m_k$ & $f(k)\,x_k$\\
+        \midrule
+        0 & ---     & ---    & 50.00 (default) & 11.16\\
+        1 & 0.2231 & 50.00 & 33.33 & 11.16\\
+        2 & 0.5578 & 40.00 & 26.67 & 6.69\\
+        3 & 0.8089 & 35.86 & 23.91 & 3.00\\
+        4 & 0.9344 & 34.25 & 22.83 & 1.08\\
+        5 & 0.9815 & 33.72 & 22.48 & 0.32\\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+These are hand calculations rounded to two decimals.
+For example, level $3$ has beliefs $g_3=(0.2758,\,0.4137,\,0.3103)$ over levels $0,1,2$, which gives $m_3\approx 35.86$.
+
+Summing the last column over levels $0$ to $5$ gives about $33.4$.
+Levels $k\ge 6$ carry about $1.9\%$ of the mass and have choices near $22$, so they add roughly $0.4$.
+The predicted population average is therefore about $33.8$, and the implied target of the game is $\tfrac23\cdot 33.8\approx 22.5$.
+
+\subsection{Interpretation}
+
+Under the CH model, the population average sits well above $0$.
+Each step of reasoning multiplies the belief about the average by roughly $\tfrac23$, but the
+Poisson weights concentrate mass on levels $1$ to $3$.
+The model therefore predicts play that is far from equilibrium but close to a small number of reasoning steps, which is the qualitative pattern reported in the experiments.
+
+\begin{remark}[Comparison with QRE]
+    QRE with finite precision also predicts play away from $0$, but for a different reason: players are noisy, not limited in depth.
+    The two models can therefore fit similar averages while disagreeing about the distribution of individual choices.
+    Telling them apart requires data on individual choices or process data.
+\end{remark}
+
+\section{Comparison with classical rationality}\label{sec:compare}
+
+Classical rationality makes sharp predictions.
+In the stag hunt it predicts that play is one of two pure equilibria or the mixed point, and in the beauty contest it predicts $0$.
+The bounded-rationality models make predictions that are smoother and closer to the data, at the cost of extra parameters.
+
+The comparison exposes a structural difference between the models.
+In the QRE, the parameter $\lambda$ governs how much payoffs affect choice, and the Nash benchmark is recovered as $\lambda\to\infty$.
+In the CH model, the parameter $\tau$ governs how deep reasoning goes, and it does not converge to Nash as $\tau$ grows.
+Instead, as $\tau\to\infty$ the CH prediction approaches the fixed point of the iterated best-response map, which in the beauty contest is $0$.
+The two models therefore reach the Nash benchmark by different limits.
+
+\section{Research directions and extensions}\label{sec:future}
+
+The results above suggest several extensions.
+We distinguish reproduction of existing results from new contributions.
+
+\begin{itemize}
+    \item \textbf{Closing the gap in Proposition~\ref{prop:multi}.}
+        The analysis establishes multiplicity only for $\lambda>3.67$.
+        A numerical study of the
+        QRE correspondence in the stag hunt would identify the critical values at which the number of symmetric equilibria changes.
+        This is a computational extension of an existing result.
+    \item \textbf{Comparing the two model families on the same data.}
+        Fitting QRE and CH to the same individual-level data, and comparing predictions of the distribution of choices, is an empirical-methodological question.
+        The models make different predictions about the shape of choice distributions, which is a testable difference.
+    \item \textbf{Heterogeneous precision.}
+        Allowing $\lambda$ to vary across players is a natural extension that the standard QRE does not explore.
+        Its effect on the equilibrium set is an open analytical question.
+    \item \textbf{Alternative noise structures.}
+        The logit rule rests on extreme-value errors.
+        Replacing them with other error distributions changes the choice function, and it is an open question which properties of the logit QRE survive.
+    \item \textbf{Convergence of learning dynamics.}
+        Whether adaptive play converges to a QRE or a CH prediction is less developed than the static analysis.
+\end{itemize}
+
+The most feasible of these for a project is the first: a numerical study of the symmetric QRE in the stag hunt, combined with a reproduction of the CH fit in the beauty contest.
+Both can be done with modest computation and produce checkable results.
+
+\section{Conclusion}
+
+Bounded-rationality models retain the mathematical structure of optimisation and equilibrium while relaxing the assumptions that make Nash equilibrium demanding.
+The logit QRE and the cognitive hierarchy model relax different assumptions, and they reach the Nash benchmark by different limits.
+In the stag hunt, the QRE gives a sharp uniqueness result for low precision and a multiplicity result for high precision.
+In the beauty contest, the CH model predicts play away from Nash at a level consistent with a few reasoning steps.
+Comparing the two families on shared data is the central open question for the project.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

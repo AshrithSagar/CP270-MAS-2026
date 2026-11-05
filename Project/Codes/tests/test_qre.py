@@ -5,8 +5,7 @@
 
 import pytest
 
-from rationality.equilibrium import LogitQRE, SymmetricQRE
-from rationality.games import BimatrixGame
+from rationality.rationality import BimatrixGame, LogitQRE, SymmetricQRE
 
 ## ── Tests ────────────────────────────────────────────────────────────────────
 

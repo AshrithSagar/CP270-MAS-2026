@@ -5,9 +5,13 @@
 
 import pytest
 
-from rationality.bounded import CognitiveHierarchy, Poisson
-from rationality.core import ArgMax, Logit
-from rationality.games import TwoThirdsGame
+from rationality.rationality import (
+    ArgMax,
+    CognitiveHierarchy,
+    Logit,
+    Poisson,
+    TwoThirdsGame,
+)
 
 ## ── Constants ────────────────────────────────────────────────────────────────
 

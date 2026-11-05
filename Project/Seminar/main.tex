@@ -5,9 +5,13 @@
 \setbeamertemplate{navigation symbols}{}
 \setbeamertemplate{footline}[frame number]
 
-\usepackage{amsmath, amssymb, booktabs}
+\usepackage{amsmath, amssymb, booktabs, microtype}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
+
+\DeclareMathOperator{\logit}{logit}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
 
 \title{Mathematical Models of Bounded Rationality}
 \author{Ashrith Sagar Yedlapalli}
@@ -20,40 +24,35 @@
     urlcolor=magenta,
 }
 
-\newtheorem{proposition}{Proposition}
-
 \begin{document}
 
-% ---------- 1. Title ----------
+% =====================================================================
+% TITLE AND OUTLINE
+% =====================================================================
+
 \begin{frame}
     \titlepage{}
-    \note{Time: 0:00. Introduce yourself and the two-part structure.}
+    \note{Time: 0:00. Introduce the two-part structure: a formal framework, six model families, and a deep treatment of one pair of models.}
 \end{frame}
 
-% ---------- 2. Outline and time plan ----------
-\begin{frame}{Outline}
-    \textbf{Part I\@: Standard theory (15 min)}
-    \begin{itemize}
-        \item Classical rationality and Nash equilibrium
-        \item Simon's bounded rationality and three kinds of constraint
-        \item Two models: logit quantal response equilibrium and cognitive hierarchy
-    \end{itemize}
+\begin{frame}{Outline and time plan (30 minutes)}
+    \begin{enumerate}
+        \item \textbf{Foundations} (6 min): the classical benchmark, example games, what ``bounded'' means formally
+        \item \textbf{Six model families} (9 min): search, information, automata, cognitive depth, sparsity, estimation
+        \item \textbf{Core: logit QRE and cognitive hierarchy} (10 min): equilibrium characterization, multiplicity, asymptotics, CH in the $\tfrac23$ game
+        \item \textbf{Project} (3 min): reproduction, verification, extensions
+    \end{enumerate}
     \vspace{0.5em}
-    \textbf{Part II\@: Research and project (15 min)}
-    \begin{itemize}
-        \item Results on the stag hunt, and where they stop
-        \item QRE versus CH, and the open comparison question
-        \item Project plan: reproduction, extensions, milestones
-    \end{itemize}
-    \note{Time: 1:00. Say explicitly that Part I is background and Part II is the research contribution.}
+    Slides marked \emph{(proof)} can be shown in full or summarized, depending on the time.
+    \note{Time: 1:00. Say explicitly that Parts I and II are framework and background, and Part III is the research contribution.}
 \end{frame}
 
-% ---------- 3. Opener ----------
-\begin{frame}{Opening exercise: pick a number}
-    Choose a number $x\in[0,100]$.
+% =====================================================================
+% PART I: FOUNDATIONS
+% =====================================================================
 
-    \medskip
-    The player whose number is closest to $\tfrac23$ of the average of all numbers wins.
+\begin{frame}{Opening exercise: pick a number}
+    Choose $x\in[0,100]$. The player whose number is closest to $\tfrac23$ of the average of all numbers wins.
 
     \medskip
     \pause{}
@@ -61,75 +60,121 @@
 
     \medskip
     \pause{}
-    \textit{Nash equilibrium predicts $x=0$. Experiments on this family of games find choices far above $0$~\cite{Nagel1995}.}
-    \note{Time: 1:00--2:00. Give the audience 20 seconds, then ask for a show of hands on whether they chose below 10, 10--30, or above 30. Use the result to motivate the talk.}
+    \textit{Nash equilibrium predicts $x=0$ by iterated elimination of dominated strategies. Experiments on this family of games find choices far above $0$~\cite{Nagel1995}.}
+    \note{Time: 1:00--2:00. Give 20 seconds, then ask for a show of hands: below 10, 10--30, above 30. Use the result to motivate the talk.}
 \end{frame}
 
-% ---------- 4. Classical rationality ----------
-\begin{frame}{Classical rationality: the benchmark}
-    Preferences are complete and transitive, and are represented by $u\colon X\to\mathbb{R}$. The agent solves
+\begin{frame}{Classical decision theory}
+    Let $X$ be a finite set of outcomes and $\Delta(X)$ the set of lotteries. A preference relation $\succeq$ on $\Delta(X)$ satisfies:
+    \begin{description}
+        \item[A1 (Weak order).] $\succeq$ is complete and transitive.
+        \item[A2 (Continuity).] Upper and lower contour sets are closed.
+        \item[A3 (Independence).] $p\succeq q \Rightarrow \alpha p+(1-\alpha)r \succeq \alpha q+(1-\alpha)r$ for all $r$ and $\alpha\in(0,1]$.  % chktex 9
+    \end{description}
+
+    \medskip
+    \begin{block}{Theorem (von Neumann---Morgenstern~\cite{vNM1944})}
+        $\succeq$ satisfies A1--A3 if and only if there exists $u\colon X\to\R$ such that
+        \[
+            p\succeq q \iff \sum_{x} p(x)\,u(x) \ge \sum_{x} q(x)\,u(x).
+        \]
+    \end{block}
+    \note{Time: 2:00--3:00. The representation theorem is the benchmark. Every model in Part II relaxes one of these axioms or the way the maximization is carried out.}
+\end{frame}
+
+\begin{frame}{Classical game theory: the benchmark solution concept}
+    A normal-form game is $G=(N,{(A_i)}_{i\in N},{(u_i)}_{i\in N})$. A mixed strategy of $i$ is $\sigma_i\in\Delta(A_i)$. A profile $\sigma^*$ is a \textbf{Nash equilibrium} if for every $i$,
     \[
-        x^{*}\in\arg\max_{x\in A} u(x), \qquad A\subseteq X.
+        u_i(\sigma_i^*,\sigma_{-i}^*) \;\ge\; u_i(a_i,\sigma_{-i}^*)\qquad\text{for all } a_i\in A_i.
     \]
 
     \medskip
-    Three implicit assumptions:
-    \begin{enumerate}
-        \item \textbf{Computation is free.} The maximiser is found however large $A$ is.
-        \item \textbf{Information is complete.} Beliefs are correct posteriors.
-        \item \textbf{Equilibrium beliefs are common knowledge} in games.
-    \end{enumerate}
-    \note{Time: 2:00--3:00. Each assumption will be relaxed in a different model. Mention that the models keep optimisation and equilibrium, and only relax what is assumed about the agent.}
+    \begin{itemize}
+        \item Every finite game has a Nash equilibrium in mixed strategies~\cite{Nash1951}.
+        \item If each player has a strictly dominant strategy, that profile is the unique Nash equilibrium.
+    \end{itemize}
+
+    \medskip
+    \textit{Assumption built in: every player best-responds to a correct belief about the others' equilibrium behaviour, and that belief is common knowledge.}
+    \note{Time: 3:00--4:00. Keep this short. The equilibrium concept is what the bounded models modify.}
 \end{frame}
 
-% ---------- 5. Nash equilibrium ----------
-\begin{frame}{Nash equilibrium as the benchmark}
-    A profile $\sigma^{*}$ is a Nash equilibrium if for every player $i$,
-    \[
-        \sigma_i^{*}(a_i)>0 \;\Longrightarrow\; a_i\in\arg\max_{b_i}u_i(b_i,\sigma^{*}_{-i}).
-    \]
+\begin{frame}{Three example games and their predictions}
+    \begin{columns}[T]
+        \column{0.34\textwidth}
+        \textbf{Prisoner's dilemma}
+        \begin{center}
+            \small
+            \begin{tabular}{c|cc}  % chktex 44
+                \toprule
+                & $C$ & $D$\\
+                \midrule
+                $C$ & $3,3$ & $0,5$\\
+                $D$ & $5,0$ & $1,1$\\
+                \bottomrule
+            \end{tabular}
+        \end{center}
+        \textbf{Classical:} $D$ dominates, so $(D,D)$.
 
-    \medskip
-    In the $\tfrac23$-of-the-average game, iterated elimination of dominated strategies gives $x=0$.
+        \column{0.30\textwidth}
+        \textbf{Stag hunt}
+        \begin{center}
+            \small
+            \begin{tabular}{c|cc}  % chktex 44
+                \toprule
+                & $A$ & $B$\\
+                \midrule
+                $A$ & $4,4$ & $0,3$\\
+                $B$ & $3,0$ & $3,3$\\
+                \bottomrule
+            \end{tabular}
+        \end{center}
+        \textbf{Classical:} pure $(A,A)$, $(B,B)$, mixed with $\Pr(A)=\tfrac34$.
 
-    \medskip
-    The argument requires every player to reason to infinite depth.
-    \note{Time: 3:00--4:00. Walk through one step of elimination briefly: $x\le 66.7$ is needed to be a best response to the belief that everyone picks uniformly on $[0,100]$, which is an average of $50$.}
+        \column{0.34\textwidth}
+        \textbf{$\tfrac23$-of-average game}
+        \textbf{Classical:} iterated elimination gives $x=0$.
+        \textbf{Observed:} choices well above $0$~\cite{Nagel1995}.
+    \end{columns}
+    \vspace{0.5em}
+    \note{Time: 4:00--5:00. Put the stag hunt matrix in the form used later: row player's payoffs, with $A$ payoff-dominant but risky. The 2/3 game is the main experimental motivation.}
 \end{frame}
 
-% ---------- 6. Simon ----------
-\begin{frame}{Simon: satisficing and procedural rationality}
-    Real agents face limits on information, time and computation~\cite{Simon1955}.
-
-    \medskip
-    \textbf{Satisficing:} search until an aspiration level $a$ is met. Choose the first $x$ with $u(x)\ge a$.
-
-    \medskip
-    \textbf{Environment matters:} rationality is a relation between a decision process and its environment~\cite{Simon1956}, not a property of an abstract optimiser.
-    \note{Time: 4:00--5:00. Simon's contribution was to make the process part of the model, not only the outcome.}
-\end{frame}
-
-% ---------- 7. Constraints ----------
-\begin{frame}{Three kinds of constraint}
+\begin{frame}{Where the classical assumptions break down}
+    \textbf{Allais' paradox~\cite{Allais1953}.} Consider lotteries over prizes $\{0, 1\text{M}, 5\text{M}\}$:
     \begin{center}
-        \begin{tabular}{p{2.6cm}p{4.2cm}p{4.2cm}}
+        \small
+        \begin{tabular}{l|l}  % chktex 44
             \toprule
-            \textbf{Type} & \textbf{What is restricted} & \textbf{Example model}\\
-            \midrule
-            Computational & The algorithm, with a cost of computation & Halpern and Pass~\cite{Halpern2015}; resource-rational analysis~\cite{Lieder2020}\\
-            Informational & Mutual information between state and action & Rational inattention~\cite{Sims2003}; costly acquisition~\cite{Gabaix2006}\\
-            Cognitive & Depth of reasoning about others & Level-$k$ and cognitive hierarchy~\cite{StahlWilson1995,CamererHoChong2004}\\
+            Choice 1 & $A$: $1$M for sure \quad vs \quad $B$: $5$M w.p.\ $0.10$, $1$M w.p.\ $0.89$, $0$ w.p.\ $0.01$\\
+            Choice 2 & $C$: $1$M w.p.\ $0.11$, $0$ otherwise \quad vs \quad $D$: $5$M w.p.\ $0.10$, $0$ otherwise\\
             \bottomrule
         \end{tabular}
     \end{center}
 
     \medskip
-    The choice of constraint is the main modelling decision. Each one gives a different mathematical object.
-    \note{Time: 5:00--6:00. Today's talk focuses on the noise in response (QRE) and the depth of reasoning (CH). Mention that these are two of many options.}
+    Expected utility gives $A\succ B \iff C\succ D$, because both reduce to $0.11\,u(1\text{M})>0.10\,u(5\text{M})+0.01\,u(0)$. Many people choose $A$ and $D$. This violates A3.
+
+    \medskip
+    \textit{Three implicit assumptions:} (i) computation is free, (ii) information is complete, (iii) equilibrium beliefs are common knowledge.
+    \note{Time: 5:00--6:00. The Allais pattern is a clean example of a classical axiom failing. Be precise: the axiom failure is about preferences, not about computation.}
 \end{frame}
 
-% ---------- 8. Bounded vs irrational ----------
-\begin{frame}{Bounded rationality is not irrationality}
+\begin{frame}{Simon: procedural rationality}
+    \textbf{Substantive (global) rationality:} the agent solves $\max_{a\in A} u(a)$ with the true $u$ and the full feasible set $A$, at no cost.
+
+    \medskip
+    \textbf{Procedural rationality~\cite{Simon1955,Simon1956}:} the choice procedure is itself a decision problem, subject to limits on information, time and computation.
+
+    \medskip
+    \textbf{Satisficing} with aspiration level $\alpha$: choose the first $a$ in a search order with $u(a)\ge\alpha$.
+
+    \medskip
+    \textit{The decision process is part of the model, not only its output.}
+    \note{Time: 6:00--7:00. Simon's contribution is methodological: model the process. Radner~\cite{Radner1975} gives the first formal treatment of satisficing.}
+\end{frame}
+
+\begin{frame}{What counts as a bounded-rationality model}
     \begin{columns}[T]
         \column{0.48\textwidth}
         \textbf{Irrationality}
@@ -141,103 +186,165 @@
         \column{0.48\textwidth}
         \textbf{Bounded rationality}
         \begin{itemize}
-            \item Optimises correctly under a constraint
-            \item The deviation from the unconstrained optimum is caused by the constraint
+            \item Optimizes correctly under an explicit constraint or cost
+            \item The deviation from the unconstrained optimum is caused by that constraint
         \end{itemize}
     \end{columns}
 
     \medskip
-    \textbf{Test:} does the model specify a constrained optimisation problem whose solution is the observed behaviour?
+    \begin{block}{Criterion}
+        A model is a bounded-rationality model if it specifies an optimization problem with an explicit constraint or cost, and the observed behaviour is (or is characterized by) its solution.
+    \end{block}
 
     \medskip
-    Logit choice looks random, but its randomness has a precise structure.
-    \note{Time: 6:00--7:00. This is the criterion the course asked us to apply. Say clearly that a model that just adds noise fails the test unless it is derived from something.}
+    A model that adds noise without deriving it from a constraint fails this test.
+    \note{Time: 7:00--8:00. This is the criterion used in the rest of the talk. The logit form in Part III passes it, because it is the solution of an entropy-regularized problem.}
 \end{frame}
 
-% ---------- 9. Literature evolution ----------
+\begin{frame}{A unifying template}
+    The classical agent solves
+    \[
+        \max_{\sigma\in\Sigma}\;\E\bigl[u(\sigma,\theta)\bigr],
+    \]
+    where $\sigma$ is a decision rule, $\theta$ is the unknown state, and $\Sigma$ is the feasible set. Each bounded model does one of three things:
+
+    \begin{enumerate}
+        \item \textbf{Restrict the feasible set:} $\Sigma\to\Sigma_B\subset\Sigma$ (for example, automata with at most $n$ states, or rules using at most $k$ cues).
+        \item \textbf{Add a cost:} $\max_\sigma\bigl\{\E[u]-\lambda\,C(\sigma)\bigr\}$, where $C$ measures information, computation, or memory.
+        \item \textbf{Change the solution concept:} from best response to a noisy or depth-limited response (QRE, CH).
+    \end{enumerate}
+    \note{Time: 8:00--9:00. This template organizes the six families. Ask the audience which of the three each family uses.}
+\end{frame}
+
+\begin{frame}{Taxonomy of constraints}
+    \begin{center}
+        \small
+        \begin{tabular}{p{2cm}p{4.5cm}p{6cm}}
+            \toprule
+            \textbf{Constraint} & \textbf{What is restricted or costed} & \textbf{Representative models}\\
+            \midrule
+            Search & Number of options examined & Optimal stopping~\cite{Weitzman1979}; satisficing~\cite{Simon1955}\\
+            Information & Mutual information or attention & Rational inattention~\cite{Sims2003,MatejkaMcKay2015}; sparsity~\cite{Gabaix2014}\\
+            Memory / computation & Automaton size, program cost & Finite automata~\cite{Rubinstein1986}; computational rationality~\cite{LewisHowesSingh2014}; resource rationality~\cite{Lieder2020}\\
+            Cognitive depth & Depth of reasoning about others & Level-$k$, cognitive hierarchy~\cite{StahlWilson1995,CamererHoChong2004}\\
+            Sample & Data available for estimation & Bias---variance; heuristics~\cite{Dawes1979,GigerenzerGoldstein1996}\\
+            Noise & Precision of response & Logit QRE~\cite{McKelveyPalfrey1995}\\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \note{Time: 9:00--10:00. Point out that the Part II families cover the first five rows. Part III focuses on the last two rows, which together form the main research question.}
+\end{frame}
+
 \begin{frame}{How the literature developed}
     \begin{enumerate}
-        \item \textbf{Simon's program (1955--1975).} Satisficing and procedural rationality~\cite{Simon1955,Radner1975}. Conceptually rich, little formal game theory.
-        \item \textbf{Probabilistic choice (1959--1995).} Luce's axiom~\cite{Luce1959}; random utility and the logit form~\cite{McFadden1974}; trembling-hand perfection~\cite{Selten1975}.
-        \item \textbf{Noisy and cognitive game theory (1995--2004).} QRE~\cite{McKelveyPalfrey1995}; finite-step reasoning~\cite{StahlWilson1995,Nagel1995}; process data~\cite{CostaGomes2001}; CH~\cite{CamererHoChong2004}.
-        \item \textbf{Synthesis (2001--present).} Structural estimation~\cite{Crawford2013}; costly computation~\cite{Halpern2015}; resource rationality~\cite{Lieder2020}.
+        \item \textbf{Simon's program (1947--1975).} Satisficing and procedural rationality~\cite{Simon1955,Simon1956,Simon1957,Radner1975}. Aspiration levels enter firm theory~\cite{CyertMarch1963}.
+        \item \textbf{Probabilistic choice (1951--1995).} Mixed equilibria~\cite{Nash1951}; random utility and the logit form~\cite{Luce1959,McFadden1974}; perfection~\cite{Selten1975}.
+        \item \textbf{Behavioural and cognitive models (1979--2004).} Prospect theory~\cite{KahnemanTversky1979}; heuristics~\cite{GigerenzerGoldstein1996}; automata~\cite{Rubinstein1986}; rational inattention~\cite{Sims2003}; QRE~\cite{McKelveyPalfrey1995}; level-$k$ and CH~\cite{StahlWilson1995,Nagel1995,CamererHoChong2004}.
+        \item \textbf{Synthesis (2001--present).} Structural estimation~\cite{CostaGomes2001,Crawford2013}; costly computation~\cite{Halpern2015}; choice-theoretic surveys~\cite{Lipman1995,DeClippelRozen2024}.
     \end{enumerate}
-    \note{Time: 7:00--8:00. Stage 3 is the turning point. Say that the two models we study come from this stage.}
+    \note{Time: 10:00--10:30. Stage 3 is the turning point and motivates the two models in Part III.}
 \end{frame}
 
-% ---------- 10. Logit choice ----------
-\begin{frame}{Logit choice: where the noise comes from}
-    Random utility: $U(a)=u(a)+\varepsilon_a$, with $\varepsilon_a$ i.i.d.\ extreme value. Then
+% =====================================================================
+% PART II: SIX MODEL FAMILIES
+% =====================================================================
+
+\begin{frame}[t]{Family 1: costly sequential search}
+    \textbf{Setup.} Draws $X_1,X_2,\dots$ are i.i.d.\ with distribution $F$ on $[0,1]$. Each draw costs $c>0$. The agent may stop at any time and receives the value of the accepted draw; there is no recall.
+
+    \medskip
+    \begin{block}{Theorem (reservation value)}
+        Let $r$ solve $\E\bigl[{(X-r)}^+\bigr]=c$. Then the optimal stopping rule is: accept the first draw $X_t\ge r$.
+    \end{block}
+
+    \begin{proof}\footnotesize
+        Let $V$ be the value of continuing after paying $c$. Then $V=-c+\E[\max(X,V)]$, so $\E[{(X-V)}^+]=c$. The left side is strictly decreasing in $V$ wherever it is positive, so the root $r=V$ is unique when $c<\E[X]-\min\operatorname{supp}X$. Accepting exactly when $X\ge V$ is optimal by the one-shot comparison.
+    \end{proof}
+    \note{Time: 10:30--11:30. This is the classical benchmark for satisficing: the aspiration level is an optimal reservation value, not a heuristic.}
+\end{frame}
+
+\begin{frame}[t]{Family 1: a closed-form example and the satisficing link}
+    Let $X\sim\text{Uniform}[0,1]$, so $\E[{(X-r)}^+]=\tfrac{{(1-r)}^2}{2}$ for $r\in[0,1]$. Solving $\tfrac{{(1-r)}^2}{2}=c$:
     \[
-        \Pr(a)=\frac{\exp(\lambda\,u(a))}{\sum_{b}\exp(\lambda\,u(b))}.
+        r^*=1-\sqrt{2c},\qquad 0<c\le\tfrac12.
     \]
 
     \medskip
-    \begin{itemize}
-        \item $\lambda$ is the precision: how sharply choice follows payoffs.
-        \item The choice probability is smooth and increasing in payoff.
-        \item The logit form follows from a rule, not from arbitrary error~\cite{McFadden1974}.
-    \end{itemize}
-    \note{Time: 8:00--9:00. Keep it short. The derivation from extreme-value errors is the key property; the audience can check it in the report.}
-\end{frame}
-
-% ---------- 11. QRE definition ----------
-\begin{frame}{Model 1: Logit quantal response equilibrium}
-    Each player best-responds to the \emph{true} behaviour of others, but with logit noise.
-
-    \medskip
-    A profile $\sigma$ is a logit QRE with precision $\lambda\ge 0$ if for every $i$ and $a_i$,
+    \textbf{Equivalent derivation.} With aspiration $A$, the agent accepts with probability $1-A$, expects $1/(1-A)$ draws, and receives $(1+A)/2$ on average. Net payoff:
     \[
-        \sigma_i(a_i)=\frac{\exp\bigl(\lambda\,u_i(a_i,\sigma_{-i})\bigr)}
-        {\sum_{b_i}\exp\bigl(\lambda\,u_i(b_i,\sigma_{-i})\bigr)}.
+        \Pi(A)=\frac{1+A}{2}-\frac{c}{1-A}.
     \]
+    Setting $\Pi'(A)=\tfrac12-\tfrac{c}{{(1-A)}^2}=0$ gives $A^*=1-\sqrt{2c}=r^*$.
 
     \medskip
-    It is a fixed point. Existence follows from Brouwer's theorem, since the right-hand side is continuous in $\sigma$.
-    \note{Time: 9:00--10:00. Mention McKelvey and Palfrey~\cite{McKelveyPalfrey1995}. Existence by Brouwer is a standard argument; state it as such.}
+    \textit{Satisficing with the optimal aspiration level is exactly optimal here. The ``bounded'' feature is only that the agent must know $F$ to set $A$.}
+    \note{Time: 11:30--12:30. Ask: what if $F$ is unknown? That leads to adaptive aspiration levels, which is an open direction.}
 \end{frame}
 
-% ---------- 12. QRE limits ----------
-\begin{frame}{QRE\@: two limits}
-    \begin{itemize}
-        \item $\lambda\to 0$: choice is uniform, regardless of payoffs.
-        \item $\lambda\to\infty$: the QRE correspondence converges to the Nash equilibria.
-    \end{itemize}
+\begin{frame}[t]{Family 2: rational inattention (Gaussian case)}
+    \textbf{Setup.} State $\theta\sim N(0,\sigma^2)$. The agent observes a signal $s$ with mutual information $I(\theta;s)\le\kappa$ (in nats), then takes action $\hat\theta=\E[\theta\mid s]$ with loss ${(\hat\theta-\theta)}^2$.
 
     \medskip
-    For intermediate $\lambda$, the path $\lambda\mapsto\sigma(\lambda)$ can be traced numerically by homotopy methods~\cite{Turocy2005}.
+    \begin{block}{Theorem}
+        $\displaystyle\min_{I(\theta;s)\le\kappa}\;\E\bigl[{(\theta-\E[\theta\mid s])}^2\bigr]=\sigma^2e^{-2\kappa}$, attained by $s=\theta+\eta$ with $\eta\sim N(0,\tau^2)$ chosen so that $I=\kappa$.
+    \end{block}
 
-    \medskip
-    \textit{This is the mechanism that connects QRE to Nash: the benchmark is recovered as the noise vanishes.}
-    \note{Time: 10:00--11:00. This is important for the comparison later, since CH recovers Nash by a different limit.}
+    \begin{proof}\footnotesize
+        \emph{Lower bound.} Let $D=\E[\operatorname{Var}(\theta\mid s)]$, the MSE.\@ Since $h(\theta\mid s=s)\le\tfrac12\ln(2\pi e\operatorname{Var}(\theta\mid s=s))$ and $\ln$ is concave, Jensen gives $h(\theta\mid s)\le\tfrac12\ln(2\pi e D)$. Hence $I=h(\theta)-h(\theta\mid s)\ge\tfrac12\ln(\sigma^2/D)$, so $D\ge\sigma^2e^{-2I}\ge\sigma^2e^{-2\kappa}$.\\
+        \emph{Achievability.} For $s=\theta+\eta$, $I=\tfrac12\ln(1+\sigma^2/\tau^2)$ and MSE $=\sigma^2/(1+\sigma^2/\tau^2)$. Setting $I=\kappa$ gives MSE $=\sigma^2e^{-2\kappa}$.
+    \end{proof}
+    \note{Time: 12:30--13:30. Mention that this is a rate-distortion result for Gaussian sources. Sims~\cite{Sims2003} develops it in macroeconomics.}
 \end{frame}
 
-% ---------- 13. CH definition ----------
-\begin{frame}{Model 2: Cognitive hierarchy}
-    Levels $k\in\{0,1,2,\dots\}$ with Poisson shares
+\begin{frame}[t]{Family 2: entropy-regularized choice gives logit}
+    \begin{block}{Proposition (Gibbs variational principle)}
+        Let $A$ be finite, $u\in\R^A$, $\lambda>0$, and $H(\sigma)=-\sum_a\sigma_a\ln\sigma_a$. The problem
+        \[
+            \max_{\sigma\in\Delta(A)}\;\Bigl\{\sum_a\sigma_a u_a+\tfrac1\lambda H(\sigma)\Bigr\}
+        \]
+        has the unique maximizer $\sigma_a=\dfrac{\exp(\lambda u_a)}{\sum_b\exp(\lambda u_b)}$.
+    \end{block}
+
+    \begin{proof}\footnotesize
+        The objective is continuous and strictly concave on the compact simplex, so a unique maximizer exists. Its entries are positive, since $\partial H/\partial\sigma_a\to\infty$ at the boundary. Lagrangian stationarity gives $u_a-\tfrac1\lambda(\ln\sigma_a+1)=\mu$, so $\sigma_a\propto\exp(\lambda u_a)$.
+    \end{proof}
+
+    \medskip\footnotesize
+    \textbf{Interpretation.} The logit rule is the solution of a bounded problem with an entropy cost. Matějka and McKay~\cite{MatejkaMcKay2015} show that rational inattention with a uniform prior yields the same multinomial logit form.
+    \note{Time: 13:30--14:30. This is the bridge between Family 2 and the QRE in Part III.\@ Logit is derived, not assumed, which passes the criterion from earlier.}
+\end{frame}
+
+\begin{frame}[t]{Family 3: finite automata with complexity costs}
+    \textbf{Setup (Rubinstein~\cite{Rubinstein1986}).} A player's strategy in the infinitely repeated game is a Moore machine $M=(Q,q_0,\alpha,\tau)$: finite state set $Q$, initial state $q_0$, output $\alpha\colon Q\to A_i$, transition $\tau\colon Q\times A_{-i}\to Q$. Payoffs are limits of average payoffs. The complexity of $M$ is $|Q|$. A bounded player solves
     \[
-        f(k)=\frac{e^{-\tau}\tau^k}{k!}.
+        \max_{M}\;\bigl\{\pi(M)-\lambda\,|Q_M|\bigr\}
     \]
+    or a lexicographic variant (payoff first, then complexity; see~\cite{Rubinstein1986} for the exact formulation).
 
     \medskip
-    A level-$k$ player believes others are at levels $h<k$:
-    \[
-        g_k(h)=\frac{f(h)}{\sum_{j<k}f(j)}, \qquad h<k.
-    \]
-
-    \medskip
-    Level $0$ plays a default rule. Level $k$ best-responds to beliefs $g_k$.
-
-    \medskip
-    \textit{The key difference from QRE\@: beliefs are truncated. Others are assumed to reason less.}
-    \note{Time: 11:00--12:00. Camerer, Ho and Chong~\cite{CamererHoChong2004} unify level-k models with this single Poisson parameter $\tau$.}
+    \textbf{Example in the PD above.} Tit-for-tat (TFT, 2 states) against itself gives payoff $3$ per round. Against always-defect (ALLD, 1 state), TFT's limit average is $1$, and ALLD's limit average against TFT is also $1$ (one gain of $5$, then $1$ per round). So ALLD does not improve on TFT in the limit average, while TFT's own limit average against TFT is $3$. The pair (TFT,TFT) is a Nash equilibrium in the limit-average game.
+    \note{Time: 14:30--15:30. The limit-average example is a clean check. Rubinstein's qualitative point is that complexity penalties can sustain cooperation with small automata.}
 \end{frame}
 
-% ---------- 14. CH prediction in the 2/3 game ----------
-\begin{frame}{CH prediction in the $\tfrac23$-of-the-average game}
-    Level 0 is uniform on $[0,100]$, so $x_0=50$. Level $k$ best-responds with $x_k=\tfrac23 m_k$, where $m_k=\sum_{h<k}g_k(h)x_h$.
+\begin{frame}[t]{Family 4: level-$k$ and cognitive hierarchy}
+    \textbf{Level-$k$.} Level $0$ plays a default rule $\sigma_0$. Level $k\ge1$ best-responds to the belief that all others are at level $k-1$.
 
     \medskip
+    \textbf{Cognitive hierarchy (CH)~\cite{CamererHoChong2004}.} Levels $k\in\{0,1,2,\dots\}$ occur with Poisson shares
+    \[
+        f(k)=\frac{e^{-\tau}\tau^k}{k!},\qquad \tau>0.
+    \]
+    A level-$k$ player believes others are at levels $h<k$, with normalized beliefs
+    \[
+        g_k(h)=\frac{f(h)}{\sum_{j<k}f(j)},\qquad h<k.
+    \]
+    Level $k$ best-responds to $g_k$. The key difference from QRE\@: beliefs are truncated, and others are assumed to reason less.
+    \note{Time: 15:30--16:30. CH has a single parameter $\tau$, the mean reasoning depth. Level-$k$ is the special case of a point-mass distribution.}
+\end{frame}
+
+\begin{frame}[t]{Family 4: CH in the $\tfrac23$-of-average game}
+    Level 0 is uniform on $[0,100]$, so $x_0=50$. Level $k$ chooses $x_k=\tfrac23 m_k$, where $m_k=\sum_{h<k}g_k(h)\,x_h$. With $\tau=1.5$:
+
     \begin{center}
         \small
         \begin{tabular}{ccccc}
@@ -248,243 +355,345 @@
             1 & 0.2231 & 50.00 & 33.33 & 11.16\\
             2 & 0.5578 & 40.00 & 26.67 & 6.69\\
             3 & 0.8089 & 35.86 & 23.91 & 3.00\\
-            4 & 0.9344 & 34.25 & 22.83 & 1.08\\
-            5 & 0.9815 & 33.72 & 22.48 & 0.32\\
+            4 & 0.9344 & 34.25 & 22.83 & 1.07\\
+            5 & 0.9815 & 33.71 & 22.47 & 0.32\\
+            $\ge 6$ & --- & --- & $\approx 22.4$ & 0.10\\
+            \midrule
+            \multicolumn{4}{l}{Population mean $\sum_k f(k)x_k$} & $\approx 33.5$\\
+            \multicolumn{4}{l}{Implied target $\tfrac23\times$ mean} & $\approx 22.3$\\
             \bottomrule
         \end{tabular}
     \end{center}
-
-    \medskip
-    With $\tau=1.5$, the predicted average is about $33.8$, so the target is about $22.5$.
-    \note{Time: 12:00--13:00. Important caveat to say aloud: these are hand calculations to two decimals. They are the first thing the project will reproduce in code.}
+    \note{Time: 16:30--17:30. These are hand calculations to two decimals. The project reproduces them in code, which is milestone 1.}
 \end{frame}
 
-% ---------- 15. Stag hunt ----------
-\begin{frame}{Illustrative problem: a symmetric stag hunt}
-    \begin{columns}[T]
-        \column{0.5\textwidth}
-        \begin{center}
-            \begin{tabular}{c|cc}  % chktex 44
-                \toprule
-                & $A$ & $B$\\
-                \midrule
-                $A$ & 4 & 0\\
-                $B$ & 3 & 3\\
-                \bottomrule
-            \end{tabular}
-        \end{center}
-        \vspace{0.5em}
-        Row player's payoffs. The game is symmetric.
-
-        \column{0.5\textwidth}
-        \textbf{Nash equilibria:}
-        \begin{itemize}
-            \item $(A,A)$ and $(B,B)$ in pure strategies
-            \item Mixed: $\Pr(A)=\tfrac34$
-        \end{itemize}
-        \vspace{0.5em}
-        Nash says nothing about which equilibrium players reach.
-    \end{columns}
-    \note{Time: 13:00--14:00. Note that $A$ is payoff-dominant but risky, since miscoordinating against $B$ gives $0$.}
-\end{frame}
-
-% ---------- 16. Stag hunt: logit response plot ----------
-\begin{frame}{Stag hunt: the logit response $F(p)$}
-    With $p=\Pr(\text{opponent plays }A)$, the logit response is
-    \[
-        F(p)=\frac{1}{1+\exp\bigl(-\lambda(4p-3)\bigr)}.
-    \]
-    A symmetric QRE is a fixed point $p=F(p)$.
-
-    \medskip
+\begin{frame}{Family 4: CH choice profile}
     \begin{center}
         \begin{tikzpicture}
             \begin{axis}[
-                    width=0.62\textwidth, height=0.42\textheight,
-                    xlabel={$p$}, ylabel={$F(p)$},
-                    domain=0:1, samples=200,
-                    xmin=0, xmax=1, ymin=0, ymax=1,
-                legend pos=north west, grid=major, grid style={gray!20}]
-                \addplot[black, dashed, thick] {x};
-                \addplot[blue, thick] {1/(1+exp(-1*(4*x-3)))};
-                \addplot[red, very thick] {1/(1+exp(-4*(4*x-3)))};
-                \legend{$y=p$, $\lambda=1$, $\lambda=4$}
+                    width=0.75\textwidth, height=0.42\textheight,
+                    ybar, bar width=14pt,
+                    xlabel={level $k$}, ylabel={$x_k$},
+                    xmin=-0.6, xmax=5.6, ymin=0, ymax=55,
+                xtick={0,1,2,3,4,5}, grid=major, grid style={gray!20}]
+                \addplot[fill=blue!40] coordinates {
+                    (0,50.00) (1,33.33) (2,26.67) (3,23.91) (4,22.83) (5,22.47)
+                };
             \end{axis}
         \end{tikzpicture}
     \end{center}
-    \note{Time: 14:00--15:00. Point to the crossings for $\lambda=4$. Three crossings is the multiplicity result of the next part. Mention that $\lambda=4$ is above the threshold $\tfrac{10}{3}\ln 3\approx 3.67$.}
+    \textit{Levels converge geometrically toward $0$ in the limit of deep reasoning. The convergence of CH to Nash as $\tau\to\infty$ is a heuristic, not a theorem.}
+    \note{Time: 17:30--18:00. Use the plot to show that deeper levels move the prediction toward the equilibrium, but at a finite $\tau$ the prediction stays interior.}
 \end{frame}
 
-% ---------- 17. Result 1 ----------
-\begin{frame}{Result 1: uniqueness for low precision}
-    \begin{proposition}
-        If $0\le\lambda<1$, the symmetric logit QRE of the stag hunt is unique.
-    \end{proposition}
+\begin{frame}[t]{Family 5: sparse attention}
+    \textbf{Idea (Gabaix~\cite{Gabaix2014}).} The agent uses a sparse model: variables she does not attend to are replaced by their defaults.
 
     \medskip
-    \textbf{Proof idea.}
+    \textbf{Illustration.} Let $u(a,\theta_1,\theta_2)=-{(a-\theta_1-\theta_2)}^2$ with $\theta_1,\theta_2$ independent, mean $0$, variance $v_1,v_2$. Two options:
+    \begin{itemize}
+        \item Full attention: $a=\theta_1+\theta_2$, loss $0$.
+        \item Sparse attention to $\theta_1$ only: $a=\theta_1$, expected loss $\E[\theta_2^2]=v_2$.
+    \end{itemize}
+
+    \medskip
+    \textbf{Decision rule.} If attention to $\theta_2$ costs $c_2$, attention is worth it iff $c_2<v_2$. Ignoring a variable is optimal when its variance is small relative to the cost of attending to it.
+
+    \medskip
+    \textit{The notation is simplified. Gabaix's sparse-max operator and attention weights are in the paper; check them before using them in the report.}
+    \note{Time: 18:00--19:00. The two-option example is exact. The general sparse-max operator needs the paper's notation.}
+\end{frame}
+
+\begin{frame}[t]{Family 6: bias---variance and shrinkage}
+    \begin{block}{Proposition (MSE decomposition)}
+        For an estimator $\hat\theta$ of $\theta$,
+        \[
+            \operatorname{MSE}(\hat\theta)={\bigl(\E\hat\theta-\theta\bigr)}^2+\operatorname{Var}(\hat\theta).
+        \]
+    \end{block}
+
+    \begin{block}{Proposition (shrinkage dominates)}\footnotesize
+        Let $\bar X$ be the mean of $n$ i.i.d.\ observations with mean $\theta$ and variance $\sigma^2$. For $\hat\theta_\alpha=\alpha\bar X$,
+        \[
+            \operatorname{MSE}(\alpha)={(1-\alpha)}^2\theta^2+\alpha^2\frac{\sigma^2}{n},\qquad \alpha^*=\frac{\theta^2}{\theta^2+\sigma^2/n}.
+        \]
+        Moreover $\operatorname{MSE}(\alpha^*)\le\min\{\theta^2,\sigma^2/n\}$, which beats the unbiased estimator ($\alpha=1$) for every $\theta$.
+    \end{block}
+
+    \begin{proof}\footnotesize
+        Differentiate: $-2(1-\alpha)\theta^2+2\alpha\sigma^2/n=0$ gives $\alpha^*$. Then $\operatorname{MSE}(\alpha^*)=\dfrac{\theta^2\,\sigma^2/n}{\theta^2+\sigma^2/n}\le\min\{\theta^2,\sigma^2/n\}$.
+    \end{proof}
+    \note{Time: 19:00--20:00. The optimal linear estimator is biased and dominates the unbiased one. Dawes~\cite{Dawes1979} and Gigerenzer's Take-the-Best~\cite{GigerenzerGoldstein1996} are versions of this trade-off.}
+\end{frame}
+
+\begin{frame}[t]{Family 6: Take-the-Best as an algorithm}
+    \textbf{Input:} two options $a,b$ and cues $c_1,\dots,c_m$ ordered by validity, each with binary values $c_j(a),c_j(b)\in\{0,1\}$.
+
+    \medskip
+    \textbf{Rule:} for $j=1,\dots,m$: if $c_j(a)\ne c_j(b)$, choose the option with value $1$ and stop. If no cue discriminates, guess.
+
+    \medskip
+    \textbf{Why it is bounded:} it inspects cues sequentially and ignores everything after the first discriminating cue. Its accuracy advantage over tallying or regression depends on the environment, which is the sense of ecological rationality.
+
+    \medskip
+    \textit{Ecological rationality is a statement about a rule and an environment together, not about the rule alone.}
+    \note{Time: 20:00--21:00. Keep this brief. The formal content is the algorithm. The empirical comparison is in~\cite{GigerenzerGoldstein1996}.}
+\end{frame}
+
+% =====================================================================
+% PART III: CORE RESEARCH
+% =====================================================================
+
+\begin{frame}[t]{Logit QRE\@: definition and existence}
+    Let $G=(N,(A_i),(u_i))$ and $\lambda\in[0,\infty)$. For each $i$ and $\sigma\in\Delta:=\prod_i\Delta(A_i)$ define the logit response  % chktex 9
     \[
-        F'(p)=4\lambda\,F(p)\bigl(1-F(p)\bigr)\le \lambda, \qquad\text{since } F(1-F)\le\tfrac14.
+        \Lambda_i(\sigma)(a_i)=\frac{\exp\bigl(\lambda\,u_i(a_i,\sigma_{-i})\bigr)}{\sum_{b_i\in A_i}\exp\bigl(\lambda\,u_i(b_i,\sigma_{-i})\bigr)}.
     \]
-    For $\lambda<1$, $F$ is a contraction on $[0,1]$. Banach's fixed-point theorem gives a unique fixed point.
+    A \textbf{logit QRE} with precision $\lambda$ is a fixed point $\sigma=\Lambda(\sigma)$.
 
-    \medskip
-    \textit{When players are close to uniform, the prediction is sharp.}
-    \note{Time: 15:00--16:00. Only the contraction argument needs to be on the board. The full details are in the report, Proposition 1.}
+    \begin{block}{Theorem (existence)}
+        For every $\lambda\in[0,\infty)$ a logit QRE exists. For $\lambda\in(0,\infty)$, every logit QRE has full support.  % chktex 9
+    \end{block}
+
+    \begin{proof}\footnotesize
+        $\Lambda$ maps the compact convex set $\Delta$ into itself and is continuous, since the exponentials are continuous and the denominators are strictly positive. Brouwer's fixed-point theorem gives existence. Every entry of $\Lambda(\sigma)$ is positive, so every fixed point has full support.
+    \end{proof}
+    \note{Time: 21:00--22:00. Cite McKelvey and Palfrey~\cite{McKelveyPalfrey1995}. The proof is the standard argument.}
 \end{frame}
 
-% ---------- 18. Result 2 ----------
-\begin{frame}{Result 2: multiplicity for high precision}
-    \begin{proposition}
-        If $\lambda>\tfrac{10}{3}\ln 3\approx 3.67$, the symmetric logit QRE has at least three solutions, in $(0,\tfrac12)$, $(\tfrac34,\tfrac9{10})$ and $(\tfrac9{10},1)$.
-    \end{proposition}
+\begin{frame}[t]{QRE as bounded best response}
+    By the Gibbs variational principle (Family 2), the logit QRE is the fixed point of an entropy-regularized best response:
+    \[
+        \sigma_i\in\arg\max_{\pi_i\in\Delta(A_i)}\Bigl\{\sum_{a_i}\pi_i(a_i)\,u_i(a_i,\sigma_{-i})+\tfrac1\lambda H(\pi_i)\Bigr\}.
+    \]
 
     \medskip
-    \textbf{Proof.} Let $G(p)=F(p)-p$. Evaluate the signs:
+    Each player maximizes expected payoff minus an information-type cost $\lambda^{-1}H$. The noise is the solution of a constrained problem, not an added error term.
+
+    \medskip
+    \textbf{Cited results~\cite{McKelveyPalfrey1995,Turocy2005}:}
+    \begin{itemize}
+        \item As $\lambda\to 0$, $\sigma^\lambda$ converges to the uniform profile.
+        \item As $\lambda\to\infty$, every limit point of $\sigma^\lambda$ is a Nash equilibrium.
+        \item The branch $\lambda\mapsto\sigma^\lambda$ can be traced numerically by homotopy~\cite{Turocy2005}.
+    \end{itemize}
+    \note{Time: 22:00--23:00. The two limits recover the two extremes: no information and full optimization. The first limit is trivial; the second is the connection to Nash.}
+\end{frame}
+
+\begin{frame}[t]{Stag hunt: setup and the reduction lemma}
+    \textbf{Game.} Payoffs as before: $(A,A)=(4,4)$, $(A,B)=(0,3)$, $(B,A)=(3,0)$, $(B,B)=(3,3)$. Nash: $(A,A)$, $(B,B)$, and the mixed point $\Pr(A)=\tfrac34$.
+
+    \medskip
+    Consider symmetric profiles with $p=\Pr(\text{opponent plays }A)$. Then $u(A)=4p$ and $u(B)=3$, so the logit response is
+    \[
+        F(p)=\frac{1}{1+\exp\bigl(-\lambda(4p-3)\bigr)}.
+    \]
+
+    \begin{block}{Lemma (reduction)}
+        $p\in(0,1)$ is a symmetric logit QRE if and only if
+        \[
+            \logit(p)=\lambda\,(4p-3),\qquad \logit(p):=\ln\frac{p}{1-p}.
+        \]
+    \end{block}
+
+    \begin{proof}\footnotesize
+        $p=F(p)\iff e^{-\lambda(4p-3)}=\tfrac{1-p}{p}\iff \lambda(4p-3)=\ln\tfrac{p}{1-p}$.
+    \end{proof}
+    \note{Time: 23:00--24:00. The lemma turns the search for equilibria into an intersection of two explicit curves, which is the basis for everything that follows.}
+\end{frame}
+
+\begin{frame}{Stag hunt: the intersection picture}
     \begin{center}
-        \small
-        \begin{tabular}{cccccc}
-            \toprule
-            $p$ & $0$ & $\tfrac12$ & $\tfrac34$ & $\tfrac9{10}$ & $1$\\
-            \midrule
-            $\operatorname{sign} G(p)$ & $+$ & $-$ & $-$ & $+$ & $-$\\
-            \bottomrule
-        \end{tabular}
+        \begin{tikzpicture}
+            \begin{axis}[
+                    width=0.72\textwidth, height=0.5\textheight,
+                    xlabel={$p$}, ylabel={},
+                    xmin=0, xmax=1, ymin=-6, ymax=6,
+                    samples=200, grid=major, grid style={gray!20},
+                legend pos=south east]
+                \addplot[blue, very thick, domain=0.01:0.99] {ln(x/(1-x))};
+                \addplot[red, thick, domain=0:1] {1*(4*x-3)};
+                \addplot[orange!80!black, thick, domain=0:1] {4*(4*x-3)};
+                \legend{$\logit(p)$, $\lambda=1$, $\lambda=4$}
+            \end{axis}
+        \end{tikzpicture}
     \end{center}
-    The sign change at $\tfrac9{10}$ holds exactly when $\lambda>\tfrac{10}{3}\ln 3$.
-    \note{Time: 16:00--17:00. The intermediate value theorem gives one zero per interval. The threshold is a sufficient condition for the sign change, not a sharp bound on the number of equilibria.}
+    \textit{Symmetric QREs are the intersections. For $\lambda=1$ there is one; for $\lambda=4$ there are three.}
+    \note{Time: 24:00--25:00. For $\lambda=4$, the three intersections are approximately $p\approx 6\times10^{-6}$, $p\approx 0.867$, $p\approx 0.972$. These are numerical and should be verified.}
 \end{frame}
 
-% ---------- 19. Middle equilibrium ----------
-\begin{frame}{Where the middle equilibrium goes}
-    For large $\lambda$, write $p_\lambda=\tfrac34+\delta_\lambda$. Setting $x=e^{-4\lambda\delta}$, the fixed-point equation becomes
+\begin{frame}[t]{Stag hunt: exact multiplicity theorem}
+    Let $h_\lambda(p)=\lambda(4p-3)-\logit(p)$, so symmetric QREs are the zeros of $h_\lambda$ in $(0,1)$. Define
     \[
-        x=\frac{\tfrac14-\delta}{\tfrac34+\delta}\;\longrightarrow\;\tfrac13.
+        M(\lambda)=\max_{p\in(1/2,1)}h_\lambda(p).
     \]
 
-    \medskip
-    Hence
-    \[
-        \delta_\lambda\sim\frac{\ln 3}{4\lambda}.
-    \]
-
-    \medskip
-    The middle equilibrium converges to the mixed Nash point from \emph{above}, at rate $1/\lambda$.
-
-    \medskip
-    \textit{This is a leading-order calculation. A full proof of the rate is not yet written.}
-    \note{Time: 17:00--18:00. Be clear that this is a leading-order calculation. An audience member may ask for the error term.}
+    \begin{block}{Theorem (multiplicity)}
+        $M$ is continuous and strictly increasing on $[4/3,\infty)$, with $M(4/3)<0$ and $M(\lambda)\to\infty$. Hence there is a unique $\lambda^*$ with $M(\lambda^*)=0$, and $\lambda^*\approx 3.59$. Moreover:  % chktex 9
+        \begin{enumerate}
+            \item If $0<\lambda<\lambda^*$, there is a unique symmetric logit QRE, lying in $(0,\tfrac12)$.
+            \item If $\lambda>\lambda^*$, there are exactly three symmetric logit QREs $p_L<p_M<p_H$, with $p_L\in(0,\tfrac12)$, $p_M\in(\tfrac34,p^*)$ and $p_H\in(p^*,1)$, where $p^*$ is the maximizer of $h_\lambda$.
+        \end{enumerate}
+    \end{block}
+    \note{Time: 25:00--26:00. The threshold $\lambda^*$ is defined by a tangency system: $p^*(1-p^*)=\tfrac{1}{4\lambda^*}$ together with $h_{\lambda^*}(p^*)=0$. Numerically $p^*\approx 0.925$ and $\lambda^*\approx 3.59$.}
 \end{frame}
 
-% ---------- 20. QRE vs CH ----------
-\begin{frame}{Two models, two different routes to Nash}
+\begin{frame}[t]{Proof of the multiplicity theorem}
+    \footnotesize
+    \textbf{Step 1: shape of $h_\lambda$.} Since $\logit''(p)=-\dfrac{1-2p}{p^2{(1-p)}^2}$, $\logit$ is concave on $(0,\tfrac12)$ and convex on $(\tfrac12,1)$. So $h_\lambda$ is convex on $(0,\tfrac12)$ and concave on $(\tfrac12,1)$.
+
+    \medskip
+    \textbf{Step 2: the lower root.} $h_\lambda(0^+)=+\infty$ and $h_\lambda(\tfrac12)=-\lambda<0$. A convex function with these endpoint values has exactly one zero in $(0,\tfrac12)$, since $\{h_\lambda\le 0\}$ is an interval.
+
+    \medskip
+    \textbf{Step 3: the upper roots.} On $(\tfrac12,1)$, $h_\lambda$ is concave with $h_\lambda(\tfrac12)<0$ and $h_\lambda(1^-)=-\infty$. Its zero set is $\varnothing$, a double point, or two points, according to whether $M(\lambda)<0$, $=0$, or $>0$.
+
+    \medskip
+    \textbf{Step 4: critical points.} $h_\lambda'(p)=4\lambda-\dfrac{1}{p(1-p)}$, which vanishes when $p(1-p)=\tfrac{1}{4\lambda}$. For $\lambda\ge 4/3$ the maximizer satisfies $p^*>\tfrac34$. For $1\le\lambda\le 4/3$, $p^*\le\tfrac34$, and on $(\tfrac12,\tfrac34]$ we have $h_\lambda\le-\logit(p)<0$, so $M(\lambda)<0$. For $\lambda<1$ there is no interior critical point and $h_\lambda$ is decreasing on $(\tfrac12,1)$.  % chktex 9
+
+    \medskip
+    \textbf{Step 5: monotonicity.} By the envelope theorem, $M'(\lambda)=\partial_\lambda h_\lambda(p^*)=4p^*-3>0$ for $\lambda>4/3$. Since $M(4/3)<0$ and $M\to\infty$, the root $\lambda^*$ is unique, and $\lambda^*>4/3$.
+
+    \medskip
+    \textbf{Conclusion.} For $\lambda<\lambda^*$, $M<0$, so no zeros in $(\tfrac12,1)$. For $\lambda>\lambda^*$, the concave function has two zeros on either side of $p^*>\tfrac34$, and $h_\lambda(\tfrac34)=-\ln 3<0$ places both above $\tfrac34$.
+    \note{Time: 26:00--27:00. Step 5 is the only place where the monotonicity needs a careful check during the Q\&A. The envelope step is standard.}
+\end{frame}
+
+\begin{frame}[t]{Numerical values and a sufficient bound}
+    \textbf{Sharp threshold.} Solving $\dfrac{4p-3}{4p(1-p)}=\logit(p)$ gives $p^*\approx 0.925$ and $\lambda^*=\dfrac{1}{4p^*(1-p^*)}\approx 3.59$.
+
+    \medskip
+    \textbf{Elementary sufficient bound.} At $p=\tfrac9{10}$, $h_\lambda(\tfrac9{10})>0$ iff $\lambda>\tfrac{10}{3}\ln 3\approx 3.66$. Since $\lambda^*<\tfrac{10}{3}\ln3$, this sign argument is consistent but not sharp.
+
+    \medskip
+    \textbf{Sanity check at $\lambda=4$.} Three symmetric QREs: $p_L\approx 6\times 10^{-6}$, $p_M\approx 0.867$, $p_H\approx 0.972$. These should be checked against the code in milestone 2.
+    \note{Time: 27:00--28:00. This is where the numerical work in the project starts: solve for $\lambda^*$ and for the three branches on a grid.}
+\end{frame}
+
+\begin{frame}[t]{Large-$\lambda$ asymptotics of the middle equilibrium}
+    \begin{block}{Theorem}
+        As $\lambda\to\infty$, $p_L\to0$, $p_M\to\tfrac34$, and $p_H\to1$. Writing $p_M=\tfrac34+\delta_\lambda$,
+        \[
+            \delta_\lambda=\frac{\varphi(\delta_\lambda)}{4\lambda},\qquad \varphi(\delta)=\ln\frac{3+4\delta}{1-4\delta},
+        \]
+        and consequently $\delta_\lambda=\dfrac{\ln 3}{4\lambda}\,(1+o(1))$.
+    \end{block}
+
+    \begin{proof}\footnotesize
+        \emph{Convergence.} Fix $\varepsilon>0$. On $[\tfrac34+\varepsilon,1-\varepsilon]$, $F\to1$, so $F-p>0$ for large $\lambda$. On $[\varepsilon,\tfrac34-\varepsilon]$, $F\to0$, so $F-p<0$. Since $F(\tfrac34)-\tfrac34<0$ and $F(\tfrac9{10})-\tfrac9{10}>0$ for large $\lambda$, the middle root lies in $(\tfrac34,\tfrac34+\varepsilon)$.\\
+        \emph{Rate.} The Lemma gives $\logit(\tfrac34+\delta)=4\lambda\delta$, and $\logit(\tfrac34+\delta)=\ln\frac{3+4\delta}{1-4\delta}=\varphi(\delta)$. Since $\delta_\lambda\to0$, $\varphi(\delta_\lambda)\to\ln 3$, so $4\lambda\delta_\lambda\to\ln 3$.
+    \end{proof}
+    \note{Time: 28:00--29:00. The exact identity $\delta=\varphi(\delta)/(4\lambda)$ is the rigorous version of the earlier leading-order calculation. Check: at $\lambda=4$ it gives $\delta\approx 0.117$, matching $p_M\approx 0.867$.}
+\end{frame}
+
+\begin{frame}[t]{Cognitive hierarchy versus QRE in the $\tfrac23$ game}
     \begin{center}
         \small
-        \begin{tabular}{p{2.8cm}p{4.2cm}p{4.2cm}}
+        \begin{tabular}{p{2.5cm}p{5.5cm}p{5.0cm}}
             \toprule
-            & \textbf{QRE}~\cite{McKelveyPalfrey1995} & \textbf{CH}~\cite{CamererHoChong2004}\\
+            & \textbf{Logit QRE}~\cite{McKelveyPalfrey1995} & \textbf{CH}~\cite{CamererHoChong2004}\\
             \midrule
             Parameter & $\lambda$, precision & $\tau$, mean reasoning depth\\
-            Mechanism & Noise in response & Limited depth of beliefs\\
-            Beliefs & Correct about others & Truncated: others reason less\\
-            Limit to Nash & $\lambda\to\infty$ & Not a direct limit; $\tau\to\infty$ pushes the prediction toward the iterated best-response fixed point (heuristic in the $\tfrac23$ game)\\
+            Mechanism & Noise in the response, from an entropy cost & Limited depth of beliefs\\
+            Beliefs & Correct about the others' equilibrium behaviour & Truncated: others reason less\\
+            Limit to Nash & $\lambda\to\infty$: proven (cited) & $\tau\to\infty$: heuristic only\\
+            Individual choices (no noise) & Full-support, smooth distribution & Atoms at the level values $x_k$\\
             \bottomrule
         \end{tabular}
     \end{center}
-    \note{Time: 18:00--19:00. This table is the core of the comparison. The CH limit claim in the last row is a heuristic, not a theorem. Say so if asked.}
+    \note{Time: 29:00--30:00. The last row is the testable distinction. It is the bridge to the project's estimation milestone.}
 \end{frame}
 
-% ---------- 21. Open comparison ----------
-\begin{frame}{The open question: same average, different distributions}
-    Both models can predict play away from $0$ in the $\tfrac23$ game.
+\begin{frame}[t]{Open question: are the two models distinguishable?}
+    Both models can produce an interior prediction in the $\tfrac23$ game. Aggregate averages alone may not separate them.
 
     \medskip
-    \textbf{Question:} can two models with similar average predictions be told apart?
-
-    \medskip
+    \textbf{Individual-level test.}
     \begin{itemize}
-        \item QRE\@: every player has the same noisy response, so the individual choice distribution is smooth around the equilibrium.
-        \item CH\@: players are heterogeneous in depth, so the distribution is a mixture over levels with Poisson weights.
+        \item QRE predicts a full-support density on $[0,100]$, with no atoms.
+        \item CH with no noise predicts point masses at $x_0,x_1,x_2,\dots$, with weights $f(0),f(1),\dots$.
     \end{itemize}
 
     \medskip
-    The difference is testable with individual-level data, not with averages alone.
-    \note{Time: 19:00--20:00. This is the main research question. Make it explicit, since it is the bridge to the project.}
+    \textbf{Open:} does allowing noise in CH, or heterogeneous $\lambda_i$ in QRE, blur this distinction enough to make the two observationally equivalent?
+    \note{Time: 30:00--31:00. This is the main research question. State it precisely, since it sets up the project. Be clear that the atom-versus-density contrast is for the noiseless versions.}
 \end{frame}
 
-% ---------- 22. Open problems ----------
-\begin{frame}{What the analysis leaves open}
+\begin{frame}[t]{Open problems}
     \begin{enumerate}
-        \item \textbf{Gap in the multiplicity result.} For $1\le\lambda\le 3.67$, the analysis does not determine the number of symmetric QREs.
-        \item \textbf{Exact count.} The sign argument gives three solutions, not an exact count.
-        \item \textbf{CH asymptotics.} The limit of the CH prediction as $\tau\to\infty$ is heuristic.
-        \item \textbf{Heterogeneity.} The effect of player-specific $\lambda_i$ on the equilibrium set is unknown.
-        \item \textbf{Dynamics.} Whether adaptive play converges to QRE or CH is less developed than the static theory.
+        \item \textbf{Sharp threshold.} $\lambda^*\approx 3.59$ is numerical. A rigorous enclosure is open.
+        \item \textbf{Asymmetric QREs.} The multiplicity theorem concerns symmetric profiles only. Asymmetric equilibria may add branches.
+        \item \textbf{CH limit.} Whether CH converges to Nash as $\tau\to\infty$ in general games.
+        \item \textbf{Heterogeneity.} The effect of player-specific $\lambda_i$ on the equilibrium set.
+        \item \textbf{Adaptive aspiration levels.} Satisficing when the distribution $F$ is unknown (Family 1).
+        \item \textbf{Dynamics.} Whether adaptive learning converges to QRE or CH.\@
     \end{enumerate}
-    \note{Time: 20:00--21:00. Items 1 and 2 are the most concrete. They are good candidates for numerical work in the project.}
+    \note{Time: 31:00--32:00. Items 1 and 2 are concrete and computational, so they are good candidates for the project.}
 \end{frame}
 
-% ---------- 23. Other directions ----------
-\begin{frame}{Other directions I considered}
+\begin{frame}{Other directions}
     \begin{itemize}
-        \item \textbf{Rational inattention}~\cite{Sims2003}: a capacity constraint on mutual information gives logit-like choice from a principled constraint. Strategic extensions are less developed.
-        \item \textbf{Costly computation}~\cite{Halpern2015}: complexity-penalised utility in games.
-        \item \textbf{Resource rationality}~\cite{Lieder2020}: a general framework, but hard to make precise enough to test.
+        \item \textbf{Rational inattention}~\cite{Sims2003}: a mutual-information constraint gives the logit form (Family 2). Strategic extensions are less developed.
+        \item \textbf{Costly computation}~\cite{Halpern2015}: complexity-penalized utility in games. Close to Family 3.
+        \item \textbf{Resource rationality}~\cite{Lieder2020}: a general framework, hard to make precise enough to test.
     \end{itemize}
 
     \medskip
-    I kept QRE and CH as the primary direction, since they have the most mathematical structure, the best data, and the clearest benchmark.
-    \note{Time: 21:00--22:00. Keep this short. The audience will want to know why these were not chosen. Give the one-line reason for each.}
+    QRE and CH were chosen because they have the most mathematical structure, the clearest benchmark, and data that can be used for estimation.
+    \note{Time: 32:00. Keep this short. The audience will ask why these were not chosen. Give one reason for each.}
 \end{frame}
 
-% ---------- 24. Project: three parts ----------
+% =====================================================================
+% PART IV: PROJECT
+% =====================================================================
+
 \begin{frame}{Project: reproduce, verify, extend}
     \begin{columns}[T]
         \column{0.31\textwidth}
         \textbf{Reproduce}
         \begin{itemize}
+            \item CH table in the $\tfrac23$ game
             \item QRE branches in the stag hunt via homotopy~\cite{Turocy2005}
-            \item CH prediction table in the $\tfrac23$ game
         \end{itemize}
 
         \column{0.31\textwidth}
         \textbf{Verify}
         \begin{itemize}
-            \item Propositions 1 and 2 numerically
-            \item The $\ln 3/(4\lambda)$ asymptotic
+            \item The multiplicity theorem and $\lambda^*\approx 3.59$
+            \item The asymptotic identity $\delta=\varphi(\delta)/(4\lambda)$
+            \item The reservation-value formula for Family 1
         \end{itemize}
 
         \column{0.31\textwidth}
         \textbf{Extend}
         \begin{itemize}
-            \item Critical $\lambda$ values where the equilibrium count changes
+            \item Asymmetric QRE branches in the stag hunt
             \item Heterogeneous $\lambda_i$
-            \item Fit QRE and CH to individual data
+            \item Fit QRE and CH to individual choice data
         \end{itemize}
     \end{columns}
-    \note{Time: 22:00--23:00. Be explicit that reproduction and verification are not extensions. Reproduction checks existing results; extension produces new analysis.}
+    \note{Time: 32:00--33:00. Reproduction and verification check existing results. Extension produces new analysis. Both are needed.}
 \end{frame}
 
-% ---------- 25. Project plan detail ----------
-\begin{frame}{Project plan: methods and tools}
+\begin{frame}{Project: methods and tools}
     \begin{enumerate}
-        \item \textbf{Equilibrium tracing.} Solve $p=F(p)$ on a grid of $\lambda$. Track branches by homotopy in $\lambda$, using Python with \texttt{scipy} root finding.
-        \item \textbf{CH computation.} Implement the level recursion exactly, with $\tau$ as a parameter. Check the hand table. Test sensitivity to $\tau$ and to the level-0 rule.
-        \item \textbf{Estimation.} Maximum likelihood for $\lambda$ and $\tau$ on published choice data, if available. Compare the two models by log-likelihood on the same data.
+        \item \textbf{Equation solving.} Find all zeros of $h_\lambda$ on $(0,1)$ by bracketing on a fine grid. Compute $\lambda^*$ by root-finding on $M(\lambda)$, using \texttt{scipy}.
+        \item \textbf{Branch tracing.} Track $p_L,p_M,p_H$ as $\lambda$ increases, using continuation in $\lambda$. Check each branch against the grid count.
+        \item \textbf{CH computation.} Implement the level recursion with $\tau$ as a parameter. Reproduce the table exactly and test sensitivity to $\tau$ and to the level-0 rule.
+        \item \textbf{Estimation.} Maximum likelihood for $(\lambda,\tau)$ on published choice data, if available. Compare the two models by log-likelihood on the same data.
     \end{enumerate}
-    \note{Time: 23:00--24:00. Data availability is an open item. I have not yet confirmed which published datasets are accessible. Say this honestly.}
+    \note{Time: 33:00--34:00. Data availability is still open. I have not yet confirmed which published datasets are accessible, so say this honestly.}
 \end{frame}
 
-% ---------- 26. Milestones and risks ----------
 \begin{frame}{Milestones and risks}
     \begin{columns}[T]
         \column{0.48\textwidth}
         \textbf{Milestones (relative)}
         \begin{enumerate}
-            \item Code and check the CH table
-            \item Trace stag hunt QRE branches
-            \item Verify Propositions 1--2 numerically
-            \item First extension: critical $\lambda$ values
+            \item Reproduce the CH table in code
+            \item Compute $\lambda^*$ and the three branches on a grid
+            \item Verify the asymptotic identity numerically
+            \item First extension: asymmetric QREs, or heterogeneous $\lambda_i$
             \item Estimation comparison, if data is available
             \item Final write-up
         \end{enumerate}
@@ -492,34 +701,32 @@
         \column{0.48\textwidth}
         \textbf{Risks}
         \begin{itemize}
-            \item Homotopy may jump between branches. Check with a fine grid.
-            \item Hand calculations may contain errors. Reproduce first.
-            \item Data access may be limited. Fall back to simulation-based comparison.
-            \item Scope creep. Limit the extensions to two.
+            \item Homotopy may jump between branches: check against the grid count.
+            \item Hand calculations may contain errors: reproduce them first.
+            \item Data access may be limited: fall back to simulation-based comparison.
+            \item Scope creep: limit the extensions to two.
         \end{itemize}
     \end{columns}
-    \note{Time: 24:00--25:00. Fill in real dates once the course deadlines are confirmed.}
+    \note{Time: 34:00--35:00. Fill in real dates once the course deadlines are confirmed.}
 \end{frame}
 
-% ---------- 27. Summary ----------
 \begin{frame}{Summary}
     \begin{enumerate}
-        \item Bounded rationality models keep optimisation and equilibrium, and relax a specific assumption.
-        \item QRE relaxes response: noise recovers Nash as $\lambda\to\infty$. CH relaxes beliefs: finite depth gives a Poisson mixture.
-        \item In the stag hunt, low precision gives a unique QRE, and high precision gives multiplicity.
-        \item The central open question is whether QRE and CH can be told apart by individual data.
+        \item Bounded-rationality models keep optimization and equilibrium, and add an explicit constraint or cost.
+        \item Search, information and automata models have closed-form or variational solutions (Families 1--3).
+        \item Logit QRE is the solution of an entropy-regularized problem. The stag hunt has an exact characterization: $\logit(p)=\lambda(4p-3)$.
+        \item Multiplicity is exact: unique below $\lambda^*\approx3.59$, three equilibria above it. The middle equilibrium is $\tfrac34+\tfrac{\ln3}{4\lambda}+o(1/\lambda)$.
+        \item The central open question is whether QRE and CH can be distinguished from individual choice data.
     \end{enumerate}
-    \note{Time: 25:00--26:00. Close on the open question. It sets up the project.}
+    \note{Time: 35:00. Close on the open question. It sets up the project.}
 \end{frame}
 
-% ---------- 28. Questions ----------
 \begin{frame}
     \centering
     \Huge Questions?
-    \note{Time: 26:00--30:00. Leave the questions slide up. Keep the references slide ready as backup.}
+    \note{Leave this slide up during Q\&A. Keep the references slide ready as backup.}
 \end{frame}
 
-% ---------- 29. References (backup) ----------
 \begin{frame}[allowframebreaks]{References}
     \footnotesize
     \bibliographystyle{plain}
@@ -527,3 +734,4 @@
 \end{frame}
 
 \end{document}
+% chktex 17

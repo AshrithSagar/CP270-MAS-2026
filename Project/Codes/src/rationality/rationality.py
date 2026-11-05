@@ -1,11 +1,16 @@
 """
+Mathematical models of bounded rationality
+
 Sections
     core         response rules (ArgMax, Logit)
     games        population and bimatrix games
     equilibrium  symmetric 2x2 QRE and bimatrix logit QRE
-    bounded      cognitive hierarchy (Camerer, Ho, Chong 2004)
+    bounded      cognitive hierarchy, level-k, level-zero sensitivity
+    information  rational inattention (Blahut-Arimoto)
+    heuristics   Take-the-Best vs Tally in cue environments
     simulation   samplers, summaries, sweeps
     report       console entry point
+    tests        pytest (run with: pytest rationality.py)
 """
 # src/rationality/rationality.py
 
@@ -18,7 +23,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from math import exp, factorial, log, sqrt
 from random import Random
-from typing import Final, Self, final, override
+from typing import ClassVar, Final, Self, final, override
 
 import pytest
 from rich.console import Console
@@ -274,7 +279,7 @@ class LogitQRE:
             y_new = resp.respond(self.game.col_utilities(x))
             x_next = self._mix(x, x_new)
             y_next = self._mix(y, y_new)
-            delta = max(abs(a - b) for a, b in zip(x + y, x_next + y_next))
+            delta = max(abs(a - b) for a, b in zip(x + y, x_next + y_next, strict=True))
             x, y = x_next, y_next
             if delta < self.tol:
                 break
@@ -308,6 +313,17 @@ class Poisson(DepthDistribution):
         return exp(-self.tau) * self.tau**k / factorial(k)
 
 
+@dataclass(frozen=True)
+class PointMass(DepthDistribution):
+    """Every player at one level. Used to run a single level-k model."""
+
+    level: int
+
+    @override
+    def pmf(self, k: int) -> float:
+        return 1.0 if k == self.level else 0.0
+
+
 class BeliefRule(ABC):
     """How a level-k player weights the levels it believes others occupy."""
 
@@ -327,6 +343,16 @@ class TruncatedBelief(BeliefRule):
         return {h: m / total for h, m in mass.items()}
 
 
+class LevelKBelief(BeliefRule):
+    """Level-k best-responds to level k-1 only (Nagel; Stahl-Wilson)."""
+
+    @override
+    def weights(self, k: int, dist: DepthDistribution) -> dict[int, float]:
+        if k < 1:
+            raise ValueError("level-k belief needs k >= 1")
+        return {k - 1: 1.0}
+
+
 class LevelZero(ABC):
     """The default action of level 0."""
 
@@ -341,6 +367,17 @@ class UniformLevelZero(LevelZero):
     def action(self, game: PopulationGame) -> float:
         acts = game.actions()
         return sum(acts) / len(acts)
+
+
+@dataclass(frozen=True)
+class ConstantLevelZero(LevelZero):
+    """Level 0 plays a fixed action. Used for level-zero sensitivity."""
+
+    value: float
+
+    @override
+    def action(self, game: PopulationGame) -> float:
+        return self.value
 
 
 @dataclass
@@ -369,6 +406,223 @@ class CognitiveHierarchy:
     def _belief_mean(self, k: int, levels: list[float]) -> float:
         weights = self.belief.weights(k, self.dist)
         return sum(w * levels[h] for h, w in weights.items())
+
+
+@dataclass(frozen=True)
+class LevelK:
+    """Level-k model: k steps of best response starting from level 0."""
+
+    game: PopulationGame
+    k: int
+    level_zero: LevelZero = field(default_factory=UniformLevelZero)
+    response: Response = field(default_factory=ArgMax)
+
+    def choices(self) -> list[float]:
+        """x_0, ..., x_k."""
+        ch = CognitiveHierarchy(
+            self.game,
+            PointMass(self.k),
+            belief=LevelKBelief(),
+            level_zero=self.level_zero,
+            response=self.response,
+            max_level=self.k,
+        )
+        return ch.level_choices()
+
+    def choice(self) -> float:
+        """x_k alone."""
+        return self.choices()[-1]
+
+
+## ── Information: rational inattention ────────────────────────────────────────
+
+Prior = tuple[float, ...]
+
+
+@dataclass(frozen=True)
+class InattentionSolution:
+    channel: tuple[tuple[float, ...], ...]  # p(a | theta), one row per state
+    marginal: tuple[float, ...]  # q(a)
+    mutual_info: float  # nats
+    expected_utility: float
+
+
+@dataclass(frozen=True)
+class RationalInattention:
+    """Discrete rational inattention (Matejka and McKay 2015), by Blahut-Arimoto.
+
+    Maximizes E[u(theta, a)] - (1/lam) I(theta; a) over channels p(a | theta).
+    The fixed point satisfies
+        p(a | theta) proportional to q(a) * exp(lam * u(theta, a)),
+    with q(a) = sum_theta pi(theta) p(a | theta). The channel is a logit
+    response to the marginal, so the logit form comes from a bounded problem.
+    """
+
+    utility: Matrix  # U[theta][a]
+    prior: Prior
+    lam: float
+    iters: int = 2_000
+    tol: float = 1e-12
+
+    def __post_init__(self) -> None:
+        if self.lam <= 0.0:
+            raise ValueError("lam must be positive")
+        if not self.utility or len(self.utility) != len(self.prior):
+            raise ValueError("utility rows must match the prior")
+        if any(len(r) != len(self.utility[0]) for r in self.utility):
+            raise ValueError("utility must be rectangular")
+        if abs(sum(self.prior) - 1.0) > 1e-9 or min(self.prior) < 0.0:
+            raise ValueError("prior must be a probability vector")
+
+    def solve(self) -> InattentionSolution:
+        n_a = len(self.utility[0])
+        q = [1.0 / n_a] * n_a
+        channel = self._channel(q)
+        for _ in range(self.iters):
+            q_new = self._marginal(channel)
+            delta = max(abs(a - b) for a, b in zip(q, q_new, strict=True))
+            q = q_new
+            channel = self._channel(q)
+            if delta < self.tol:
+                break
+        return InattentionSolution(
+            channel=channel,
+            marginal=tuple(q),
+            mutual_info=self._mutual_info(channel, q),
+            expected_utility=self._expected_utility(channel),
+        )
+
+    def _channel(self, q: Sequence[float]) -> tuple[tuple[float, ...], ...]:
+        rows: list[tuple[float, ...]] = []
+        for row in self.utility:
+            scores = [log(qa) + self.lam * u for qa, u in zip(q, row, strict=True)]
+            top = max(scores)
+            weights = [exp(s - top) for s in scores]
+            total = sum(weights)
+            rows.append(tuple(w / total for w in weights))
+        return tuple(rows)
+
+    def _marginal(self, channel: tuple[tuple[float, ...], ...]) -> list[float]:
+        n_a = len(self.utility[0])
+        return [
+            sum(pi * row[a] for pi, row in zip(self.prior, channel, strict=True))
+            for a in range(n_a)
+        ]
+
+    def _mutual_info(
+        self, channel: tuple[tuple[float, ...], ...], q: Sequence[float]
+    ) -> float:
+        return sum(
+            pi * p * log(p / qa)
+            for pi, row in zip(self.prior, channel, strict=True)
+            for p, qa in zip(row, q, strict=True)
+            if p > 0.0
+        )
+
+    def _expected_utility(self, channel: tuple[tuple[float, ...], ...]) -> float:
+        return sum(
+            pi * p * u
+            for pi, row, urow in zip(self.prior, channel, self.utility, strict=True)
+            for p, u in zip(row, urow, strict=True)
+        )
+
+
+## ── Heuristics: Take-the-Best vs Tally ───────────────────────────────────────
+
+
+class Strategy(ABC):
+    """Decides which of two objects is better, given their binary cues."""
+
+    label: ClassVar[str]
+
+    @abstractmethod
+    def first_is_better(
+        self, a: Sequence[int], b: Sequence[int], rng: Random
+    ) -> bool: ...
+
+
+@final
+class TakeTheBest(Strategy):
+    """Check cues in order; decide on the first one that discriminates."""
+
+    label: ClassVar[str] = "take-the-best"
+
+    @override
+    def first_is_better(self, a: Sequence[int], b: Sequence[int], rng: Random) -> bool:
+        for x, y in zip(a, b, strict=True):
+            if x != y:
+                return x > y
+        return rng.random() < 0.5
+
+
+@final
+class Tally(Strategy):
+    """Count cues favouring each object, using all cues equally."""
+
+    label: ClassVar[str] = "tally"
+
+    @override
+    def first_is_better(self, a: Sequence[int], b: Sequence[int], rng: Random) -> bool:
+        score = sum(a) - sum(b)
+        if score == 0:
+            return rng.random() < 0.5
+        return score > 0
+
+
+@dataclass(frozen=True)
+class CueEnvironment:
+    """Binary cues ordered by validity. The criterion is the sign of
+    sum_j decay^j * (a_j - b_j). Small decay is a lexicographic environment
+    (the first cue dominates); decay near 1 is compensatory."""
+
+    n_cues: int
+    decay: float
+
+    def __post_init__(self) -> None:
+        if self.n_cues < 1:
+            raise ValueError("need at least one cue")
+        if not 0.0 < self.decay <= 1.0:
+            raise ValueError("decay must lie in (0, 1]")
+
+    def weights(self) -> list[float]:
+        return [self.decay**j for j in range(self.n_cues)]
+
+    def sample_pair(
+        self, rng: Random
+    ) -> tuple[tuple[int, ...], tuple[int, ...], bool] | None:
+        """Two random objects and whether the first is better. None on a tie."""
+        a = tuple(rng.randint(0, 1) for _ in range(self.n_cues))
+        b = tuple(rng.randint(0, 1) for _ in range(self.n_cues))
+        score = sum(w * (x - y) for w, x, y in zip(self.weights(), a, b, strict=True))
+        if score == 0.0:
+            return None
+        return a, b, score > 0.0
+
+
+@final
+class HeuristicStudy:
+    """Accuracy of each strategy against the environment's criterion."""
+
+    def __init__(
+        self, env: CueEnvironment, strategies: Sequence[Strategy], rng: Random
+    ) -> None:
+        self.env = env
+        self.strategies = list(strategies)
+        self.rng = rng
+
+    def accuracy(self, n_pairs: int) -> dict[str, float]:
+        hits = {s.label: 0 for s in self.strategies}
+        counted = 0
+        while counted < n_pairs:
+            pair = self.env.sample_pair(self.rng)
+            if pair is None:
+                continue
+            a, b, a_better = pair
+            counted += 1
+            for s in self.strategies:
+                if s.first_is_better(a, b, self.rng) == a_better:
+                    hits[s.label] += 1
+        return {label: n / n_pairs for label, n in hits.items()}
 
 
 ## ── Simulation ───────────────────────────────────────────────────────────────
@@ -470,6 +724,35 @@ class DepthSweep:
 
 
 @final
+class LevelZeroSweep:
+    """Population mean of classical CH for a range of constant level-0 actions."""
+
+    def __init__(
+        self,
+        values: Sequence[float],
+        tau: float,
+        game: PopulationGame | None = None,
+    ) -> None:
+        self.values = list(values)
+        self.tau = tau
+        self.game = game if game is not None else TwoThirdsGame()
+
+    def run(self) -> list[tuple[float, float]]:
+        return [
+            (
+                v,
+                CognitiveHierarchy(
+                    self.game,
+                    Poisson(self.tau),
+                    level_zero=ConstantLevelZero(v),
+                    response=ArgMax(),
+                ).population_mean(),
+            )
+            for v in self.values
+        ]
+
+
+@final
 class QREThresholdSweep:
     """Symmetric QRE roots of a symmetric 2x2 game across precision values."""
 
@@ -481,11 +764,44 @@ class QREThresholdSweep:
         return [(lam, self.qre.roots(lam)) for lam in self.lams]
 
 
+@final
+class DecaySweep:
+    """Take-the-Best vs Tally accuracy across cue environments."""
+
+    def __init__(
+        self,
+        decays: Sequence[float],
+        n_cues: int = 6,
+        n_pairs: int = 5_000,
+        seed: int = 0,
+    ) -> None:
+        self.decays = list(decays)
+        self.n_cues = n_cues
+        self.n_pairs = n_pairs
+        self.seed = seed
+
+    def run(self) -> list[tuple[float, dict[str, float]]]:
+        out: list[tuple[float, dict[str, float]]] = []
+        for d in self.decays:
+            study = HeuristicStudy(
+                CueEnvironment(self.n_cues, d),
+                [TakeTheBest(), Tally()],
+                Random(self.seed),
+            )
+            out.append((d, study.accuracy(self.n_pairs)))
+        return out
+
+
 ## ── Report ───────────────────────────────────────────────────────────────────
 
 TAU: Final[float] = 1.5
 TAUS: Final[tuple[float, ...]] = (0.5, 1.0, 1.5, 2.0, 3.0)
 LAMS: Final[tuple[float, ...]] = (1.0, 3.0, 4.0, 6.0)
+LEVEL_ZERO_VALUES: Final[tuple[float, ...]] = (0.0, 25.0, 50.0, 75.0, 100.0)
+INATTENTION_LAMS: Final[tuple[float, ...]] = (0.5, 2.0, 5.0, 20.0)
+INATTENTION_UTILITY: Final[Matrix] = ((1.0, 0.0), (0.0, 1.0))
+INATTENTION_PRIOR: Final[Prior] = (0.7, 0.3)
+DECAYS: Final[tuple[float, ...]] = (0.1, 0.5, 0.9, 1.0)
 SEED: Final[int] = 0
 N_PLAYERS: Final[int] = 10_000
 SMOOTH_SD: Final[float] = 1.0
@@ -496,7 +812,11 @@ class Report:
 
     def run(self) -> None:
         self._depth_table()
+        self._level_k_table()
+        self._level_zero_table()
         self._sampling_table()
+        self._inattention_table()
+        self._heuristic_table()
         self._qre_table()
 
     def _depth_table(self) -> None:
@@ -505,6 +825,22 @@ class Report:
         table.add_column("population mean", justify="right")
         for tau, mean in DepthSweep(TAUS).run():
             table.add_row(f"{tau:.2f}", f"{mean:.2f}")
+        console.print(table)
+
+    def _level_k_table(self) -> None:
+        table = Table(title="Level-k choices, 2/3 game, level 0 uniform")
+        table.add_column("k")
+        table.add_column("x_k", justify="right")
+        for k in range(4):
+            table.add_row(str(k), f"{LevelK(TwoThirdsGame(), k).choice():.2f}")
+        console.print(table)
+
+    def _level_zero_table(self) -> None:
+        table = Table(title=f"Level-zero sensitivity, tau = {TAU}")
+        table.add_column("level-0 action")
+        table.add_column("population mean", justify="right")
+        for v, mean in LevelZeroSweep(LEVEL_ZERO_VALUES, TAU).run():
+            table.add_row(f"{v:.1f}", f"{mean:.2f}")
         console.print(table)
 
     def _sampling_table(self) -> None:
@@ -529,6 +865,38 @@ class Report:
                 f"{s.modal_value:.1f}",
                 f"{s.modal_share:.3f}",
                 f"{s.mean:.2f}",
+            )
+        console.print(table)
+
+    def _inattention_table(self) -> None:
+        table = Table(title="Rational inattention: 2 states, prior (0.7, 0.3)")
+        for col in ("lam", "mutual info (nats)", "P(correct)", "expected utility"):
+            table.add_column(col, justify="right")
+        for lam in INATTENTION_LAMS:
+            sol = RationalInattention(
+                INATTENTION_UTILITY, INATTENTION_PRIOR, lam
+            ).solve()
+            correct = sum(
+                pi * sol.channel[i][i] for i, pi in enumerate(INATTENTION_PRIOR)
+            )
+            table.add_row(
+                f"{lam:.1f}",
+                f"{sol.mutual_info:.4f}",
+                f"{correct:.4f}",
+                f"{sol.expected_utility:.4f}",
+            )
+        console.print(table)
+
+    def _heuristic_table(self) -> None:
+        table = Table(title="Take-the-Best vs Tally by cue environment (6 cues)")
+        table.add_column("decay")
+        table.add_column("take-the-best", justify="right")
+        table.add_column("tally", justify="right")
+        for d, acc in DecaySweep(DECAYS, seed=SEED).run():
+            table.add_row(
+                f"{d:.2f}",
+                f"{acc[TakeTheBest.label]:.3f}",
+                f"{acc[Tally.label]:.3f}",
             )
         console.print(table)
 
@@ -581,7 +949,7 @@ class TestCognitiveHierarchy:
 
     def test_classical_levels_match_hand_table(self) -> None:
         xs = self._classical().level_choices()
-        for got, want in zip(xs, [50.0, 33.33, 26.67, 23.91]):
+        for got, want in zip(xs, [50.0, 33.33, 26.67, 23.91], strict=False):
             assert got == pytest.approx(want, abs=GRID_TOL)
 
     def test_levels_decrease(self) -> None:
@@ -594,8 +962,86 @@ class TestCognitiveHierarchy:
 
     def test_large_lam_recovers_argmax(self) -> None:
         hot = CognitiveHierarchy(TwoThirdsGame(), Poisson(TAU), response=Logit(1000.0))
-        for a, b in zip(self._classical().level_choices(), hot.level_choices()):
+        for a, b in zip(
+            self._classical().level_choices(), hot.level_choices(), strict=True
+        ):
             assert b == pytest.approx(a, abs=GRID_TOL)
+
+
+class TestLevelK:
+    def test_level_one_is_two_thirds_of_uniform_mean(self) -> None:
+        assert LevelK(TwoThirdsGame(), 1).choice() == pytest.approx(33.33, abs=GRID_TOL)
+
+    def test_level_two(self) -> None:
+        assert LevelK(TwoThirdsGame(), 2).choice() == pytest.approx(22.22, abs=GRID_TOL)
+
+    def test_level_k_belief_rejects_level_zero(self) -> None:
+        with pytest.raises(ValueError):
+            _ = LevelKBelief().weights(0, Poisson(TAU))
+
+
+class TestLevelZeroSweep:
+    def test_level_zero_fifty_matches_uniform(self) -> None:
+        classical = CognitiveHierarchy(
+            TwoThirdsGame(), Poisson(TAU), response=ArgMax()
+        ).population_mean()
+        [(_, swept)] = LevelZeroSweep([50.0], TAU).run()
+        assert swept == pytest.approx(classical, abs=1e-6)
+
+    def test_zero_level_zero_gives_zero_everywhere(self) -> None:
+        ch = CognitiveHierarchy(
+            TwoThirdsGame(),
+            Poisson(TAU),
+            level_zero=ConstantLevelZero(0.0),
+            response=ArgMax(),
+        )
+        assert all(x == pytest.approx(0.0, abs=1e-9) for x in ch.level_choices())
+
+
+class TestRationalInattention:
+    @staticmethod
+    def _solve(lam: float) -> InattentionSolution:
+        return RationalInattention(INATTENTION_UTILITY, INATTENTION_PRIOR, lam).solve()
+
+    def test_channel_rows_are_distributions(self) -> None:
+        for row in self._solve(2.0).channel:
+            assert sum(row) == pytest.approx(1.0, abs=1e-12)
+
+    def test_small_lam_gives_no_information(self) -> None:
+        sol = self._solve(1e-3)
+        assert sol.mutual_info < 1e-4
+        assert all(
+            p == pytest.approx(0.5, abs=1e-2) for row in sol.channel for p in row
+        )
+
+    def test_large_lam_is_nearly_correct(self) -> None:
+        sol = self._solve(50.0)
+        correct = sum(pi * sol.channel[i][i] for i, pi in enumerate(INATTENTION_PRIOR))
+        assert correct > 0.99
+
+    def test_information_increases_with_lam(self) -> None:
+        infos = [self._solve(lam).mutual_info for lam in (0.5, 2.0, 5.0)]
+        assert infos[0] < infos[1] < infos[2]
+
+    def test_rejects_bad_prior(self) -> None:
+        with pytest.raises(ValueError):
+            _ = RationalInattention(INATTENTION_UTILITY, (0.5, 0.6), 1.0)
+
+
+class TestHeuristics:
+    def test_take_the_best_is_exact_in_lexicographic_environment(self) -> None:
+        # decay = 0.1: the first cue outweighs all others combined, so TTB
+        # reproduces the criterion exactly.
+        [(_, acc)] = DecaySweep([0.1], n_pairs=2_000).run()
+        assert acc[TakeTheBest.label] == 1.0
+
+    def test_tally_is_imperfect_in_lexicographic_environment(self) -> None:
+        [(_, acc)] = DecaySweep([0.1], n_pairs=2_000).run()
+        assert acc[Tally.label] < 1.0
+
+    def test_environment_rejects_bad_decay(self) -> None:
+        with pytest.raises(ValueError):
+            _ = CueEnvironment(3, 0.0)
 
 
 class TestSymmetricQRE:

@@ -440,6 +440,81 @@
     \textit{Data availability is still to be confirmed. The fallback is a simulation-based comparison.}
 \end{frame}
 
+\begin{frame}[t]{Papers to implement and verify}
+    \small
+    \begin{center}
+        \begin{tabular}{p{3.6cm}p{4.6cm}p{4.6cm}}
+            \toprule
+            \textbf{Paper} & \textbf{Claim to verify} & \textbf{Method and check}\\
+            \midrule
+            McKelvey--Palfrey~\cite{McKelveyPalfrey1995} & Logit QRE exists; limits at $\lambda\to0$ and $\lambda\to\infty$ & Fixed-point iteration on $2\times2$ and $3\times3$ games; track $\lambda$\\
+            Turocy~\cite{Turocy2005} & Branches of the stag hunt can be traced by homotopy & Continuation in $\lambda$; check the branch count against a fine grid\\
+            Camerer--Ho--Chong~\cite{CamererHoChong2004} & CH predictions in the $\tfrac23$ game & Reproduce the table; sensitivity to $\tau$ and to the level-0 rule\\
+            Weitzman~\cite{Weitzman1979} & Reservation value $r^*=1-\sqrt{2c}$ for $U[0,1]$ & Simulate the stopping rule; compare realized payoff to $\Pi(A)$\\
+            Matějka--McKay~\cite{MatejkaMcKay2015} & Rational inattention with uniform prior gives logit & Blahut--Arimoto style solver; compare choice frequencies to logit\\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+
+    \medskip
+    \textit{Each row ends with a pass/fail check against the published number or formula.}
+\end{frame}
+
+\begin{frame}[t]{Extensions we will study}
+    We will try to add at least one extension in each category:
+
+    \medskip
+    \begin{columns}[T]
+        \column{0.31\textwidth}
+        \textbf{New formulation}
+        \begin{itemize}
+            \item Heterogeneous precision $\lambda_i$ in the stag hunt
+            \item A hybrid of CH depth and QRE noise
+        \end{itemize}
+
+        \column{0.31\textwidth}
+        \textbf{Math analysis}
+        \begin{itemize}
+            \item Rigorous enclosure of $\lambda^*$
+            \item Asymmetric branches of the stag hunt
+            \item Behaviour of CH as $\tau\to\infty$ in a $2\times2$ game
+        \end{itemize}
+
+        \column{0.31\textwidth}
+        \textbf{Simulation}
+        \begin{itemize}
+            \item Simulated individual data from QRE and CH; power to separate them by likelihood
+            \item Learning dynamics: do aspiration levels converge?
+        \end{itemize}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[t]{Milestones and deliverables}
+    \begin{columns}[T]
+        \column{0.48\textwidth}
+        \textbf{Course deliverables}
+        \begin{enumerate}
+            \item Report on the literature, submitted at least two days before the talk
+            \item Half-hour presentation (this talk)
+            \item Project: code, verification results, and extensions with write-up
+        \end{enumerate}
+
+        \column{0.48\textwidth}
+        \textbf{Project milestones (in order)}
+        \begin{enumerate}
+            \item Reproduce the CH table in code
+            \item Compute $\lambda^*$ and the three branches on a grid
+            \item Verify the asymptotic rate numerically
+            \item First extension, from the list above
+            \item Second extension, or the fit to choice data if accessible
+            \item Final write-up
+        \end{enumerate}
+    \end{columns}
+
+    \medskip
+    \textit{Dates to be fixed once the course deadlines are confirmed.}
+\end{frame}
+
 \begin{frame}{Summary}
     \begin{enumerate}
         \item Bounded-rationality models keep optimization and equilibrium, and add an explicit constraint or cost.

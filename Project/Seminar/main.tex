@@ -73,7 +73,7 @@
     \end{description}
 
     \medskip
-    \begin{block}{Theorem (von Neumann---Morgenstern~\cite{vNM1944})}
+    \begin{block}{Theorem (von Neumann-Morgenstern~\cite{vNM1944})}
         $\succeq$ satisfies A1--A3 if and only if there exists $u\colon X\to\R$ such that
         \[
             p\succeq q \iff \sum_{x} p(x)\,u(x) \ge \sum_{x} q(x)\,u(x).
@@ -227,12 +227,37 @@
             Information & Mutual information or attention & Rational inattention~\cite{Sims2003,MatejkaMcKay2015}; sparsity~\cite{Gabaix2014}\\
             Memory / computation & Automaton size, program cost & Finite automata~\cite{Rubinstein1986}; computational rationality~\cite{LewisHowesSingh2014}; resource rationality~\cite{Lieder2020}\\
             Cognitive depth & Depth of reasoning about others & Level-$k$, cognitive hierarchy~\cite{StahlWilson1995,CamererHoChong2004}\\
-            Sample & Data available for estimation & Bias---variance; heuristics~\cite{Dawes1979,GigerenzerGoldstein1996}\\
+            Sample & Data available for estimation & Bias-variance; heuristics~\cite{Dawes1979,GigerenzerGoldstein1996}\\
             Noise & Precision of response & Logit QRE~\cite{McKelveyPalfrey1995}\\
             \bottomrule
         \end{tabular}
     \end{center}
     \note{Time: 9:00--10:00. Point out that the Part II families cover the first five rows. Part III focuses on the last two rows, which together form the main research question.}
+\end{frame}
+
+\begin{frame}[t]{Rubinstein's book: the same template, chapter by chapter}
+    \footnotesize
+    \begin{center}
+        \begin{tabular}{clll}
+            \toprule
+            Ch. & Topic & What is restricted or costed & Template move\\
+            \midrule
+            1  & Choice          & Consistency; procedures               & feasible set\\
+            2  & Similarity      & Two-step comparison rule              & procedure\\
+            3  & Knowledge       & Partitional $P$                       & information\\
+            4  & Memory          & Imperfect recall                      & information\\
+            5  & What to know    & Cells $|P|\le k$; perceptron order    & information\\
+            6  & Organizations   & Protocols, registers, automata        & computation\\
+            7  & Games           & Response rule; limited foresight      & solution concept\\
+            8  & Repeated games  & Machine states $|Q|$                  & cost\\
+            9  & Finite horizon  & Cost $c$, bound $B$, messages         & cost / bound\\
+            10 & Computability   & Turing machines                       & computability\\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \vspace{0.5em}
+    \textbf{Link to our research.} Chapter 7 (Luce choice) and Chapter 8 (complexity cost) are where our QRE and CH models come from.
+    \note{Ch.~7.2 uses a ratio-form choice rule; logit QRE replaces the ratio with an exponential. Ch.~8's cost per state is the discrete analogue of the depth parameter in CH.}
 \end{frame}
 
 \begin{frame}{How the literature developed}
@@ -404,7 +429,7 @@
     \note{Time: 18:00--19:00. The two-option example is exact. The general sparse-max operator needs the paper's notation.}
 \end{frame}
 
-\begin{frame}[t]{Family 6: bias---variance and shrinkage}
+\begin{frame}[t]{Family 6: bias-variance and shrinkage}
     \begin{block}{Proposition (MSE decomposition)}
         For an estimator $\hat\theta$ of $\theta$,
         \[
@@ -725,6 +750,391 @@
     \centering
     \Huge Questions?
     \note{Leave this slide up during Q\&A. Keep the references slide ready as backup.}
+\end{frame}
+
+% =====================================================================
+% BACKUP: RUBINSTEIN (1998), CHAPTER BY CHAPTER
+% =====================================================================
+
+\begin{frame}[t]{Ch.\,1: rational man and the consistency condition}
+    Rational man: $C(A)\succeq x$ for all $x\in A$.
+    \begin{block}{Consistency (Sen's $\alpha$; IIA)}
+        $A_1\subseteq A_2$ and $C(A_2)\in A_1 \;\Rightarrow\; C(A_1)=C(A_2)$.
+    \end{block}
+    \begin{block}{Equivalence}
+        $C$ is consistent iff there is a preference $\succeq$ with $C(A)$ the $\succeq$-maximum of $A$ for every $A$.
+    \end{block}
+    \footnotesize
+    \textbf{Proof sketch.} Define $a\succeq b \iff a=C(\{a,b\})$. Transitivity follows from consistency applied to $\{a,b\},\{b,c\},\{a,c\}$.
+    \medskip
+
+    \textbf{Satisficing (P-2)} with order $O$ and satisfactory set $S$: choose the first element of $S$ in $O$. It is consistent, so it is rationalized by a preference that ranks $S$ above $S^c$.
+    \note{\cite{Rubinstein1998}, Ch.~1.2. Satisficing is ``as if'' rational: the same behaviour is produced by a maximizer of a suitable preference.}
+\end{frame}
+
+\begin{frame}[t]{Ch.\,1: where consistency breaks}
+    \footnotesize
+    \begin{itemize}
+        \item \textbf{Framing.} The lists $(a,b,b)$ and $(a,a,a,b,b)$ give the same set but can be processed differently, for example by choosing the element that appears most often.
+        \item \textbf{Simplification (P-5).} Compare only the first and last element of the list. With $A=\{a,b,c\}$ and $\{a,b\}$ the choices clash with consistency.
+        \item \textbf{Search for reasons (P-6).} Choose the element that dominates the most others in the choice set. This is an internal reason, and it can violate consistency.
+    \end{itemize}
+    \medskip
+    \textbf{Experiment (Tversky-Kahneman, as reported in the book).} In the disease problem, 72\% choose $A$ from $\{A,B\}$, and 78\% choose $D$ from $\{C,D\}$. The outcomes $A\equiv C$ and $B\equiv D$ are identical, but the framing differs.
+    \medskip
+
+    \textbf{Procedural vs substantive rationality (Simon).} Procedural rationality is the outcome of appropriate deliberation. Substantive rationality is behaviour that achieves given goals under constraints.
+    \note{\cite{Rubinstein1998}, Ch.~1.3--1.5. The book's point is that these deviations are structured, not random.}
+\end{frame}
+
+\begin{frame}[t]{Ch.\,2: similarity relations and a two-step procedure}
+    \footnotesize
+    \textbf{Similarity on $I=[0,1]$.} A relation $\sim$ satisfying reflexivity, symmetry, continuity, betweenness, nondegeneracy and responsiveness.
+    \begin{block}{Representation}
+        $\lambda$-ratio similarity: $a\sim b \iff \lambda^{-1}\le H(a)/H(b)\le\lambda$, with $H$ strictly increasing and continuous.
+    \end{block}
+    \textbf{Procedure $(P\text{-}*)$ on lotteries $(x,p)$.}
+    \begin{enumerate}
+        \item \textbf{Domination.} If $x_i>x_j$ and $p_i>p_j$, choose $L_i$.
+        \item \textbf{Similarity.} If $p_i\sim_p p_j$, $x_i\not\sim_x x_j$, and $x_i>x_j$, choose $L_i$ (and symmetrically for $x$).
+    \end{enumerate}
+    \note{\cite{Rubinstein1998}, Ch.~2.2--2.3. Steps 1--2 only; Step 3 is unspecified in the book.}
+\end{frame}
+
+\begin{frame}[t]{Ch.\,2: what the procedure implies}
+    \footnotesize
+    \textbf{Prop.~2.1 (existence).} If $(u,\lambda)$ and $(g,\lambda)$ represent $\sim_x$ and $\sim_p$, then $g(p)\,u(x)$ is consistent with Steps 1--2.
+
+    \medskip
+    \textbf{Prop.~2.2.} For a consistent $\succeq$, every lottery dominating $(x^*,p^*)$ is preferred to $(x,p)$, where $x^*,p^*$ are the largest elements similar to $x,p$.
+
+    \medskip
+    \textbf{Prop.~2.3 (overdetermination).} If $\succeq$ and $\succeq'$ are both consistent, then for any $L_1\succ L_2$ there is $L_2'$ similar to $L_2$ with $L_1\succ' L_2'$. The preference is almost unique up to similarity.
+
+    \medskip
+    \textbf{Case-based theory (Gilboa-Schmeidler).} Memory $M$ of cases $(p,a,u)$; score $V(a)=\sum_{(p,a,u)\in M}s(p^*,p)\,u$; choose $\arg\max_a V(a)$.
+    \note{\cite{Rubinstein1998}, Ch.~2.4--2.5. The interesting point: the procedure is close to a single preference, so the bounded agent looks like a maximizer. Ch.~2 Project 8 shows that the one-problem version is exactly satisficing.}
+\end{frame}
+
+\begin{frame}[t]{Ch.\,3: information structures and partitional knowledge}
+    \footnotesize
+    An information structure is $(\Omega,P)$ with $P(\omega)\neq\emptyset$.
+    \begin{description}
+        \item[P-1] $\omega\in P(\omega)$ (never exclude the truth).
+        \item[P-2] $\omega'\in P(\omega)\Rightarrow P(\omega')\subseteq P(\omega)$ (transparency).
+        \item[P-3] $\omega'\in P(\omega)\Rightarrow P(\omega')\supseteq P(\omega)$ (wisdom).
+    \end{description}
+    \begin{block}{Prop.~3.1}
+        $(\Omega,P)$ is partitional $\iff$ it satisfies P-1, P-2 and P-3.
+    \end{block}
+    \textbf{Knowledge operator.} $K(E)=\{\omega: P(\omega)\subseteq E\}$. Then
+    \[
+        K(E)\subseteq E \;(\text{P-1}),\qquad K(E)\subseteq K(K(E)) \;(\text{P-2}),\qquad \neg K(E)\subseteq K(\neg K(E)) \;(\text{P-3}).
+    \]
+    \medskip
+    \textbf{Examples.} Awareness (Ex.~2) violates P-3. Accuracy with a reading error of 1 (Ex.~3) violates P-2 and P-3. Selective memory (Ex.~7) violates P-3.
+    \note{\cite{Rubinstein1998}, Ch.~3.2--3.4. Kripke's model adds explicit language but has the same information content.}
+\end{frame}
+
+\begin{frame}[t]{Ch.\,3: speculative trade needs non-partitional information}
+    \footnotesize
+    \textbf{Common knowledge (Aumann).} $E$ is common knowledge at $\omega$ if $\omega$ lies in every set $K_{i_1}K_{i_2}\cdots K_{i_k}(E)$.
+
+    \medskip
+    \textbf{Prop.~3.5.} $E^*$ is common knowledge at $\omega$ iff there is a self-evident $F$ with $\omega\in F\subseteq E^*$, where $F$ self-evident means $P_i(\omega')\subseteq F$ for all $\omega'\in F$ and both $i$.
+
+    \medskip
+    \textbf{Prop.~3.6 (no agreeable trade).} If both $P_1,P_2$ are partitional, it is never common knowledge that agent 1 values lottery $L$ above $\alpha$ and agent 2 values it below $\alpha$. Proof: $F=\bigcup_{\omega\in F}P_i(\omega)$ gives $\E[L\mid F]>\alpha$ and $\E[L\mid F]<\alpha$.
+
+    \medskip
+    \textbf{Counterexample.} $\Omega=\{1,2,3\}$ uniform, $P_1\equiv\Omega$, $P_2(1)=\{1,2\}$, $P_2(2)=\{2\}$, $P_2(3)=\{2,3\}$, $L=\mathbf 1_{\{2\}}$, $\alpha=0.35$. Agent 1 values $L$ at $1/3$ and agent 2 values it at $\ge 1/2$ in every state, so the trade is common knowledge.
+    \note{\cite{Rubinstein1998}, Ch.~3.6. The moral: trade is not a symptom of different information, but of failing P-3.}
+\end{frame}
+
+\begin{frame}[t]{Ch.\,4: imperfect recall and the absent-minded driver}
+    \footnotesize
+    \textbf{Decision problem} $(H,C,\rho,u,I)$ with information sets $I$. Perfect recall: $\exp(h)=\exp(h')$ for all $h,h'$ in the same information set.
+
+    \medskip
+    \textbf{Driver (Ex.~3).} Exit at the first intersection: payoff $0$. Exit at the second: payoff $4$. Pass both: payoff $1$. He cannot tell the intersections apart.
+    \begin{itemize}
+        \item Best pure strategy: continue, payoff $1$.
+        \item Behavioural strategy: continue with probability $p$ at each visit. Payoff $p^2\cdot 1+p(1-p)\cdot 4$.
+        \item Maximize $4p-3p^2$: $p^*=2/3$, payoff $4/3>1$.
+    \end{itemize}
+    \medskip
+    \textbf{Randomization pays only with absent-mindedness.} Isbell: with no absent-mindedness, no behavioural strategy beats all pure strategies.
+    \note{\cite{Rubinstein1998}, Ch.~4.2--4.5. Check: $p^*=2/3$ gives $4(2/3)-3(4/9)=4/3$.}
+\end{frame}
+
+\begin{frame}[t]{Ch.\,4: time consistency and the driver's changing mind}
+    \footnotesize
+    \textbf{Time consistency.} A plan $b$ is time-consistent if at every reached information set, reassessment does not change the plan, given consistent beliefs $\mu$.
+
+    \medskip
+    \textbf{Consistent beliefs.} With absent-mindedness, $\mu(\text{first}\mid\cdot)=\alpha=\dfrac{1}{1+p}$ (long-run visit frequencies).
+
+    \medskip
+    \textbf{Reassessment.} Maximizing the expected payoff at an intersection gives $p=\max\{0,(7\alpha-3)/(6\alpha)\}$.
+
+    \medskip
+    \textbf{Fixed point.} Solving $\alpha=\frac{1}{1+p}$ and $p=\frac{7\alpha-3}{6\alpha}$ gives $p=4/9$. So $p=2/3$ is ex-ante optimal but not time-consistent. At $p=2/3$ the consistent belief is $\alpha=0.6$, and reassessment then gives $p=1/3$.
+
+    \medskip
+    \textbf{Prop.~4.1.} Without absent-mindedness and with condition $(*)$, a strategy is optimal iff it is time-consistent.
+    \note{\cite{Rubinstein1998}, Ch.~4.4--4.5. The inconsistency arises with no change in information or preferences. Verified: $\alpha=9/13$ gives $(7\alpha-3)/(6\alpha)=4/9$.}
+\end{frame}
+
+\begin{frame}[t]{Ch.\,4: multiselves and modified consistency}
+    \footnotesize
+    \textbf{Strotz / multiselves.} Assign a distinct player to each information set. A plan is a subgame-perfect equilibrium of this game. This gives the right answer with perfect recall, but not with imperfect recall: in Ex.~2 it admits $(L,L)$ as well as $(R,R)$.
+
+    \medskip
+    \textbf{Modified multiselves consistency.} A plan is consistent if changing the action at $X$ is unprofitable when the agent assumes his other visits follow the plan.
+
+    \medskip
+    \textbf{Prop.~4.4.} If a behavioural strategy is optimal, it is modified multiselves-consistent.
+
+    \medskip
+    \textbf{Book's caveat.} This does not solve the driver's paradox. The resolution assumes the agent cannot control his behaviour at other visits, which is not justified by rationality.
+    \note{\cite{Rubinstein1998}, Ch.~4.6--4.7. Piccione and Rubinstein (1997) is the original source of the multiselves analysis.}
+\end{frame}
+
+\begin{frame}[t]{Ch.\,5: optimal information partition and the cutoff}
+    \footnotesize
+    \textbf{Setup.} Two stores with prices $\omega_1\in\Omega_1$ and $\omega_2\in\Omega_2$. The agent sees $\omega_1$, keeps only the cell label of $\omega_1$, then sees $\omega_2$ and buys from store 2 iff $\omega_2<\E[\omega_1\mid P_1(\omega_1)]$.
+
+    \medskip
+    \textbf{Constraint.} The partition of $\Omega_1$ has two cells, $H$ and $L$, with $\E_H\ge\E_L$.
+
+    \begin{block}{Prop.~5.1}
+        An optimal partition is a cutoff partition: prices above $\lambda^*=\E[\omega_2\mid \E_L<\omega_2\le\E_H]$ are in $H$, prices below are in $L$.
+    \end{block}
+    \medskip
+    \textbf{Interpretation.} This is the book's account of ``high'' and ``low'': categories that are optimal for acting under a limit on what can be carried forward.
+    \note{\cite{Rubinstein1998}, Ch.~5.1--5.2. Three readings of the constraint: memory, communication, and information acquisition (Graddy).}
+\end{frame}
+
+\begin{frame}[t]{Ch.\,5: a seller who exploits a limited perceptron}
+    \footnotesize
+    \textbf{Perceptron of order $k$.} Sensors $\phi_m$ each depend on at most $k$ price components. Accept iff $\sum_m\phi_m(p)\ge\alpha^*$.
+
+    \medskip
+    \textbf{Trap.} Prices $a=v_H/2-\varepsilon_H$ and $b=v_L/2-\varepsilon_L$. In state $\omega_H$ the price is $(a,a)$. In state $\omega_L$ it is $(b,b)$ with probability $1-\delta$, and $(a,b)$ or $(b,a)$ with probability $\delta/2$ each.
+
+    \medskip
+    \textbf{Order 1 cannot separate.} Suppose two order-1 sensors separate. Then $\phi_1(a)+\phi_2(a)>\alpha^*$, $\phi_1(b)+\phi_2(b)>\alpha^*$, while $\phi_1(a)+\phi_2(b)\le\alpha^*$ and $\phi_1(b)+\phi_2(a)\le\alpha^*$. Adding the first two exceeds $2\alpha^*$, while adding the last two is at most $2\alpha^*$. Contradiction.
+
+    \medskip
+    \textbf{Order 2 can separate.} One sensor $\varphi(x,y)=+1$ on the diagonal and $-1$ off it, with $\alpha^*=0$.
+    \note{\cite{Rubinstein1998}, Ch.~5.3--5.4. Consumer 2 escapes the trap with a single order-2 sensor, which is the book's point about the complexity of the sensors.}
+\end{frame}
+
+\begin{frame}[t]{Ch.\,6: teams, protocols and coordination failure}
+    \footnotesize
+    \textbf{Team model (Marschak-Radner).} Agents $i\in N$ with actions $a_i\in A_i$, common utility $u(a,\omega)$, signals $x_i$. A protocol specifies who observes, which channels are open, and the action rule.
+
+    \medskip
+    \textbf{Coordination failure.} With $A_1=A_2=\{a,b\}$, $u(a,a)=1$, $u(b,b)=2$, off-diagonal $0$: the profile $(a,a)$ is a non-optimal equilibrium.
+
+    \medskip
+    \textbf{Intransitive team choice.} Three agents each pick one choice problem from $\{a,b\},\{b,c\},\{a,c\}$. In the fourth state, the team's choices are $a\succ b$, $b\succ c$, $c\succ a$.
+
+    \medskip
+    \textbf{More communication can hurt.} With $n\ge 9$ and majority-of-neighbours recommendations, the protocol with communication is strictly worse than the protocol with no communication.
+    \note{\cite{Rubinstein1998}, Ch.~6.2. Teams are like imperfect-recall decision problems: shared payoffs, different information.}
+\end{frame}
+
+\begin{frame}[t]{Ch.\,6: minimal computation delay and majority rule}
+    \footnotesize
+    \textbf{Programs on registers.} Input registers $I$, computing registers $P$ with $|P|=m$, output $O$. Commands $p\to q$ apply a commutative, associative $g$.
+
+    \begin{block}{Prop.~6.1 (minimal delay)}
+        For $m<n$, the minimal delay for $f=g\circ\cdots\circ g$ is
+        \[
+            T^*(n,m)=\lfloor n/m\rfloor_- + \lceil\log_2\bigl(m+(n\bmod m)\bigr)\rceil_+,
+        \]
+        and $T^*\ge 1+\log_2 n$ for any $m$.
+    \end{block}
+    \medskip
+    \textbf{Decreasing returns.} $T^*$ is concave in $n$, so the time cost of collecting information grows slower than linearly.
+
+    \medskip
+    \textbf{Social choice by automata (order $\le 2$).} The simplest machine that satisfies consensus $f(1,\dots,1)=1$ and symmetry is the one that stops after $K=\lceil n/2\rceil$ ones: majority rule.
+    \note{\cite{Rubinstein1998}, Ch.~6.3--6.4. Complexity is measured by state order here, not by the number of states.}
+\end{frame}
+
+\begin{frame}[t]{Ch.\,7: Luce choice and the equilibrium of a game}
+    \footnotesize
+    \textbf{Luce choice.} $\Pr(a\mid A)=\dfrac{v(a)}{\sum_{b\in A}v(b)}$.
+
+    \medskip
+    \textbf{Luce equilibrium of a game.} Player $i$ mixes with
+    \[
+        \sigma_i^*(a_i)=\frac{u_i(a_i,\sigma^*_{-i})}{\sum_{b_i}u_i(b_i,\sigma^*_{-i})}.
+    \]
+    The ratio rule means an action gets zero weight only if its payoff is zero.
+
+    \medskip
+    \textbf{Example.} With $(C,C)=(2,2)$, $(C,D)=(0,3)$, $(D,C)=(3,0)$, $(D,D)=(1,1)$ and $q=\Pr(C)$: $u(C)=2q$, $u(D)=1+2q$. The condition $\frac{q}{1-q}=\frac{2q}{1+2q}$ gives $q=1/4$.
+
+    \medskip
+    \textbf{Bridge to our models.} The ratio rule $u(a)/\sum u$ is the $\mu=1$ member of the family $u^\mu$ in Chen-Friedman-Thisse. Logit QRE uses $\exp(\lambda u)$ instead, the exponential rule.
+    \note{\cite{Rubinstein1998}, Ch.~7.2. Verified $q=1/4$. This is the first place where a bounded choice rule enters the equilibrium concept.}
+\end{frame}
+
+\begin{frame}[t]{Ch.\,7: procedural players and limited foresight}
+    \footnotesize
+    \textbf{Sampling equilibrium.} Each player links each of his actions to the consequence he sees with one sampled opponent action. He picks the action whose sampled consequence is highest. In a symmetric game, $\alpha^*(a)=\Pr(\text{action }a\text{ gives the highest value})$.
+
+    \medskip
+    \textbf{Example 1.} The book's equation $p=p(1-p)+(1-p)$, with $p=\alpha^*(a)$, gives $p^2+p-1=0$ and $p=\frac{\sqrt5-1}{2}\approx 0.618$.
+
+    \medskip
+    \textbf{Limited foresight with horizon $K$.}
+    \begin{itemize}
+        \item Concept 1: each decision is optimal given the others' equilibrium actions in the next $K$ periods.
+        \item Concept 2: the first step of a $K$-period optimal plan, taking others' plans as given.
+    \end{itemize}
+    In the $G/NG$ game with $K=3$, the strategy ``NG once the history contains NG'' is an equilibrium under Concept 2 but not under Concept 1.
+    \note{\cite{Rubinstein1998}, Ch.~7.3--7.4. The book states that modelling limited foresight remains open.}
+\end{frame}
+
+\begin{frame}[t]{Ch.\,8: machines, complexity, and the Folk theorem}
+    \footnotesize
+    \textbf{Moore machine.} $M=(Q,q_0,f,\tau)$ with $f:Q\to A_i$ and $\tau:Q\times A_j\to Q$. Complexity $c(M)=|Q|$.
+
+    \medskip
+    \textbf{Machine game.} Each player chooses a machine. Preferences are increasing in repeated-game payoff and decreasing in $c(M)$. Two cases: $U_i-\gamma\,c(M_i)$, or lexicographic.
+
+    \medskip
+    \begin{block}{Prop.~8.3 (Folk theorem survives)}
+        Every enforceable feasible payoff $w$ is the payoff of a Nash equilibrium of the machine game with limit of means. The machine has $K$ ``norm'' states cycling through $a^1,\dots,a^K$ and a punishment state $p$ playing a maxmin strategy.
+    \end{block}
+    \medskip
+    \textbf{Prop.~8.1 analogue.} Restricting strategies to finite machines does not change the Folk theorem. Complexity costs are what change the results.
+    \note{\cite{Rubinstein1998}, Ch.~8.2--8.3. Grim trigger is a 2-state machine; a machine that can threaten must have at least 4 states in the book's example.}
+\end{frame}
+
+\begin{frame}[t]{Ch.\,8: structure of machine-game equilibria}
+    \footnotesize
+    \textbf{Prop.~8.4.} In any machine-game equilibrium $c(M_1^*)=c(M_2^*)$, and the induced strategy pair is a Nash equilibrium of the repeated game.
+
+    \medskip
+    \textbf{Prop.~8.5 (one-to-one actions).} If $a^i_t=a^i_s$ for some $t\neq s$, then $a^j_t=a^j_s$. The equilibrium path has a one-to-one correspondence between actions of the two players.
+
+    \medskip
+    \textbf{Prop.~8.6 (cycle).} After an introductory phase, each machine cycles through distinct states, and each machine knows the other's state.
+
+    \medskip
+    \textbf{Consequence (PD, lexicographic preferences).} An equilibrium path lies in $\{(C,C),(D,D)\}$ or in $\{(C,D),(D,C)\}$. Mixing across these sets is impossible.
+
+    \medskip
+    \textbf{Example.} For $n_1=n_2=1$ and large $\delta$, the players alternate generosity: $(C,D),(D,C),\dots$ with no introductory phase.
+    \note{\cite{Rubinstein1998}, Ch.~8.5. Proof technique: a machine that drops a repeated state can replicate the same outcome path with fewer states, so any redundant state signals a profitable deviation.}
+\end{frame}
+
+\begin{frame}[t]{Ch.\,9: the finite-horizon timing game}
+    \footnotesize
+    \textbf{Game $G_0(T)$.} Each period, both players Stop or Continue. Both continue: each gets $+3$. Both stop: each gets $1$. One stops: the stopper gets $5$, the other $0$. Stopping at $t$ is optimal iff the other stops at $t$ or $t+1$.
+
+    \medskip
+    \textbf{Strategies.} $S(t)$ ``stop at $t$'' and $\mathrm{CONT}$. $S(t)$ needs $t$ states; $\mathrm{CONT}$ needs $1$.
+
+    \medskip
+    \textbf{Unique Nash outcome.} Both stop at period 1, for every $T$. This is the paradox.
+
+    \medskip
+    \textbf{Machine game with cost $G_1(T,c)$.} Utility $=$ payoff $-\,c\cdot$states.
+    \begin{block}{Prop.~9.1}
+        If $c\ge 2/(T-1)$, then $(\mathrm{CONT},\mathrm{CONT})$ and $(M(1),M(1))$ are equilibria. If $c<2/(T-1)$, only $(M(1),M(1))$ is.
+    \end{block}
+    \note{\cite{Rubinstein1998}, Ch.~9.1--9.3. The cost approach can produce new equilibrium outcomes where the game continues, unlike Ch.~8.}
+\end{frame}
+
+\begin{frame}[t]{Ch.\,9: bounded counting, messages, and $\varepsilon$-equilibrium}
+    \footnotesize
+    \textbf{Bounded states $G_2(T,B)$.} If $B\ge T$, the unique equilibrium is $(M(1),M(1))$. If $B<T$, $(\mathrm{CONT},\mathrm{CONT})$ is also an equilibrium.
+
+    \medskip
+    \textbf{Messages $G_3(T,B,L)$.} Action–message machines send messages in $L$ and stop only on a mismatch. Neyman's idea: a player must spend $T-1$ states on responding to other messages. This is a mixed equilibrium in which nobody stops, for every $T\ge 2$ and every $B$.
+
+    \medskip
+    \textbf{$\varepsilon$-equilibrium.} $(\mathrm{CONT},\mathrm{CONT})$ is an $\varepsilon$-equilibrium for every $T$ once $\varepsilon\ge 2$, including $T=1$, which is the Prisoner's Dilemma where stopping dominates.
+
+    \medskip
+    \textbf{Book's verdict.} None of these approaches resolves the finite-horizon paradox. Players may need an induction that is not part of routine reasoning.
+    \note{\cite{Rubinstein1998}, Ch.~9.5--9.7. Useful for the critique slide on our CH model: an $\varepsilon$-equilibrium can be too weak to be informative.}
+\end{frame}
+
+\begin{frame}[t]{Ch.\,10: computability and self-reference}
+    \footnotesize
+    \textbf{Turing machines.} Tape, finite state set $Q$, transition $(q,s)\mapsto(q',s',d)$. Church's thesis: this formalizes ``computation''.
+
+    \medskip
+    \begin{description}
+        \item[Result 1 (self-recognition).] There is a machine $m^*$ that outputs $C$ iff its input is its own description (a quine).
+        \item[Result 2 (universal machine).] There is $m^*$ with $m^*(m,x)=m(x)$ whenever $m(x)$ halts.
+        \item[Result 4 (halting).] No machine $m^*$ decides ``$m$ halts on $m$''. Diagonalization: if $m^*$ existed, define $m'$ that does the opposite of $m^*(m')$ on its own description.
+    \end{description}
+    \medskip
+    \textbf{Consequence.} Players cannot always compute ``rationality'' about each other. Whether a best response exists depends on default actions.
+    \note{\cite{Rubinstein1998}, Ch.~10.2. These are informal arguments that the book flags as not fully proven.}
+\end{frame}
+
+\begin{frame}[t]{Ch.\,10: default actions and machine best responses}
+    \footnotesize
+    \textbf{Default actions.} If a machine does not halt or outputs an invalid action, player $i$ plays $d_i$.
+
+    \begin{block}{Prop.~10.1 (book's generalization)}
+        If $(d_1,d_2)$ is a Nash equilibrium of $G$, then each player $i$ has a machine $m_i^*$ such that for every opponent machine $m_j$, the action $m_i^*(m_j)$ is a best response to $m_j(m_i^*)$.
+    \end{block}
+    \medskip
+    \textbf{Counterexample.} A $3\times 2$ game with $d_1=d_2=b$, where no machine is a best response to every opponent machine.
+
+    \medskip
+    \textbf{Prisoner's Dilemma machine game.} Let $m^*$ play $C$ iff its opponent is $m^*$, else $D$. Then $(m^*,m^*)$ gives $(C,C)$ as a machine-game equilibrium. Any enforceable outcome is a machine equilibrium outcome.
+    \note{\cite{Rubinstein1998}, Ch.~10.3--10.4. Here ``rational'' means best response at the level of machines, not actions.}
+\end{frame}
+
+\begin{frame}[t]{Ch.\,11: Simon's critique and Rubinstein's reply}
+    \footnotesize
+    \textbf{Simon's three objections.}
+    \begin{enumerate}
+        \item Lack of empirical support: the models rest on armchair reasoning.
+        \item Neglect of psychology and AI, which have fitted human behaviour in detail.
+        \item Economics needs evidence about which models to build, not more models.
+    \end{enumerate}
+    \medskip
+    \textbf{Rubinstein's four readings of economic theory.}
+    \begin{enumerate}
+        \item Predict behaviour (Simon's reading).
+        \item Give normative advice.
+        \item Sharpen intuition through exercises.
+        \item Establish linkages between concepts. This is the book's reading.
+    \end{enumerate}
+    \medskip
+    \textbf{Test under reading 4.} Naturalness of the concepts and interesting analytical conclusions, not empirical fit.
+    \note{\cite{Rubinstein1998}, Ch.~11. For our talk: the estimation milestone (QRE vs CH on individual data) is reading 1, so it is the part of the project that answers Simon's objection.}
+\end{frame}
+
+\begin{frame}[t]{Where our research sits in the book}
+    \footnotesize
+    \begin{center}
+        \begin{tabular}{p{2.6cm}p{4.4cm}p{4.4cm}}
+            \toprule
+            & \textbf{Book} & \textbf{Our models}\\
+            \midrule
+            Choice rule & Luce ratio $u/\sum u$ (Ch.~7.2) & Logit $\exp(\lambda u)/\sum\exp(\lambda u)$ (QRE)\\
+            Cost of complexity & States $|Q|$ (Ch.~8); cost $c$ (Ch.~9) & Depth $\tau$ (CH), precision $\lambda$ (QRE)\\
+            Equilibrium of beliefs & Sampling equilibrium (Ch.~7.3) & CH\@: beliefs truncated to lower levels\\
+            Testing & Simon's objection (Ch.~11) & Individual choice data\\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \vspace{0.5em}
+    \textbf{Open connection.} Is there a machine or sampling formulation that produces the logit form with a Poisson depth distribution? That would link Chapters 7, 8 and our CH model.
+    \note{Backup frame. This is a research question, not a result. Use it to justify the project's extension choices.}
 \end{frame}
 
 \begin{frame}[allowframebreaks]{References}

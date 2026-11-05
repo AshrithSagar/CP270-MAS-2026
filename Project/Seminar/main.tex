@@ -240,6 +240,95 @@
     \note{15:00. Ortega et al.~\cite{OrtegaBraun2011} and the longer paper give the axiomatic derivation. The limits are checkable on the board.}
 \end{frame}
 
+% =====================================================================
+% FAMILY 2b: Wasserstein constraints (Evans, Ardon, Ganesh 2025)
+% =====================================================================
+
+\begin{frame}[t]{Entropy and KL constraints: what they miss}
+    Most information-constrained models penalize deviation from a prior $q$ using
+    \[
+        I_{\text{Entropy}}=-\sum_a\pi(a)\log\pi(a),\qquad
+        I_{\text{KL}}=D_{\mathrm{KL}}(\pi\,\|\,q)=\sum_a\pi(a)\log\frac{\pi(a)}{q(a)}.
+    \]
+    Both are \emph{geometry-blind}: they treat the action set as an unordered list.
+
+    \medskip
+    \begin{itemize}
+        \item \textbf{Entropy} assumes a uniform prior. It cannot represent a biased prior.
+        \item \textbf{KL} allows arbitrary priors, but it is infinite whenever $\pi$ puts mass where $q$ has none (and vice versa). It is asymmetric.
+        \item \textbf{Neither} knows that action $4$ is nearer action $5$ than action $40$.
+    \end{itemize}
+    \note{Evans et al.~\cite{Evans2025}, Sec.~2.2. Their Figure 1 shows entropy is unchanged across priors; Figure 2 shows KL is infinite for three visually different policies.}
+\end{frame}
+
+\begin{frame}[t]{A Wasserstein information cost}
+    \textbf{Ground cost.} For ordinal actions $a_i,a_j$ take $d(a_i,a_j)=|i-j|$, and cost matrix $C_{ij}=d(a_i,a_j)^n$ with $n\in\{1,2\}$.
+
+    \medskip
+    \textbf{Transport plan.} A coupling $T\ge 0$ of the prior $q$ and the policy $p$:
+    \[
+        \sum_j T_{ij}=q(a_i),\qquad \sum_i T_{ij}=p(a_j).
+    \]
+    \textbf{Information cost (Wasserstein).}
+    \[
+        I_W(p,q)=\min_{T}\sum_{i,j}C_{ij}T_{ij}.
+    \]
+    \note{Evans et al.~\cite{Evans2025}, Sec.~3. The paper writes the constraints with the roles of $p$ and $q$ as in the Figure; the sums above are the standard optimal-transport form.}
+\end{frame}
+
+\begin{frame}[t]{Bounded decision with a Wasserstein constraint}
+    Given a prior $q$ and utility $U$, the agent solves
+    \[
+        \pi^\lambda(\cdot\mid s)=\arg\max_{\pi}\;\mathbb{E}_\pi\!\left[\sum_t\gamma^t\bigl(U(a_t\mid s_t)-\lambda I_W(\pi,q)\bigr)\right].
+    \]
+    \medskip
+    \textbf{Why it is a bounded model.} It is an explicit cost on deviation from the prior, with $\lambda$ as the price of information. Its solution is the constrained optimum, so it passes the criterion from the earlier slides.
+
+    \medskip
+    \textbf{What it adds to KL.} $I_W$ is finite for any prior with support, is symmetric, satisfies the triangle inequality, and penalizes large jumps more when $n$ is larger.
+    \note{Evans et al.~\cite{Evans2025}, Eq.~(6). The sequential formulation is the paper's; the single-step version is the case where the expectation is over one step.}
+\end{frame}
+
+\begin{frame}[t]{Stickiness: why the Wasserstein cost matters}
+    The paper's motivating data is a repeated public goods game with 40 tokens and 20 rounds~\cite{BurtonChellew2015}.
+
+    \medskip
+    \textbf{Observed pattern.} Most changes in individual contributions are small (under about 5 tokens per round). Both increases and decreases occur at similar rates, and changes cluster near the previous decision.
+
+    \medskip
+    \textbf{Interpretation.} A distance-aware cost makes large, sudden moves expensive and small moves cheap. This reproduces ``stickiness'' without assuming a specific learning rule.
+    \note{Evans et al.~\cite{Evans2025}, Sec.~4. Their Fig.~3 shows the change distributions. Treat this as a descriptive fit: the paper does not estimate a structural model.}
+\end{frame}
+
+\begin{frame}[t]{Comparing the three costs on the PGG}
+    \begin{center}\small
+        \begin{tabular}{p{2.8cm}p{3.6cm}p{3.6cm}p{3.6cm}}
+            \toprule
+            & \textbf{Entropy} & \textbf{KL} & \textbf{Wasserstein}\\
+            \midrule
+            Prior $q$ & Uniform only & Arbitrary & Arbitrary\\
+            Support of $q$ & Full & Must match $\pi$ & Any\\
+            Action geometry & Ignored & Ignored & Used\\
+            Symmetric & Yes & No & Yes\\
+            Estimation & Direct & Infinite in places & Direct (transport LP)\\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \medskip
+    \textbf{Evidence.} Across the three prior choices (uniform, previous-period, optimal), the Wasserstein metric stays finite and smooth over periods; KL diverges early for the last two priors~\cite{Evans2025}, Table~1.
+    \note{Table~1 of Evans et al. The KL curves in the paper are modified with $\mathrm{KL}^*$ to keep them finite; say so when presenting.}
+\end{frame}
+
+\begin{frame}[t]{Open issues in the Wasserstein approach}
+    \begin{enumerate}
+        \item \textbf{Ground metric choice.} The ordering $|i-j|$ is an assumption. Non-ordinal actions need a different $d$, for example a constant $D$ (which reduces $I_W$ to a total-variation-type cost).
+        \item \textbf{Stationarity.} The paper's constraint is per state. The prior $q$ is not state-dependent; state-dependent priors are said to be supported but are not studied.
+        \item \textbf{Equilibrium.} No equilibrium or convergence result is given. The results are a single-agent RL illustration.
+        \item \textbf{Estimation.} Parameters ($\lambda$, $n$, $q$) are not estimated from data in the paper.
+    \end{enumerate}
+    \note{Relevant for the project: a Wasserstein-constrained QRE, and a comparison with logit QRE in the stag hunt, is a natural extension. Milestone candidate for the report.}
+\end{frame}
+
 \begin{frame}[t]{Family 3: finite automata and complexity}
     \textbf{Machine.} A Moore machine $M=(Q,q_0,f,\tau)$ with output $f:Q\to A_i$ and transition $\tau:Q\times A_j\to Q$. Complexity $c(M)=|Q|$.
 

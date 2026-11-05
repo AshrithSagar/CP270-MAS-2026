@@ -5,7 +5,7 @@ description = "Bounded Rationality"
 readme = "README.md"
 authors = [{ name = "Ashrith Sagar", email = "ashrithy@iisc.ac.in" }]
 requires-python = ">=3.14"
-dependencies = ["numpy>=2.5.4"]
+dependencies = ["numpy>=2.5.4", "rich>=15.0.0"]
 
 [build-system]
 requires = ["uv_build>=0.13.7,<0.14.0"]

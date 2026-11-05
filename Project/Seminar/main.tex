@@ -138,7 +138,7 @@
             \midrule
             Search & Options examined & Weitzman~\cite{Weitzman1979}; satisficing~\cite{Simon1955,Radner1975}\\
             Information & Mutual information, attention & Sims~\cite{Sims2003}; Matějka--McKay~\cite{MatejkaMcKay2015}; sparsity~\cite{Gabaix2014}\\
-            Memory / computation & Automaton size, program cost & Rubinstein~\cite{Rubinstein1986}; Halpern--Pass~\cite{Halpern2015}; Lewis et al.~\cite{LewisHowesSingh2014}\\
+            Memory / computation & Automaton size, program cost & Rubinstein~\cite{Rubinstein1986}; Halpern--Pass~\cite{Halpern2015}; Lewis et al.\\
             Cognitive depth & Depth of reasoning about others & Stahl--Wilson~\cite{StahlWilson1995}; cognitive hierarchy~\cite{CamererHoChong2004}\\
             Sample & Data for estimation & Heuristics~\cite{Dawes1979,GigerenzerGoldstein1996}\\
             Noise & Precision of response & Logit QRE~\cite{McKelveyPalfrey1995}\\
@@ -149,10 +149,10 @@
 
 \begin{frame}{Literature map}
     \begin{enumerate}
-        \item \textbf{Simon's program (1955--1975).} Satisficing and procedural rationality~\cite{Simon1955,Simon1956,Simon1957,Radner1975}; aspiration levels in the theory of the firm~\cite{CyertMarch1963}.
-        \item \textbf{Probabilistic choice (1951--1995).} Random utility and the logit form~\cite{Luce1959,McFadden1974}; perfection~\cite{Selten1975}; quantal response equilibrium~\cite{McKelveyPalfrey1995}.
+        \item \textbf{Simon's program (1955--1975).} Satisficing and procedural rationality~\cite{Simon1955,Simon1956,Simon1957,Radner1975}; aspiration levels in the theory of the firm.
+        \item \textbf{Probabilistic choice (1951--1995).} Random utility and the logit form; perfection; quantal response equilibrium~\cite{McKelveyPalfrey1995}.
         \item \textbf{Behavioural and cognitive models (1979--2004).} Prospect theory~\cite{KahnemanTversky1979}; heuristics~\cite{GigerenzerGoldstein1996}; automata~\cite{Rubinstein1986}; rational inattention~\cite{Sims2003}; level-$k$ and cognitive hierarchy~\cite{StahlWilson1995,CamererHoChong2004}.
-        \item \textbf{Synthesis (2001--present).} Structural estimation~\cite{CostaGomes2001,Crawford2013}; costly computation~\cite{Halpern2015}; surveys~\cite{Lipman1995,DeClippelRozen2024}; book treatment~\cite{GoereeHoltPalfrey2016}.
+        \item \textbf{Synthesis (2001--present).} Structural estimation; costly computation~\cite{Halpern2015}; surveys~\cite{Lipman1995,DeClippelRozen2024}; book treatment~\cite{GoereeHoltPalfrey2016}.
     \end{enumerate}
 \end{frame}
 
@@ -250,6 +250,37 @@
 
 % ---------------------------------------------------------------------
 \section{Basic problem 1: cognitive hierarchy}
+
+\begin{frame}[t]{The basic problems}
+    \begin{columns}[T]
+        \column{0.48\textwidth}
+        \textbf{Problem 1: cognitive hierarchy in the $\tfrac23$ game}
+        \medskip
+
+        \textit{Given:} $\tau>0$; level-0 play uniform on $[0,100]$; payoff for $x$ is largest when $x$ is closest to $\tfrac23$ of the mean.
+
+        \medskip
+        \textit{Find:} the level predictions $x_k$ and the population mean $M(\tau)=\sum_k f(k)\,x_k$.
+
+        \medskip
+        \textit{Question:} how does $M(\tau)$ depend on $\tau$, and does it approach the Nash prediction $0$ as $\tau\to\infty$?
+
+        \column{0.48\textwidth}
+        \textbf{Problem 2: symmetric QRE in the stag hunt}
+        \medskip
+
+        \textit{Given:} payoffs $(A,A)=4$, $(A,B)=0$, $(B,A)=3$, $(B,B)=3$; precision $\lambda\ge0$.
+
+        \medskip
+        \textit{Find:} the set $S(\lambda)=\{p\in(0,1):\ \logit(p)=\lambda(4p-3)\}$ of symmetric logit QREs.
+
+        \medskip
+        \textit{Question:} how many elements does $S(\lambda)$ have, and at which $\lambda$ does the count change?
+    \end{columns}
+
+    \medskip
+    \textit{Both problems compare a bounded model with the classical benchmark: a Nash prediction of $0$ in the $\tfrac23$ game, and the mixed equilibrium $\Pr(A)=\tfrac34$ in the stag hunt.}
+\end{frame}
 
 \begin{frame}[t]{Cognitive hierarchy (CH)~\cite{CamererHoChong2004}}
     Levels $k\in\{0,1,2,\dots\}$ occur with Poisson shares

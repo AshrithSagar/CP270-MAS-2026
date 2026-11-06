@@ -2,12 +2,14 @@
 Mathematical models of bounded rationality
 
 Sections
-    core         numerics, sweeps, response rules
+    core         numerics, sweeps, response rules (argmax, logit, Luce)
     games        population and bimatrix games
-    equilibrium  symmetric 2x2 QRE and bimatrix logit QRE
+    equilibrium  symmetric 2x2 QRE and general response-based QRE
     bounded      cognitive hierarchy, level-k, level-zero sensitivity
     information  rational inattention (Blahut-Arimoto)
     heuristics   Take-the-Best vs Tally under pluggable cue weightings
+    search       optimal stopping (reservation value)
+    estimation   shrinkage versus unbiased estimation
     simulation   samplers and summaries
     report       experiments, config, console entry point
     tests        pytest
@@ -194,6 +196,27 @@ class Logit:
         return Vec.softmax([self.lam * u for u in utilities])
 
 
+@dataclass(frozen=True, slots=True)
+class LuceResponse:
+    """Ratio (Luce) rule, the mu-family of Chen, Friedman and Thisse (1997):
+    Pr(a) = u(a)^mu / sum_b u(b)^mu. Requires non-negative utilities."""
+
+    mu: float = 1.0
+
+    def __post_init__(self) -> None:
+        if self.mu <= 0.0:
+            raise ValueError("mu must be positive")
+
+    def weights(self, utilities: Sequence[float]) -> list[float]:
+        if any(u < 0.0 for u in utilities):
+            raise ValueError("Luce response needs non-negative utilities")
+        powered = [u**self.mu for u in utilities]
+        total = sum(powered)
+        if total == 0.0:
+            raise ValueError("Luce response: all utilities are zero")
+        return [w / total for w in powered]
+
+
 ## ── Games: payoffs only ──────────────────────────────────────────────────────
 
 
@@ -283,7 +306,7 @@ class BimatrixGame:
         return tuple(tuple(col) for col in zip(*m, strict=True))
 
 
-## ── Equilibrium: logit QRE ───────────────────────────────────────────────────
+## ── Equilibrium: symmetric QRE and response-based QRE ────────────────────────
 
 
 class SymmetricQRE:
@@ -337,12 +360,13 @@ class SymmetricQRE:
 
 
 @dataclass(frozen=True)
-class LogitQRE:
-    """Logit QRE of a bimatrix game by damped fixed-point iteration.
+class ResponseQRE:
+    """Fixed point of any response rule on a bimatrix game, by damped iteration.
+    Logit(lam) gives the logit QRE; LuceResponse(mu) gives the ratio-rule analogue.
     Check Solved.converged before relying on the profile."""
 
     game: BimatrixGame
-    lam: float
+    response: Response
     iters: int = 10_000
     damping: float = 0.1
     tol: float = 1e-12
@@ -351,6 +375,10 @@ class LogitQRE:
         if not 0.0 < self.damping <= 1.0:
             raise ValueError("damping must lie in (0, 1]")
 
+    @classmethod
+    def logit(cls, game: BimatrixGame, lam: float) -> Self:
+        return cls(game, Logit(lam))
+
     def solve(self) -> Solved[Profile]:
         m, n = self.game.shape
         start: Profile = ([1.0 / m] * m, [1.0 / n] * n)
@@ -358,9 +386,8 @@ class LogitQRE:
 
     def _step(self, state: Profile) -> Profile:
         x, y = state
-        resp = Logit(self.lam)
-        x_new = resp.weights(self.game.row_utilities(y))
-        y_new = resp.weights(self.game.col_utilities(x))
+        x_new = self.response.weights(self.game.row_utilities(y))
+        y_new = self.response.weights(self.game.col_utilities(x))
         return self._mix(x, x_new), self._mix(y, y_new)
 
     @staticmethod
@@ -751,6 +778,113 @@ class HeuristicStudy:
         return {name: n / n_pairs for name, n in hits.items()}
 
 
+## ── Search: optimal stopping ─────────────────────────────────────────────────
+
+
+class ScalarDraw(Protocol):
+    """A one-dimensional distribution with a closed-form expected excess."""
+
+    def mean(self) -> float: ...
+
+    def lower(self) -> float: ...
+
+    def upper(self) -> float: ...
+
+    def excess(self, r: float) -> float:
+        """E[(X - r)^+]."""
+        ...
+
+
+@dataclass(frozen=True, slots=True)
+class UniformDraw:
+    """X ~ U[lo, hi]."""
+
+    lo: float = 0.0
+    hi: float = 1.0
+
+    def __post_init__(self) -> None:
+        if self.hi <= self.lo:
+            raise ValueError("need hi > lo")
+
+    def mean(self) -> float:
+        return 0.5 * (self.lo + self.hi)
+
+    def lower(self) -> float:
+        return self.lo
+
+    def upper(self) -> float:
+        return self.hi
+
+    def excess(self, r: float) -> float:
+        if r <= self.lo:
+            return self.mean() - r
+        if r >= self.hi:
+            return 0.0
+        return (self.hi - r) ** 2 / (2.0 * (self.hi - self.lo))
+
+
+@dataclass(frozen=True, slots=True)
+class ReservationSearch:
+    """Sequential search, i.i.d. draws, cost c per draw, no recall.
+    The reservation value r solves E[(X - r)^+] = c. Accept the first draw >= r
+    (Weitzman 1979; the aspiration-level result behind Simon's satisficing)."""
+
+    draw: ScalarDraw
+    cost: float
+    bisection: Bisection = field(default_factory=Bisection)
+
+    def __post_init__(self) -> None:
+        if self.cost <= 0.0:
+            raise ValueError("cost must be positive")
+
+    def reservation_value(self) -> float:
+        if self.cost >= self.draw.mean() - self.draw.lower():
+            raise ValueError("cost too high: search never pays")
+        return self.bisection.root(
+            lambda r: self.draw.excess(r) - self.cost,
+            self.draw.lower(),
+            self.draw.upper(),
+        )
+
+
+## ── Estimation: shrinkage versus unbiased ────────────────────────────────────
+
+
+@dataclass(frozen=True, slots=True)
+class ShrinkageEstimator:
+    """Linear shrinkage of the sample mean: theta_hat = alpha * Xbar, with n
+    i.i.d. observations of variance sigma2 around the true theta. The unbiased
+    estimator is alpha = 1. The optimal alpha is biased and has lower MSE."""
+
+    theta: float
+    sigma2: float
+    n: int
+
+    def __post_init__(self) -> None:
+        if self.n < 1 or self.sigma2 < 0.0:
+            raise ValueError("need n >= 1 and sigma2 >= 0")
+
+    def variance(self) -> float:
+        return self.sigma2 / self.n
+
+    def mse(self, alpha: float) -> float:
+        """MSE = bias^2 + variance, with bias = (alpha - 1) * theta."""
+        return (1.0 - alpha) ** 2 * self.theta**2 + alpha**2 * self.variance()
+
+    def optimal_alpha(self) -> float:
+        t2, v = self.theta**2, self.variance()
+        if t2 + v == 0.0:
+            raise ValueError("degenerate: no signal and no noise")
+        return t2 / (t2 + v)
+
+    def mse_ratio(self) -> float:
+        """MSE of the optimal shrinkage relative to the unbiased estimator."""
+        v = self.variance()
+        if v == 0.0:
+            raise ValueError("unbiased MSE is zero; ratio undefined")
+        return self.mse(self.optimal_alpha()) / v
+
+
 ## ── Simulation: samplers and summaries ───────────────────────────────────────
 
 
@@ -915,11 +1049,15 @@ class Config:
 
     game: PopulationGame = field(default_factory=TwoThirdsGame)
     qre_game: BimatrixGame = field(default_factory=BimatrixGame.stag_hunt)
+    luce_game: BimatrixGame = field(
+        default_factory=lambda: BimatrixGame.symmetric(((2.0, 0.0), (3.0, 1.0)))
+    )
     tau: float = 1.5
     taus: tuple[float, ...] = (0.5, 1.0, 1.5, 2.0, 3.0)
     ks: tuple[int, ...] = (0, 1, 2, 3)
     level_zero_values: tuple[float, ...] = (0.0, 25.0, 50.0, 75.0, 100.0)
     lams: tuple[float, ...] = (1.0, 3.0, 4.0, 6.0)
+    mus: tuple[float, ...] = (0.5, 1.0, 2.0)
     inattention_lams: tuple[float, ...] = (0.5, 2.0, 5.0, 20.0)
     inattention_utility: Matrix = ((1.0, 0.0), (0.0, 1.0))
     inattention_prior: Prior = (0.7, 0.3)
@@ -931,6 +1069,11 @@ class Config:
     )
     n_cues: int = 6
     n_pairs: int = 5_000
+    search_draw: ScalarDraw = field(default_factory=UniformDraw)
+    search_costs: tuple[float, ...] = (0.05, 0.1, 0.2, 0.4)
+    shrink_thetas: tuple[float, ...] = (0.0, 0.25, 0.5, 1.0)
+    shrink_sigma2: float = 1.0
+    shrink_n: int = 10
     n_players: int = 10_000
     smooth_sd: float = 1.0
     seed: int = 0
@@ -1031,6 +1174,49 @@ class Config:
                         ", ".join(f"{p:.4f}" for p in roots),
                     ),
                 ),
+                SweepExperiment(
+                    "Optimal search: reservation value",
+                    ("cost c", "r*", "E[(X - r*)^+]"),
+                    Sweep(
+                        self.search_costs,
+                        lambda c: ReservationSearch(
+                            self.search_draw, c
+                        ).reservation_value(),
+                    ),
+                    lambda c, r: (
+                        f"{c:.2f}",
+                        f"{r:.4f}",
+                        f"{self.search_draw.excess(r):.4f}",
+                    ),
+                ),
+                SweepExperiment(
+                    "Shrinkage vs unbiased estimator",
+                    ("theta", "alpha*", "MSE(alpha*)", "MSE(1)", "ratio"),
+                    Sweep(
+                        self.shrink_thetas,
+                        lambda t: ShrinkageEstimator(
+                            t, self.shrink_sigma2, self.shrink_n
+                        ),
+                    ),
+                    lambda t, e: (
+                        f"{t:.2f}",
+                        f"{e.optimal_alpha():.4f}",
+                        f"{e.mse(e.optimal_alpha()):.5f}",
+                        f"{e.mse(1.0):.5f}",
+                        f"{e.mse_ratio():.4f}",
+                    ),
+                ),
+                SweepExperiment(
+                    "Luce (ratio) QRE: symmetric Pr(first action)",
+                    ("mu", "Pr(first)", "converged"),
+                    Sweep(
+                        self.mus,
+                        lambda mu: ResponseQRE(
+                            self.luce_game, LuceResponse(mu)
+                        ).solve(),
+                    ),
+                    lambda mu, s: (f"{mu:.2f}", f"{s.value[0][0]:.4f}", s.converged),
+                ),
             ]
         )
 
@@ -1079,6 +1265,22 @@ class TestLogit:
     def test_rejects_negative_lam(self) -> None:
         with pytest.raises(ValueError):
             _ = Logit(-1.0)
+
+
+class TestLuce:
+    def test_mu_one_is_ratio_rule(self) -> None:
+        w = LuceResponse(1.0).weights([1.0, 3.0])
+        assert w == pytest.approx([0.25, 0.75])
+
+    def test_rejects_negative_utility(self) -> None:
+        with pytest.raises(ValueError):
+            _ = LuceResponse(1.0).weights([1.0, -1.0])
+
+    def test_rubinstein_ch7_fixed_point_is_one_quarter(self) -> None:
+        # Rubinstein (1998) Ch. 7.2: q = 2q / (1 + 4q) gives q = 1/4.
+        solved = ResponseQRE(DEFAULTS.luce_game, LuceResponse(1.0)).solve()
+        assert solved.converged
+        assert solved.value[0][0] == pytest.approx(0.25, abs=1e-6)
 
 
 class TestCognitiveHierarchy:
@@ -1200,6 +1402,55 @@ class TestHeuristics:
             _ = GeometricWeights(0.0)
 
 
+class TestSearch:
+    def test_reservation_value_matches_closed_form(self) -> None:
+        # Uniform on [0, 1]: r* = 1 - sqrt(2c). For c = 0.1, r* = 1 - sqrt(0.2).
+        r = ReservationSearch(UniformDraw(), 0.1).reservation_value()
+        assert r == pytest.approx(1.0 - 0.2**0.5, abs=1e-6)
+
+    def test_reservation_value_satisfies_defining_equation(self) -> None:
+        draw = UniformDraw()
+        r = ReservationSearch(draw, 0.2).reservation_value()
+        assert draw.excess(r) == pytest.approx(0.2, abs=1e-9)
+
+    def test_reservation_value_falls_as_cost_rises(self) -> None:
+        rs = [
+            ReservationSearch(UniformDraw(), c).reservation_value()
+            for c in (0.05, 0.1, 0.2)
+        ]
+        assert rs[0] > rs[1] > rs[2]
+
+    def test_rejects_cost_that_makes_search_pointless(self) -> None:
+        # Mean minus lower bound is 0.5 for U[0, 1]; a cost of 0.5 never pays.
+        with pytest.raises(ValueError):
+            _ = ReservationSearch(UniformDraw(), 0.5).reservation_value()
+
+
+class TestShrinkage:
+    def test_one_observation_case(self) -> None:
+        # theta = 1, sigma2 = 1, n = 1: alpha* = 1/2 and MSE = 1/2.
+        est = ShrinkageEstimator(theta=1.0, sigma2=1.0, n=1)
+        assert est.optimal_alpha() == pytest.approx(0.5, abs=1e-12)
+        assert est.mse(est.optimal_alpha()) == pytest.approx(0.5, abs=1e-12)
+
+    def test_optimal_beats_unbiased(self) -> None:
+        est = ShrinkageEstimator(theta=0.5, sigma2=1.0, n=10)
+        assert est.mse(est.optimal_alpha()) < est.mse(1.0)
+
+    def test_optimal_beats_every_grid_alpha(self) -> None:
+        est = ShrinkageEstimator(theta=0.5, sigma2=1.0, n=10)
+        best = est.mse(est.optimal_alpha())
+        assert all(best <= est.mse(a / 100) + 1e-12 for a in range(101))
+
+    def test_mse_below_both_components(self) -> None:
+        est = ShrinkageEstimator(theta=0.5, sigma2=1.0, n=10)
+        assert est.mse(est.optimal_alpha()) <= min(0.25, 0.1) + 1e-12
+
+    def test_rejects_bad_sample_size(self) -> None:
+        with pytest.raises(ValueError):
+            _ = ShrinkageEstimator(theta=0.0, sigma2=1.0, n=0)
+
+
 class TestSymmetricQRE:
     @pytest.fixture
     def qre(self) -> SymmetricQRE:
@@ -1221,8 +1472,6 @@ class TestSymmetricQRE:
         assert hi == pytest.approx(0.972, abs=0.005)
 
     def test_finder_is_injectable(self) -> None:
-        from rationality.rationality import SplitGrid  # same module under pytest
-
         coarse = SymmetricQRE(
             BimatrixGame.stag_hunt(),
             SignChangeRoots(SplitGrid(n=500)),
@@ -1235,9 +1484,9 @@ class TestSymmetricQRE:
             _ = SymmetricQRE(game)
 
 
-class TestLogitQRE:
-    def test_symmetric_game_gives_symmetric_profile(self) -> None:
-        solved = LogitQRE(BimatrixGame.stag_hunt(), lam=1.0).solve()
+class TestResponseQRE:
+    def test_logit_symmetric_game_gives_symmetric_profile(self) -> None:
+        solved = ResponseQRE.logit(BimatrixGame.stag_hunt(), lam=1.0).solve()
         assert solved.converged
         x, y = solved.value
         assert x == pytest.approx(y, abs=1e-9)
@@ -1298,6 +1547,6 @@ class TestReport:
     def test_small_config_builds_and_renders_every_row(self) -> None:
         cfg = Config(n_players=200, n_pairs=200, taus=(1.0, 2.0))
         report = cfg.report()
-        assert len(report.experiments) == 7
+        assert len(report.experiments) == 10
         for experiment in report.experiments:
             assert len(experiment.rows()) > 0

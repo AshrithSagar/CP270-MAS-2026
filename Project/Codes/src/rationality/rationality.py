@@ -217,6 +217,21 @@ class LuceResponse:
         return [w / total for w in powered]
 
 
+@dataclass(frozen=True, slots=True)
+class Satisficer:
+    """Simon's satisficing as a choice rule: take the first action (in index
+    order) whose utility reaches the aspiration level. If none does, take the
+    best available action."""
+
+    aspiration: float
+
+    def weights(self, utilities: Sequence[float]) -> list[float]:
+        for i, u in enumerate(utilities):
+            if u >= self.aspiration:
+                return [float(j == i) for j in range(len(utilities))]
+        return ArgMax().weights(utilities)
+
+
 ## ── Games: payoffs only ──────────────────────────────────────────────────────
 
 
@@ -357,6 +372,54 @@ class SymmetricQRE:
         """Maximum of h over (1/2, 1), attained at p(1 - p) = 1 / (lam * slope)."""
         p_star = 0.5 * (1.0 + sqrt(1.0 - 4.0 / (lam * self.slope)))
         return self.h(p_star, lam)
+
+
+## ── Equilibrium: pure and mixed Nash ─────────────────────────────────────────
+
+
+@dataclass(frozen=True, slots=True)
+class PureNash:
+    """Pure-strategy Nash equilibria: cells where each action is a best reply."""
+
+    game: BimatrixGame
+
+    def profiles(self) -> list[tuple[int, int]]:
+        m, n = self.game.shape
+        a, b = self.game.A, self.game.B
+        return [
+            (i, j)
+            for i in range(m)
+            for j in range(n)
+            if a[i][j] >= max(a[k][j] for k in range(m))
+            and b[i][j] >= max(b[i][k] for k in range(n))
+        ]
+
+
+@dataclass(frozen=True, slots=True)
+class MixedNash2x2:
+    """Fully mixed Nash equilibrium of a 2x2 game, from the indifference
+    conditions. Returns None when no interior equilibrium exists."""
+
+    game: BimatrixGame
+
+    def solve(self) -> Profile | None:
+        if self.game.shape != (2, 2):
+            raise ValueError("MixedNash2x2 needs a 2x2 game")
+        (a00, a01), (a10, a11) = self.game.A
+        (b00, b01), (b10, b11) = self.game.B
+        den_row = a00 - a01 - a10 + a11
+        den_col = b00 - b01 - b10 + b11
+        if den_row == 0.0 or den_col == 0.0:
+            return None
+        q = (
+            a11 - a01
+        ) / den_row  # Pr(column plays 0): makes the row player indifferent
+        p = (
+            b11 - b10
+        ) / den_col  # Pr(row plays 0): makes the column player indifferent
+        if not (0.0 < p < 1.0 and 0.0 < q < 1.0):
+            return None
+        return [p, 1.0 - p], [q, 1.0 - q]
 
 
 @dataclass(frozen=True)
@@ -1089,6 +1152,19 @@ class Config:
         return Report(
             [
                 SweepExperiment(
+                    "Stag hunt: pure and mixed Nash",
+                    ("solver", "result"),
+                    Sweep(
+                        ("pure", "mixed"),
+                        lambda s: (
+                            PureNash(self.qre_game).profiles()
+                            if s == "pure"
+                            else MixedNash2x2(self.qre_game).solve()
+                        ),
+                    ),
+                    lambda s, r: (s, str(r)),
+                ),
+                SweepExperiment(
                     "Classical CH: population mean vs tau",
                     ("tau", "population mean"),
                     Sweep(
@@ -1265,6 +1341,45 @@ class TestLogit:
     def test_rejects_negative_lam(self) -> None:
         with pytest.raises(ValueError):
             _ = Logit(-1.0)
+
+
+class TestSatisficer:
+    def test_takes_first_action_meeting_aspiration(self) -> None:
+        assert Satisficer(2.0).weights([1.0, 3.0, 5.0]) == [0.0, 1.0, 0.0]
+
+    def test_falls_back_to_best_when_none_qualifies(self) -> None:
+        assert Satisficer(9.0).weights([1.0, 3.0, 5.0]) == [0.0, 0.0, 1.0]
+
+
+class TestNash:
+    def test_stag_hunt_pure_equilibria(self) -> None:
+        assert PureNash(BimatrixGame.stag_hunt()).profiles() == [(0, 0), (1, 1)]
+
+    def test_stag_hunt_mixed_equilibrium(self) -> None:
+        solved = MixedNash2x2(BimatrixGame.stag_hunt()).solve()
+        assert solved is not None
+        x, y = solved
+        assert x == pytest.approx([0.75, 0.25], abs=1e-12)
+        assert y == pytest.approx([0.75, 0.25], abs=1e-12)
+
+    def test_mixed_equilibrium_makes_row_indifferent(self) -> None:
+        game = BimatrixGame.stag_hunt()
+        solved = MixedNash2x2(game).solve()
+        assert solved is not None
+        _, y = solved
+        u = game.row_utilities(y)
+        assert u[0] == pytest.approx(u[1], abs=1e-12)
+
+    def test_luce_game_has_no_interior_mixed_equilibrium(self) -> None:
+        # Action D strictly dominates C in the Luce game, so no mixing.
+        assert MixedNash2x2(DEFAULTS.luce_game).solve() is None
+
+    def test_qre_middle_root_approaches_mixed_nash(self) -> None:
+        qre = SymmetricQRE(BimatrixGame.stag_hunt())
+        lam = 200.0
+        # Bracket the middle root explicitly: h changes sign on (0.75, 0.80).
+        middle = Bisection().root(lambda p: qre.h(p, lam), 0.75, 0.80)
+        assert middle == pytest.approx(0.75, abs=0.01)
 
 
 class TestLuce:
@@ -1547,6 +1662,6 @@ class TestReport:
     def test_small_config_builds_and_renders_every_row(self) -> None:
         cfg = Config(n_players=200, n_pairs=200, taus=(1.0, 2.0))
         report = cfg.report()
-        assert len(report.experiments) == 10
+        assert len(report.experiments) == 11
         for experiment in report.experiments:
             assert len(experiment.rows()) > 0

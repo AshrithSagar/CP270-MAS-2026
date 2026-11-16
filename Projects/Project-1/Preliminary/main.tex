@@ -14,7 +14,10 @@
 \newtheorem{observation}{Observation}
 
 \DeclareMathOperator{\softmax}{softmax}
+\DeclareMathOperator*{\argmax}{arg\,max}
 \newcommand{\E}{\mathbb{E}}
+\newcommand{\KL}{\mathrm{KL}}
+\setlist{nosep}
 
 \title{Mathematical Models of Bounded Rationality}
 \author{Ashrith Sagar Yedlapalli\\[2pt]\small CP270: Multi-Agent Systems, Control and Learning, IISc}
@@ -24,118 +27,115 @@
 \maketitle
 
 \begin{abstract}
-Classical game theory assumes agents who optimise exactly and hold correct beliefs about each other; observed behaviour often departs from this in systematic ways.
-This report reviews the main mathematical models of bounded rationality, with emphasis on two that dominate the game-theoretic literature: quantal response equilibrium (noisy best response) and cognitive hierarchy (finite-depth reasoning).
-We note how these connect to rational inattention and to learning in multi-agent systems, work through two small examples, and list the open threads we plan to pursue in the rest of the project.
+Classical game theory assumes agents who optimise exactly and hold correct beliefs about each other; observed behaviour departs from this in systematic ways.
+We set up a single formulation in which a boundedly rational agent is described by three ingredients: a feasible set of decision rules, a cost of deciding, and a belief operator.
+Classical rationality is one choice of these ingredients, and the main models in the literature (quantal response equilibrium, rational inattention, level-$k$ and cognitive hierarchy, finite automata, satisficing, misspecified beliefs and fictitious play) are others.
+We work out each on a small example and state the open threads we plan to pursue.
 \end{abstract}
 
 \section{Motivation}
+In the $\tfrac23$-beauty contest each player picks a number in $[0,100]$ and the player closest to $\tfrac23$ of the average wins. The unique Nash equilibrium is for everyone to pick $0$, yet first-round choices in experiments are far from $0$ \cite{CamererHoChong2004, Crawford2013}.
+Simon argued that a theory of choice should model the decision procedure of an agent with limited information and computation \cite{Simon1955}.
+For multi-agent systems this is practical: artificial agents also have limited computation and learn with noise, and systems with humans in the loop must anticipate how people actually play.
 
-In the $p$-beauty contest each player picks a number in $[0,100]$, and the player closest to $p$ times the average wins.
-For $p=\tfrac23$ the unique Nash equilibrium is for everyone to choose $0$, reached by iterated elimination of dominated strategies.
-In experiments, first-round choices are far from $0$ and cluster around a few values \cite{CamererHoChong2004, Crawford2013}.
-Nash equilibrium assumes that players compute best responses exactly, that everyone knows this, and so on without limit.
-Simon argued that a theory of choice should instead describe the decision procedure of an agent with limited information and computation \cite{Simon1955}.
-For multi-agent systems the question is practical: artificial agents also have limited computation and learn with noise, and human-in-the-loop systems must anticipate how people actually play.
+\section{Formulation}
 
-\section{What a model of bounded rationality is}
+\paragraph{Primitives.} A game $\Gamma=(N,\Omega,p,(A_i),(u_i))$ has agents $N=\{1,\dots,n\}$, a finite state space $\Omega$ with prior $p$, finite action sets $A_i$, and payoffs $u_i:A\times\Omega\to\mathbb R$. A decision problem is the case $n=1$; complete information is $|\Omega|=1$.
+Agent $i$ chooses a \emph{policy} $\pi_i\in\mathcal P_i=\{\pi_i:\Omega\to\Delta(A_i)\}$ and earns $U_i(\pi_i,\pi_{-i})=\E_{\omega\sim p}\E_{a\sim\pi(\omega)}u_i(a,\omega)$.
+A Nash equilibrium is a profile with $\pi_i\in\argmax_{\pi'_i\in\mathcal P_i}U_i(\pi'_i,\pi_{-i})$ for all $i$. It assumes \textbf{(A1)} every rule in $\mathcal P_i$ is feasible, \textbf{(A2)} deciding and acquiring information are free, and \textbf{(A3)} each agent evaluates its rule against the true $\pi_{-i}$.
 
-Let an agent choose a decision rule $d$ from a set $\mathcal D$ to maximise $\E[u(d)]$.
-Following \cite{Rubinstein1998}, a model of bounded rationality states a problem whose solution is the behaviour, and departs from this benchmark in an explicit way. Most models do one of three things:
-\begin{enumerate}[nosep, label=(\roman*)]
-  \item \emph{restrict} $\mathcal D$, e.g.\ to strategies that a finite automaton with few states can implement \cite{Rubinstein1986};
-  \item \emph{charge a cost}, maximising $\E[u(d)] - C(d)$ with $C$ a cost of information or precision \cite{Sims2003};
-  \item \emph{change the solution concept} in games, replacing mutual best response by a noisy or a depth-limited response \cite{McKelveyPalfrey1995, CamererHoChong2004}.
-\end{enumerate}
-This separates bounded rationality from irrationality (violating an axiom such as transitivity) and from description (adding noise to choices without a problem that generates it).
-
-\section{Literature}
-
-\subsection{Noisy best response: quantal response equilibrium}
-Under the logit rule an agent chooses action $a$ with probability proportional to $e^{\lambda u(a)}$, where $\lambda\ge0$ measures precision.
-McKelvey and Palfrey \cite{McKelveyPalfrey1995} turn this into an equilibrium concept.
-
-\begin{definition}[Logit QRE]
-A profile $\sigma=(\sigma_1,\dots,\sigma_n)$ of mixed strategies is a logit quantal response equilibrium with precision $\lambda$ if $\sigma_i=\softmax\bigl(\lambda\,u_i(\sigma_{-i})\bigr)$ for every player $i$, where $u_i(\sigma_{-i})$ is the vector of expected payoffs of $i$'s actions.
+\begin{definition}[Bounded-rational agent and equilibrium]
+A bounded-rational agent is a triple $(\Pi_i,C_i,B_i)$: a \emph{feasible set} $\Pi_i\subseteq\mathcal P_i$ (relaxing A1), a \emph{cost} $C_i:\Pi_i\to[0,\infty]$ (relaxing A2), and a \emph{belief operator} $B_i$ giving the opponent model $\beta_i$ the agent optimises against (relaxing A3). Its response is
+\[
+R_i(\beta_i)=\argmax_{\pi_i\in\Pi_i}\ U_i(\pi_i,\beta_i)-C_i(\pi_i).
+\]
+A \emph{bounded-rational equilibrium} is a profile $\pi^*$ with $\pi^*_i\in R_i(B_i(\pi^*))$ for all $i$. In the dynamic version, beliefs come from the history $h^t$ of play and $\pi^{t+1}_i\in R_i(B_i(h^t))$.
 \end{definition}
 
-A QRE exists for every $\lambda$ (Brouwer). At $\lambda=0$ play is uniform, and as $\lambda\to\infty$ limit points of QRE are Nash equilibria.
-For generic games a unique branch of QRE starts at uniform play and leads to one Nash equilibrium, which gives a way to select among equilibria \cite{McKelveyPalfrey1995}.
-QRE explains why choice frequencies respond to payoff sizes, but it has a well-known weakness: if the noise distribution is unrestricted, QRE can fit any choice data in a normal-form game, so it has no testable content without further assumptions \cite{Haile2008}.
+Classical rationality is the triple $(\mathcal P_i,0,\pi\mapsto\pi_{-i})$, and its equilibrium is Nash.
+If each $\Pi_i$ is convex and compact, the objective is continuous and quasi-concave in $\pi_i$, and $B_i$ is continuous, an equilibrium exists by Kakutani's theorem.
+Table~\ref{tab:realisations} lists the models we consider as choices of the triple; following \cite{Rubinstein1998}, a model of bounded rationality states such a problem explicitly rather than adding noise or bias to choices.
 
-\subsection{Costly information: rational inattention}
-Rational inattention \cite{Sims2003} lets an agent choose how much to learn about an unknown state, at a cost proportional to the mutual information between state and action.
-In discrete choice the optimal rule is
-\[
-  P(a\mid s) \;=\; \frac{p(a)\,e^{v(a,s)/\mu}}{\sum_b p(b)\,e^{v(b,s)/\mu}},
-\]
-with $\mu$ the unit cost of information and $p$ the unconditional choice probabilities \cite{MatejkaMcKay2015}.
-When $p$ is uniform this is exactly the logit rule with $\lambda=1/\mu$, so logit noise can be read as the outcome of optimally limited attention rather than an arbitrary error.
-When $p$ is not uniform, some actions can receive probability zero, which plain logit never produces. \cite{Mackowiak2023} review the area.
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Model & Feasible set $\Pi_i$ & Cost $C_i$ & Beliefs $B_i$ \\
+\midrule
+Nash & all & $0$ & true \\
+Logit QRE \cite{McKelveyPalfrey1995} & all & $\tfrac1\lambda\KL(\pi_i\,\Vert\,\text{uniform})$ & true \\
+Rational inattention \cite{Sims2003} & state-dependent rules & $\mu\, I(\omega;a)$ & true ($n=1$) \\
+Level-$k$ / cognitive hierarchy \cite{CamererHoChong2004} & all & $0$ & lower levels \\
+Finite automata \cite{Rubinstein1986} & $\le k$-state machines & $\varepsilon\cdot\#$states & true \\
+Satisficing / search & stopping rules & $c$ per draw & true ($n=1$) \\
+Berk--Nash \cite{EspondaPouzo2016} & all & $0$ & best fit in a wrong family \\
+Fictitious play \cite{FudenbergLevine1998} & all & $0$ (or entropy) & empirical frequencies of $h^t$ \\
+\bottomrule
+\end{tabular}
+\caption{Models of bounded rationality as choices of $(\Pi_i,C_i,B_i)$.}\label{tab:realisations}
+\end{table}
 
-\subsection{Finite-depth reasoning: level-$k$ and cognitive hierarchy}
-Level-$k$ models start from a non-strategic level-$0$ player, often uniform; a level-$k$ player best-responds to level $k-1$.
-The cognitive hierarchy (CH) model \cite{CamererHoChong2004} assumes that a fraction $f(k)=e^{-\tau}\tau^k/k!$ of players reason at level $k$, and that a level-$k$ player best-responds to the mixture of levels $0,\dots,k-1$ in proportions $f(0),\dots,f(k-1)$, renormalised.
-A single parameter $\tau$, the mean depth, fits many experimental games, with estimates typically between $1$ and $2$ \cite{CamererHoChong2004}. \cite{Crawford2013} survey the theory and evidence for both models.
-QRE and CH explain different things: QRE has correct beliefs but imprecise responses; CH has precise responses but beliefs that underestimate others.
-\cite{RogersPalfreyCamerer2009} place both in a single family of heterogeneous quantal response models.
+\section{Realisations}
 
-\subsection{Other directions}
-In repeated games, restricting strategies to finite automata and charging for the number of states changes which outcomes are equilibria \cite{Rubinstein1986}.
-Other models keep best response but give agents a misspecified view of the world, or limit their memory; \cite{Rubinstein1998} covers several.
+\paragraph{Precision cost: logit QRE.}
+Take $C_i(\pi_i)=\tfrac1\lambda\KL(\pi_i\Vert\text{uniform})$, so precise (low-entropy) choices are costly unless $\lambda$ is large.
+Since $\sigma\cdot v-\tfrac1\lambda\KL(\sigma\Vert\text{unif})$ equals $\tfrac1\lambda\log\sum_j e^{\lambda v_j}-\tfrac1\lambda\KL(\sigma\Vert\softmax(\lambda v))$ up to a constant, the response is $R_i(\beta_i)=\softmax(\lambda u_i(\beta_i))$.
+With true beliefs, the equilibrium is the logit quantal response equilibrium (QRE) of McKelvey and Palfrey \cite{McKelveyPalfrey1995}: play is uniform at $\lambda=0$, and limit points as $\lambda\to\infty$ are Nash equilibria.
+A known weakness is that, with unrestricted noise, QRE can fit any data \cite{Haile2008}.
 
-\subsection{Connection to multi-agent learning}
-QRE also arises from learning. In Boltzmann (softmax) $Q$-learning each agent updates action values towards realised payoffs and plays $\softmax(\beta Q)$; at a rest point $Q_i=u_i(\sigma_{-i})$, so the policy is a logit QRE with $\lambda=\beta$.
-\cite{LeonardosPiliouras2022} show that, as the exploration rate changes, the rest points of such dynamics appear, disappear and change stability, so the equilibrium a population learns can depend on how much it explores.
-This makes QRE a natural bridge between bounded rationality and multi-agent reinforcement learning; finite-depth models have no comparably developed learning foundation.
+\noindent
 
-\section{Preliminary explorations}
+\noindent\emph{Example (stag hunt).} Stag pays $4$ if both hunt it and $0$ otherwise; hare always pays $3$. With $p=P(\text{stag})$, a symmetric QRE solves $h(p,\lambda)=\log\frac{p}{1-p}-\lambda(4p-3)=0$.
+For every $\lambda>0$ there is one root below $\tfrac12$; two more appear together where $h=\partial_ph=0$, i.e.\ $4\lambda^*p^*(1-p^*)=1$, numerically $\lambda^*\approx3.59$, $p^*\approx0.92$. Cooperation is an equilibrium only for agents precise enough.
 
-Two small examples, worked by hand, indicate what the models predict and where they differ.
+\paragraph{Information cost: rational inattention.}
+Let a single agent condition on $\omega$ at cost $\mu\,I(\omega;a)$ \cite{Sims2003}. The optimal rule is $\pi(a\mid\omega)\propto q(a)\,e^{u(a,\omega)/\mu}$, with $q$ the unconditional choice frequencies \cite{MatejkaMcKay2015}: the previous case state by state, with the uniform reference replaced by $q$. If $q$ is uniform this is logit with $\lambda=1/\mu$; otherwise some actions get $q(a)=0$ and are never considered \cite{Mackowiak2023}.
 
-\paragraph{Beauty contest.}
-With $p=\tfrac23$ and a uniform level $0$ (mean $50$), level-$k$ players choose $50(\tfrac23)^k$: $33.3$, $22.2$, $14.8$, $\dots$
-CH gives different values from level $2$ on, because level $2$ responds to a mix of levels $0$ and $1$ rather than to level $1$ alone.
-Both models predict a population mean strictly above $0$ for finite depth, unlike Nash.
+\noindent
 
-\paragraph{Stag hunt.}
-Two players choose stag or hare. Stag pays $4$ if both choose it and $0$ otherwise; hare always pays $3$.
-The Nash equilibria are (stag, stag), (hare, hare), and a mixed equilibrium with stag played with probability $\tfrac34$.
-In a symmetric logit QRE with $p$ the probability of stag, the expected payoffs are $4p$ for stag and $3$ for hare, so
-\[
-  h(p,\lambda) := \log\frac{p}{1-p} - \lambda(4p-3) = 0 .
-\]
-Since $h$ is concave for $p<\tfrac12$ and convex for $p>\tfrac12$, it has one root below $\tfrac12$ for every $\lambda>0$. Two more roots appear together at a critical precision $\lambda^*$ where $h=\partial_p h=0$, i.e.\ $4\lambda^* p^*(1-p^*)=1$. A quick numerical solution gives $\lambda^*\approx3.59$ with $p^*\approx0.92$.
-So for low precision only the hare-leaning equilibrium exists, and the cooperative outcome becomes available only once agents are precise enough.
+\noindent\emph{Example.} Two equally likely states; actions $R_1,R_2$ pay $1$ in their own state and $0$ otherwise; a safe action pays $s>\tfrac12$ always. Comparing the two corner solutions, the safe action is used if and only if $e^{s/\mu}>\tfrac12(e^{1/\mu}+1)$. For $s=0.6$ the agent switches from never to always choosing it at $\mu^*\approx1.22$, whereas logit always gives it positive probability.
+
+\paragraph{Beliefs: level-$k$ and cognitive hierarchy.}
+Agents have a level $k$, level-$0$ play is given (e.g.\ uniform), costs are zero, and only beliefs change: level-$k$ uses $B_k=\pi_{k-1}$; cognitive hierarchy (CH) uses the mixture of levels $0,\dots,k-1$ weighted by $f(h)=e^{-\tau}\tau^h/h!$ and renormalised \cite{CamererHoChong2004}. The solution is a recursion, not a fixed point; adding the entropy cost gives quantal CH. \cite{Crawford2013} survey the evidence, and \cite{RogersPalfreyCamerer2009} put QRE and CH in one family.
+
+\noindent
+
+\noindent\emph{Example (beauty contest).} The best response to a belief with mean $m$ is $\tfrac23m$. Level-$k$ chooses $50(\tfrac23)^k=33.3, 22.2, 14.8,\dots$ In CH, level $2$ believes in a mix of levels $0$ and $1$ with mean $(50+33.3\tau)/(1+\tau)$; at $\tau=1.5$ it chooses $26.7$ rather than $22.2$.
+
+\paragraph{Feasible set: finite automata.}
+In an infinitely repeated game, restrict strategies to finite automata and charge a small cost per state \cite{Rubinstein1986}.
+
+\noindent
+
+\noindent\emph{Example (prisoner's dilemma).} Grim trigger against itself is a Nash equilibrium without costs. With state costs it is not: its punishment state is never reached on the path, so a player can switch to a one-state always-cooperate machine with the same payoff and lower cost. Complexity costs remove threats that are never carried out.
+
+\paragraph{Search cost: satisficing.}
+A single agent draws i.i.d.\ offers $X_t\sim F$ at cost $c$ each and stops when it accepts one. The optimal rule accepts the first $X_t\ge r$, where $\E[(X-r)^+]=c$; for $F$ uniform on $[0,1]$, $r=1-\sqrt{2c}$. Simon's satisficing rule \cite{Simon1955} is thus exactly optimal once search is costly, with aspiration level $r$.
+
+\paragraph{Beliefs from a wrong model: Berk--Nash.}
+Agent $i$ fits a family $\{Q_\theta\}_{\theta\in\Theta_i}$ that may not contain the truth, and uses the $\theta$ that minimises the Kullback--Leibler divergence from the outcome distribution induced by current play. The fixed point is a Berk--Nash equilibrium \cite{EspondaPouzo2016}; cursed and analogy-based equilibria correspond to coarse families.
+
+\paragraph{Beliefs from data: fictitious play.}
+Let $B_i(h^t)$ be the empirical frequencies of opponents' past actions. With $C_i=0$ this is fictitious play; with the entropy cost it is smooth fictitious play \cite{FudenbergLevine1998}. Agents treat opponents as a stationary random device, a misspecified model since opponents are also learning. If frequencies converge, the limit is a Nash equilibrium (fictitious play) or a logit QRE (smooth fictitious play); convergence holds in two-player zero-sum games but can fail in others. In matching pennies actual play cycles in ever longer runs while the frequencies converge to $(\tfrac12,\tfrac12)$.
+Softmax $Q$-learning has the same rest points as smooth fictitious play, and \cite{LeonardosPiliouras2022} show how they appear and disappear as exploration changes, a link to multi-agent reinforcement learning.
+
+\section{Open threads and plan}
 
 \begin{observation}
-In this stag hunt, CH with best responses predicts stag with probability $\tfrac12 e^{-\tau}$: level $0$ plays stag with probability $\tfrac12$, and every higher level faces a belief with at most $\tfrac12$ on stag, so it plays hare.
-This covers the interval $(0,\tfrac12)$, the same range as the QRE branch below $\tfrac12$.
-So from aggregate choice frequencies alone, the two models cannot be told apart in this game.
-In games with more actions, such as the beauty contest, they predict differently shaped distributions and may be distinguishable.
+In the stag hunt, CH with best responses predicts $P(\text{stag})=\tfrac12e^{-\tau}$, since level $0$ plays stag with probability $\tfrac12$ and every higher level then prefers hare. This covers $(0,\tfrac12)$, the same range as the QRE branch below $\tfrac12$, so aggregate data cannot tell a cost ($C$) from a belief ($B$) explanation here.
 \end{observation}
 
-\section{Open threads}
-
-The following are the questions we intend to explore. Each is stated as a question; we have not yet checked how completely each has been answered in the literature.
-\begin{enumerate}[nosep]
-  \item \textbf{Telling noise from depth.} For which classes of games, and how much data, can QRE and CH be distinguished from choice data? The observation above shows the answer depends on the game; \cite{Haile2008} and \cite{RogersPalfreyCamerer2009} are the starting points.
-  \item \textbf{Structure of the QRE correspondence.} How do equilibria appear and disappear as $\lambda$ changes (as at $\lambda^*$ in the stag hunt), and what does that imply for equilibrium selection in coordination games?
-  \item \textbf{Learning foundations for finite depth.} QRE is the rest point of softmax learning. Is there a learning process whose rest points are CH or level-$k$ behaviour, for example agents with a bounded look-ahead?
-  \item \textbf{Attention in games.} Rational inattention can exclude options entirely, unlike logit. What changes when players in a game choose their information optimally?
-  \item \textbf{Endogenous effort in multi-agent systems.} If agents have a budget for computation or attention, how much do they choose to reason, and does cheap reasoning help or hurt coordination?
+\noindent The formulation suggests the following questions; we have not yet checked how completely each is answered in the literature.
+\begin{enumerate}
+  \item \textbf{Identification.} For which games, and how much data, can the cost and belief parts of $(C_i,B_i)$ be recovered, e.g.\ QRE versus CH? \cite{Haile2008, RogersPalfreyCamerer2009}
+  \item \textbf{Bifurcations.} How does the fixed-point set of $\pi\mapsto R(B(\pi))$ change with the cost parameter, as at $\lambda^*$, and what does this imply for equilibrium selection?
+  \item \textbf{Learning foundations.} Smooth fictitious play has QRE as rest points. Which data-driven belief operators $B_i(h^t)$ lead to CH-like behaviour?
+  \item \textbf{Composition and endogenous bounds.} What do combined triples give, e.g.\ information costs inside a game, and what happens if agents choose their own $\Pi_i$ or $C_i$ under a budget?
 \end{enumerate}
-
-\section{Plan}
-
-\begin{itemize}[nosep]
-  \item \textbf{This month:} read the two surveys \cite{Crawford2013, Mackowiak2023} and the core papers \cite{McKelveyPalfrey1995, CamererHoChong2004} in detail; formalise threads 1 and 2; choose one or two threads to pursue.
-  \item \textbf{Next month:} implement QRE, CH and the learning dynamics; run computational experiments on the chosen threads; present the results.
-\end{itemize}
+\textbf{Plan.} This month: read the surveys \cite{Crawford2013, Mackowiak2023} and core papers \cite{McKelveyPalfrey1995, CamererHoChong2004}, and formalise one or two threads. Next month: implement the models, run computational experiments, and present.
 
 {\small
 \bibliographystyle{plain}
 \bibliography{references}
 }
-
 \end{document}

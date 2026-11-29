@@ -1,4 +1,4 @@
-"""Team 5: model-based lookahead agent.
+"""Team 3: model-based lookahead agent.
 
 Every turn the agent simulates the game itself (numpy only, same dynamics as env/dynamics.py)
 for a grid of candidate incentives. All candidates are simulated together as one batch. A candidate
@@ -17,7 +17,7 @@ import numpy as np
 
 HORIZON = 10  # turns a candidate incentive is held in the simulation
 STEPS = 6  # minimum RK4 steps per turn in the internal integrator
-MAX_STEPS = 40  # cap on the RK4 steps per turn (large payoff spreads need more steps)
+MAX_STEPS = 60  # cap on the RK4 steps per turn (large payoff spreads need more steps)
 COARSE = 17  # grid points on [0, budget] in the first search
 FINE = 9  # grid points around the best coarse point in the second search
 MONEY_VALUE = 4.0  # multiplier on the value of money (tuned: 3-4 best in tournaments)
@@ -52,7 +52,7 @@ def _advance(X, M, D, P):
         (np.zeros((X.shape[0], 1)), P["a"] * xp * xp + P["b"] * xp + P["c"] + D), axis=1
     )
     spread = float(np.max(F.max(axis=1) - F.min(axis=1)))
-    steps = int(min(MAX_STEPS, max(STEPS, np.ceil(2.0 * P["h"] * (1.0 + spread)))))
+    steps = int(min(MAX_STEPS, max(STEPS, np.ceil(1.0 * P["h"] * (1.0 + spread) * X.shape[1]))))  # stable for many players
     dt = P["h"] / steps
     for _ in range(steps):
         k1 = _rhs(Z, D, P)
@@ -98,7 +98,7 @@ def _scores(x, m, i, cands, others, k, N, P):
     return total
 
 
-def agent(observation, configuration):
+def agent(observation, configuration, action=None):
     """Return the incentive for this turn chosen by the lookahead."""
     started = time.perf_counter()
     i = observation.agentIndex
@@ -119,9 +119,13 @@ def agent(observation, configuration):
         m = np.array(observation.m, dtype=float)
         others = np.array(observation.lastIncentives, dtype=float)
 
+        if action is not None:
+            action.value = fallback
         grid = np.linspace(0.0, cap, COARSE)
         values = _scores(x, m, i, grid, others, k, N, P)
         best = int(np.argmax(values))
+        if action is not None:
+            action.value = float(grid[best])
         if time.perf_counter() - started > TIME_BUDGET:
             return float(grid[best])
         lo = grid[max(best - 1, 0)]
@@ -130,7 +134,7 @@ def agent(observation, configuration):
         fine_values = _scores(x, m, i, fine, others, k, N, P)
         d = float(fine[int(np.argmax(fine_values))])
         return d if np.isfinite(d) else fallback
-    except ArithmeticError, ValueError, FloatingPointError:
+    except (ArithmeticError, ValueError, FloatingPointError):
         return fallback
 
 

@@ -4,9 +4,14 @@
 FRACTION = 0.3
 
 
-def agent(observation, configuration):
-    """Return FRACTION times the largest admissible incentive of this turn."""
+def agent(observation, configuration, action):
+    """Return FRACTION times the largest admissible incentive of this turn.
+
+    The choice is also stored in action.value, which is played if the agent
+    does not return within the time limit.
+    """
     i = observation.agentIndex          # 0-based; this agent owns strategy i + 1
-    return FRACTION * observation.budgets[i]
+    action.value = FRACTION * observation.budgets[i]
+    return action.value
 
 ####################################

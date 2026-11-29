@@ -12,18 +12,33 @@ one JSON object per line:
     wrapper -> runner   {"ready": true}                 main.py was imported
                         {"error": "<traceback>"}        importing failed (then exits)
     runner -> wrapper   {"observation": {...}, "configuration": {...}}
-    wrapper -> runner   {"ok": <action>}                the agent's answer
+    wrapper -> runner   {"ok": <action>}                agent() returned in time
+                        {"timeout": <action>}           agent() did not return within actTimeout:
+                                                        the current value of action.value
                         {"error": "<traceback>"}        agent() raised an exception
     runner -> wrapper   {"stop": true}                  end of the match
+
+The agent function may take a third argument:
+
+    def agent(observation, configuration, action): ...
+
+`action` is a fresh Action object every turn, with action.value = 0. The agent
+may update action.value as often as it likes while computing. Each turn the
+wrapper runs agent() in a background thread and waits until it returns or until
+actTimeout seconds have passed. In the second case it sends the current value of
+action.value; agent() is then still running, and the runner stops this process.
+An agent with only two arguments plays 0 in that case.
 
 Anything the submission prints goes to stderr, so it cannot disturb the protocol.
 Only the Python standard library is used here.
 """
 
 import importlib.util
+import inspect
 import json
 import os
 import sys
+import threading
 import traceback
 
 
@@ -46,7 +61,7 @@ class Struct(dict):
 
 
 def load_agent(folder):
-    """Change into `folder`, import its main.py and return the agent function.
+    """Change into `folder`, import its main.py and return the module.
 
     Raises an exception if main.py is missing or does not define agent().
     """
@@ -57,7 +72,7 @@ def load_agent(folder):
     spec.loader.exec_module(module)
     if not callable(getattr(module, "agent", None)):
         raise AttributeError("main.py does not define agent(observation, configuration)")
-    return module.agent
+    return module
 
 ####################################
 
@@ -68,7 +83,7 @@ def to_json_action(action):
     Numbers (also numpy numbers, via .item()) are sent as numbers, NaN and
     infinities included. Anything else that JSON can encode is sent as it is
     (e.g. None, a list); other objects are sent as their repr text. The game
-    counts everything that is not a number as a failure.
+    counts everything that is not a number as an error.
     """
     if hasattr(action, "item") and callable(action.item) and getattr(action, "size", 1) == 1:
         try:
@@ -80,6 +95,67 @@ def to_json_action(action):
         return action
     except (TypeError, ValueError):
         return repr(action)
+
+####################################
+
+
+class Action:
+    """The third argument of agent(observation, configuration, action).
+
+    The agent stores its current choice in action.value (any number of times
+    while it computes). If agent() does not return within the time limit, the
+    value stored last is played. A new Action, with value 0, is made every turn.
+    """
+
+    def __init__(self):
+        """Start with the default action 0."""
+        self.value = 0.0
+
+    ####################################
+
+####################################
+
+
+def takes_action_argument(agent):
+    """True if the agent function accepts a third argument (the Action), False if only two."""
+    try:
+        inspect.signature(agent).bind(None, None, None)
+        return True
+    except TypeError:
+        return False
+
+####################################
+
+
+def run_agent(agent, observation, configuration, time_limit):
+    """Call agent() in a background thread and wait at most `time_limit` seconds.
+
+    The agent gets a fresh Action (value 0) as third argument if it accepts one.
+    Returns the message for the runner:
+      {"ok": action}       agent() returned in time,
+      {"error": text}      agent() raised an exception in time,
+      {"timeout": action}  agent() is still running; action = the current value
+                           of action.value (0 if the agent did not change it).
+    """
+    action = Action()
+    args = (observation, configuration, action) if takes_action_argument(agent) else (observation, configuration)
+    result = {}
+
+    def call():
+        """Body of the thread: call agent() and keep its result or its exception."""
+        try:
+            result["ok"] = to_json_action(agent(*args))
+        except BaseException:
+            result["error"] = traceback.format_exc()
+
+    ####################################
+
+    thread = threading.Thread(target=call, daemon=True)   # daemon: does not keep the process alive
+    thread.start()
+    thread.join(timeout=time_limit)
+    if thread.is_alive():
+        return {"timeout": to_json_action(action.value)}
+    return result
 
 ####################################
 
@@ -100,7 +176,7 @@ def main():
     ####################################
 
     try:
-        agent = load_agent(os.path.abspath(sys.argv[1]))
+        module = load_agent(os.path.abspath(sys.argv[1]))
     except BaseException:
         send({"error": traceback.format_exc()})
         return
@@ -110,11 +186,9 @@ def main():
         request = json.loads(line)
         if request.get("stop"):
             return
-        try:
-            action = agent(Struct(request["observation"]), Struct(request["configuration"]))
-            send({"ok": to_json_action(action)})
-        except BaseException:
-            send({"error": traceback.format_exc()})
+        configuration = Struct(request["configuration"])
+        send(run_agent(module.agent, Struct(request["observation"]), configuration,
+                       configuration["actTimeout"]))
 
 ####################################
 

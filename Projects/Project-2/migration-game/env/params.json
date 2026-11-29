@@ -1,23 +1,23 @@
 {
   "payoffs": {
-    "a": -1.0,
-    "b": 0.0,
-    "c": 1.0
+    "a": -3.0,
+    "b": 3.0,
+    "c": -0.1
   },
   "money": {
-    "e": 0.1,
+    "e": 0.08,
     "r": 1.0,
     "initialMoney": 1.0,
-    "maxIncentive": 100.0
+    "maxIncentive": 20.0
   },
   "time": {
-    "h": 1.0,
+    "h": 0.1,
     "turns": 100
   },
   "score": {
-    "w1": 1.0,
+    "w1": 0.1,
     "w2": 0.1,
-    "w3": 10.0,
+    "w3": 3.0,
     "w4": 1.0
   },
   "initialPopulation": {
@@ -29,7 +29,8 @@
     "atol": 1e-10
   },
   "agents": {
-    "actTimeout": 0.5,
+    "actTimeout": 1.0,
+    "actTimeoutGrace": 0.5,
     "importTimeout": 30.0
   },
   "logging": {

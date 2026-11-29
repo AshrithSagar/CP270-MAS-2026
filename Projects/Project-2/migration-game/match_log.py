@@ -148,11 +148,11 @@ def write_summary_csv(file_path, match_id, names, final_observation):
     with open(file_path, "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         writer.writerow(["matchId", "agentIndex", "player", "rank", "score",
-                         "finalShare", "finalMoney", "failures"])
+                         "finalShare", "finalMoney", "timeouts", "errors"])
         for i, name in enumerate(names):
             writer.writerow([match_id, i, name, rank[i], obs["scores"][i],
-                             obs["x"][i + 1], obs["m"][i], obs["failures"][i]])
-        writer.writerow([match_id, "", "outside option", "", "", obs["x"][0], "", ""])
+                             obs["x"][i + 1], obs["m"][i], obs["timeouts"][i], obs["errors"][i]])
+        writer.writerow([match_id, "", "outside option", "", "", obs["x"][0], "", "", ""])
 
 ####################################
 

@@ -63,20 +63,23 @@ does not count. The higher the better.
 ### Edge cases
 ```
 d_i < 0 or above the budget
-    clipped to [0, budgets[i]] (not a failure); +inf → budget
+    clipped to [0, budgets[i]] (not an error); +inf → budget
 
 action is not a number (None, NaN, string, list, …)
-    failure: d_i = 0 this turn
+    error: d_i = 0 this turn
 
-agent raises an error
-    failure: d_i = 0 this turn; the agent stays in the game
+agent raises an exception
+    error: d_i = 0 this turn; the agent stays in the game
 
 agent needs more than actTimeout seconds
-    failure: d_i = 0 this turn. The agent is stopped (its process is killed) and
-    started again for the next turn, so anything it kept in memory is lost
+    timeout: the current value of action.value is played (0 unless the agent
+    set it in this turn; d_i = 0 if it is not a number). The
+    agent is then stopped (its process is killed) and started again for the next
+    turn, so anything it kept in memory is lost
 
 agent crashes (its process dies) or fails to load within importTimeout
-    failure: d_i = 0 in every remaining turn; a crashed process is not restarted
+    error: d_i = 0 in every remaining turn (one error per turn); a crashed
+    process is not restarted
 
 e = 0 and x_i = 0
     the budget denominator is 0; the cap is maxIncentive; nothing is spent while
@@ -125,7 +128,9 @@ grouped as below. The groups only organise the file; every name is unique.
 
 **agents**
 - `actTimeout`: time limit in seconds for an agent's answer in one turn; a slower agent is stopped
-  for that turn and plays `d_i = 0`
+  for that turn and plays the value of its `action.value` (0 at the start of every turn)
+- `actTimeoutGrace`: extra seconds the runner waits for the report of an agent that exceeded
+  `actTimeout`; if no report arrives by then, the agent plays `d_i = 0`
 - `importTimeout`: time limit in seconds for importing a submission's `main.py`
 
 **logging**
@@ -140,12 +145,16 @@ A submission is a folder `agents/<digit><name>/` (in the root of the repository)
 The folder contains `main.py` defining
 
 ```python
-def agent(observation, configuration):
+def agent(observation, configuration, action):
     i = observation.agentIndex          # 0-based; you own strategy i + 1
     x_i = observation.x[i + 1]          # your share
     m_i = observation.m[i]              # your money
-    return 0.3 * observation.budgets[i] # incentive d_i for this turn
+    action.value = 0.3 * observation.budgets[i]   # incentive d_i for this turn
+    return action.value
 ```
+
+The function is called once per turn and returns one number, the incentive for that turn.
+It also stores that number in `action.value` (see "The `action` argument" below).
 
 `observation` (attribute or key access):
 
@@ -157,8 +166,28 @@ m                money of all players, length n
 budgets          largest admissible incentive of every player this turn
 lastIncentives   incentives applied in the previous turn (after clipping)
 scores           scores so far
-failures         failure counts so far
+timeouts         number of turns in which each player exceeded the time limit so far
+errors           number of turns in which each player had an error so far
 ```
+
+**The `action` argument.** `agent()` may take a third argument, `action`. It is a new object
+every turn, with `action.value = 0`. Store your current choice in `action.value`, as often as you
+like while `agent()` is computing. If `agent()` returns within the time limit, its return value
+is played. If it does not, the current `action.value` is played instead (and the agent is
+stopped for that turn). For example:
+
+```python
+def agent(observation, configuration, action):
+    i = observation.agentIndex
+    action.value = 0.1 * observation.budgets[i]     # quick, safe guess
+    for d in candidate_incentives(observation, configuration):
+        if better(d, action.value, observation, configuration):
+            action.value = d                        # improve while there is time
+    return action.value
+```
+
+The third argument is optional: an agent defined as `agent(observation, configuration)` plays
+`0` if it is too slow. Errors (exceptions, crashes) play `d_i = 0` even if `action.value` is set.
 
 `configuration` contains every parameter from [env/params.json](env/params.json) (`a`, `b`, …, `turns`, …),
 with the same attribute or key access.

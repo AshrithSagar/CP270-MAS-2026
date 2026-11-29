@@ -30,16 +30,18 @@ pip install -r requirements.txt
 ## Writing your agent
 1. Copy one of the example folders in `agents/` to a new folder whose name starts with an
    unused digit, e.g. `agents/3_my_team/`. The digit is how you select the agent in a match.
-2. Edit `main.py`. It must define `agent(observation, configuration)`, which is called once per
-   turn and returns your incentive `d_i` for that turn (one number). `observation` holds the
-   current state of the game (`agentIndex`, `turn`, `x`, `m`, `budgets`, `lastIncentives`,
-   `scores`, `failures`) and `configuration` all parameters from `env/params.json`; see the
-   rules for details.
+2. Edit `main.py`. It must define `agent(observation, configuration, action)`, which is called
+   once per turn and returns your incentive `d_i` for that turn (one number). `observation` holds
+   the current state of the game (`agentIndex`, `turn`, `x`, `m`, `budgets`, `lastIncentives`,
+   `scores`, `timeouts`, `errors`) and `configuration` all parameters from `env/params.json`.
+   Store your current choice in `action.value` while computing (it starts at 0 every turn):
+   if `agent()` does not return in time, `action.value` is played. See the rules for details.
 3. Only the Python standard library, `numpy` and `onnxruntime` are allowed. Neural networks must
    be exported to ONNX and loaded once at import time, by a path relative to your folder
    (e.g. `onnxruntime.InferenceSession("model.onnx")` with `model.onnx` next to `main.py`).
 4. Stay within the time limits: `actTimeout` seconds per turn and `importTimeout` seconds to
-   import `main.py` (see `env/params.json`). A slower agent plays `d_i = 0` that turn.
+   import `main.py` (see `env/params.json`). A slower agent is stopped for that turn and plays
+   its `action.value`.
 
 You can also simulate the game directly in Python, e.g. to develop or train your agent:
 ```python
@@ -57,7 +59,8 @@ Play one game between submissions, listed by the first digit of their folder in 
 python run_match.py 3 0 1 2
 ```
 Every agent runs in its own process; your code is never imported into the game itself.
-Errors, time-outs and invalid actions of your agent are printed, and counted as failures.
+Time-outs and errors of your agent (exceptions, actions that are not a number, crashes) are
+printed, and counted separately as timeouts and errors.
 
 Every match gets the next id (`00000`, `00001`, ...) and is saved in `match-logs/`:
 * `match-logs/<id>-match-log.jsonl`: one JSON object per line: start datetime and duration in ms, players,
@@ -66,8 +69,8 @@ Every match gets the next id (`00000`, `00001`, ...) and is saved in `match-logs
   (format details in `match_log.py`). Read it with `match_log.read_match_log(path)`.
 * `match-logs/match-summaries/<id>-match-summary.png`: shares and money vs time, clipped
   incentives and running score vs turn.
-* `match-logs/match-summaries/<id>-match-summary.csv`: final score, rank, share, money and
-  failures of every player.
+* `match-logs/match-summaries/<id>-match-summary.csv`: final score, rank, share, money,
+  timeouts and errors of every player.
 
 ## Tournament
 You can run a tournament between all submissions in `agents/` exactly as in the official
@@ -80,8 +83,9 @@ and 8 matches with all players, each with a random seating (repeat it with `--se
 is stored in `tournament-summary.json`). Players are ranked by the sum of their scores over all
 their matches. Everything goes to `example-tournament/`:
 * `tournament-summary.json`: tournament info, parameters and the summary of every match
-  (set, players, scores, ranks, final shares and money, failures, duration)
-* `scores.csv`: total score of every player over all its matches, highest first
+  (set, players, scores, ranks, final shares and money, timeouts, errors, duration)
+* `scores.csv`: total score, timeouts and errors of every player over all its matches, highest
+  total score first
 * `match-logs/`: the match logs of all matches, same layout as for single matches
 * `<player>-match-logs/`: copies of the match logs of every match that player played in,
   with their summaries (png, csv) in `match-summaries/`

@@ -187,11 +187,11 @@ def budgets(x, m, p):
 def clip_incentives(actions, caps):
     """Turn the raw actions of the players into admissible incentives.
 
-    A number is clipped to [0, cap_i] (this is not a failure; +inf becomes cap_i).
-    Anything that is not a usable number (None, NaN, a string, a list, ...) is a
-    failure and is replaced by 0.
+    A number is clipped to [0, cap_i] (this is not an error; +inf becomes cap_i).
+    Anything that is not a usable number (None, NaN, a string, a list, ...) is
+    unusable and is replaced by 0.
 
-    Returns (d, failed): an array of incentives and a list of booleans.
+    Returns (d, failed): an array of incentives and a list of booleans (True = unusable).
     """
     d = np.zeros(len(caps))
     failed = []
@@ -219,7 +219,9 @@ class Game:
         x, m       current population state x(k) and money m(k)
         turn       current turn k (0-based, 0..N-1); equals N after the game
         scores     score of each player so far
-        failures   number of failed actions of each player so far
+        timeouts   number of turns in which each player exceeded its time limit so far
+        errors     number of turns in which each player had no usable action for another
+                   reason (exception, not a number, crashed, not loaded) so far
         last_d     incentives applied in the previous turn
         last_traj  trajectory (state vs time) during the previous turn: {"t", "x", "m"} sampled at
                    logSamplesPerTurn + 1 times (absolute time t), None at turn 0
@@ -250,7 +252,8 @@ class Game:
         self.m = np.full(n, float(p["initialMoney"]))
         self.turn = 0
         self.scores = np.zeros(n)
-        self.failures = np.zeros(n, dtype=int)
+        self.timeouts = np.zeros(n, dtype=int)
+        self.errors = np.zeros(n, dtype=int)
         self.last_d = np.zeros(n)
         self.last_traj = None
         self.done = False
@@ -277,15 +280,21 @@ class Game:
             "budgets": self.budgets().tolist(),
             "lastIncentives": self.last_d.tolist(),
             "scores": self.scores.tolist(),
-            "failures": self.failures.tolist(),
+            "timeouts": self.timeouts.tolist(),
+            "errors": self.errors.tolist(),
         }
 
     ####################################
 
-    def step(self, actions):
+    def step(self, actions, timed_out=None):
         """Play one turn with the raw actions of the n players.
 
-        1. clip the actions to the budgets (unusable actions count as failures, d = 0),
+        `timed_out` (optional, one boolean per player) tells which players exceeded
+        their time limit in this turn; the runner knows this, the game does not.
+
+        1. clip the actions to the budgets (unusable actions are replaced by d = 0),
+           and count the timeouts and the errors (unusable actions of players that
+           did not time out),
         2. integrate the dynamics over the turn, giving x(k+1), m(k+1),
         3. update the score with the state at the end of the turn:
            w1 x_i(k+1) + w2 m_i(k+1) if this was not the last turn (k < N - 1),
@@ -297,7 +306,9 @@ class Game:
             raise ValueError(f"expected {self.n} actions, got {len(actions)}")
         p = self.p
         d, failed = clip_incentives(actions, self.budgets())
-        self.failures += np.array(failed, dtype=int)
+        timed_out = np.zeros(self.n, dtype=bool) if timed_out is None else np.array(timed_out, dtype=bool)
+        self.timeouts += timed_out
+        self.errors += np.array(failed, dtype=bool) & ~timed_out
         self.x, self.m, traj = integrate_turn(self.x, self.m, d, p)
         traj["t"] = traj["t"] + self.turn * p["h"]      # absolute time: turn k starts at kh
         self.last_d = d

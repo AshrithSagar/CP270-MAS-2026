@@ -6,18 +6,23 @@ agent_wrapper.py on the submission folder as a separate Python process and talks
 to it over stdin/stdout, one JSON object per line (the protocol is described in
 agent_wrapper.py).
 
+In the official tournament every agent additionally runs in its own sandboxed
+container (no network, read-only file system except /tmp, 1 CPU, 1 GB of memory).
+
 Time limits:
 
-* If the agent does not answer within actTimeout seconds, its process is
-  killed, the turn counts as a failure, and a fresh process is started for the
-  next turn. The fresh one imports main.py again, so anything the agent kept in
-  memory is lost.
+* If agent() does not return within actTimeout seconds, the wrapper reports
+  the current value of action.value (the agent's optional third argument),
+  which is then played. action.value is 0 at the start of every turn, so an
+  agent that did not update it plays 0 (anything that is not a number is
+  replaced by d = 0). The turn counts as a timeout. The process is then killed
+  and a fresh one is started for the next turn. The fresh one imports main.py
+  again, so anything the agent kept in memory is lost.
+* If even the wrapper does not report within actTimeout + actTimeoutGrace
+  seconds, the agent plays d = 0; this also counts as a timeout, with the same restart.
 * If the process dies by itself (a crash), it is not restarted: the player
   plays d = 0 for the rest of the game.
 * Starting the process and importing main.py must finish within importTimeout seconds.
-
-In the official tournament every agent additionally runs in its own sandboxed
-container (no network, read-only file system except /tmp, 1 CPU, 1 GB of memory).
 """
 
 import json
@@ -48,6 +53,7 @@ class AgentProcess:
         self.load_error = None
         self.last_problem = None
         self.last_error = None
+        self.timeout_action = None      # value of `action` played after the last timeout
         self.crash_reported = False     # used by the runner to report a crash only once
         self._start()
 
@@ -108,29 +114,39 @@ class AgentProcess:
     ####################################
 
     def receive(self, seconds):
-        """Wait at most `seconds` for this turn's action.
+        """Wait at most `seconds` for this turn's message from the wrapper.
 
-        Returns the action, or None on failure:
+        The wrapper itself stops waiting for agent() after actTimeout seconds, so
+        `seconds` should be a little longer (actTimeout + actTimeoutGrace).
+
+        Returns the action, or None if there is none. `self.last_problem` says what happened:
+          None      agent() returned in time,
+          "timeout" agent() did not return within actTimeout: the value of its
+                    action.value is returned (self.timeout_action; None if
+                    the wrapper did not even report in time). The process is
+                    killed and a fresh one is started for the next turn,
           "error"   agent() raised an exception (the process keeps running),
-          "timeout" no answer in time: the process is killed and a fresh one is
-                    started for the next turn,
           "dead"    the process is not running (crashed, or never loaded).
         """
         self.last_problem = None
+        self.timeout_action = None
         if not self.alive:
             self.last_problem = "dead"
             return None
         try:
             message = self.messages.get(timeout=max(0.0, seconds))
         except queue.Empty:
-            self.last_problem = "timeout"
-            self._kill()
-            self._start()               # fresh process for the next turn
-            return None
+            message = {"timeout": None}   # not even the wrapper answered
         if message is None:
             self.last_problem = "dead"  # crashed during agent(): not restarted
             self._kill()
             return None
+        if "timeout" in message:
+            self.last_problem = "timeout"
+            self.timeout_action = message["timeout"]
+            self._kill()
+            self._start()               # fresh process for the next turn
+            return self.timeout_action
         if "error" in message:
             self.last_problem = "error"
             self.last_error = message["error"]

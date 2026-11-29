@@ -21,8 +21,8 @@ Everything is saved in the folder <name>-tournament/ (in the root of the reposit
 
     <name>-tournament/
         tournament-summary.json    tournament info and the summary of every match
-        scores.csv                 total score of every player over all their matches,
-                                   sorted from highest to lowest
+        scores.csv                 total score, timeouts and errors of every player over
+                                   all their matches, sorted by total score (highest first)
         match-logs/                match logs of all matches, exactly as for single
                                    matches (see match_log.py), incl. match-summaries/
         <player>-match-logs/       one folder per player with copies of the match
@@ -102,7 +102,8 @@ def match_summary(match_id, set_name, match_log):
         "ranks": ranks(final["scores"]),
         "finalShares": final["x"][1:],
         "finalMoney": final["m"],
-        "failures": final["failures"],
+        "timeouts": final["timeouts"],
+        "errors": final["errors"],
         "outsideShare": final["x"][0],
     }
 
@@ -110,18 +111,22 @@ def match_summary(match_id, set_name, match_log):
 
 
 def total_scores(names, summaries):
-    """Sum of the scores of every player over all its matches.
+    """Sum of the scores, timeouts and errors of every player over all its matches.
 
-    Returns a list of (player, total score, number of matches), sorted by total
-    score from highest to lowest.
+    Returns a list of (player, total score, number of matches, timeouts, errors),
+    sorted by total score from highest to lowest.
     """
     totals = {name: 0.0 for name in names}
     counts = {name: 0 for name in names}
+    timeouts = {name: 0 for name in names}
+    errors = {name: 0 for name in names}
     for s in summaries:
-        for player, score in zip(s["players"], s["scores"]):
+        for player, score, t, e in zip(s["players"], s["scores"], s["timeouts"], s["errors"]):
             totals[player] += score
             counts[player] += 1
-    rows = [(name, totals[name], counts[name]) for name in names]
+            timeouts[player] += t
+            errors[player] += e
+    rows = [(name, totals[name], counts[name], timeouts[name], errors[name]) for name in names]
     return sorted(rows, key=lambda row: row[1], reverse=True)
 
 ####################################
@@ -180,7 +185,7 @@ def run_tournament(name, names, params=None, base_dir=HERE, seed=None):
 
     with open(os.path.join(folder, "scores.csv"), "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
-        writer.writerow(["player", "totalScore", "matches"])
+        writer.writerow(["player", "totalScore", "matches", "timeouts", "errors"])
         writer.writerows(total_scores(names, summaries))
     return folder
 
@@ -188,7 +193,7 @@ def run_tournament(name, names, params=None, base_dir=HERE, seed=None):
 
 
 def main():
-    """Command line entry point: run a tournament and print the total scores."""
+    """Command line entry point: run a tournament and print the totals of every player."""
     parser = argparse.ArgumentParser(description="Run a tournament between submissions in agents/.")
     parser.add_argument("name", help="tournament name; results go to <name>-tournament/")
     parser.add_argument("--digits", nargs="+", help="only these submissions (default: all in agents/)")
@@ -207,10 +212,10 @@ def main():
     except (ValueError, FileExistsError) as err:
         parser.error(str(err))
 
-    print(f"\n{'player':<20}{'total score':>14}{'matches':>9}")
+    print(f"\n{'player':<20}{'total score':>14}{'matches':>9}{'timeouts':>10}{'errors':>8}")
     with open(os.path.join(folder, "scores.csv"), encoding="utf-8") as f:
         for row in list(csv.reader(f))[1:]:
-            print(f"{row[0]:<20}{float(row[1]):>14.4f}{row[2]:>9}")
+            print(f"{row[0]:<20}{float(row[1]):>14.4f}{row[2]:>9}{row[3]:>10}{row[4]:>8}")
     print(f"\nsaved in {os.path.relpath(folder)}/")
 
 ####################################

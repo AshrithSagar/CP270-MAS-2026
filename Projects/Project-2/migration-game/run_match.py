@@ -6,7 +6,7 @@ Usage (from the repository root):
     python run_match.py 0 1 --turns 10
 
 Every submission is a folder agents/<digit><rest of the name>/ (e.g. agents/1_proportional/)
-with a main.py that defines agent(observation, configuration). A match is started
+with a main.py that defines agent(observation, configuration, action). A match is started
 by listing the digits of the submissions. The same submission may appear more than
 once. Player i (1-based in rules.md) is the i-th digit on the command line.
 
@@ -15,7 +15,7 @@ match-logs/ (see match_log.py).
 
 Every submission runs in its own process (see agent_worker.py); its code is never
 imported into this process. An agent that needs more than actTimeout seconds in a
-turn is stopped for that turn and plays d = 0.
+turn is stopped for that turn and plays its action.value (0 if it did not set it).
 """
 
 import argparse
@@ -64,8 +64,10 @@ def play_match(names, params=None):
     Every submission runs in its own process. Each turn all agents get the
     shared observation plus their own agentIndex, and the configuration (all
     parameters), at the same time; each has actTimeout seconds to answer. An
-    agent that raises an error, is too slow, has crashed or failed to load plays
-    None this turn, i.e. a failure with d = 0 (the problem is printed).
+    agent that is too slow plays the value of its action.value (a timeout);
+    an agent that raises an exception, returns no number, has crashed or failed
+    to load plays d = 0 (an error). Problems are printed, and the game counts the
+    timeouts and errors of every player.
 
     Returns (game, match_log): the finished Game and the data for the match log,
     {"started", "durationMs", "players", "params", "turns", "final"} (see match_log.py).
@@ -94,13 +96,16 @@ def play_match(names, params=None):
             # send all requests first, so all agents think at the same time
             for i, agent in enumerate(agents):
                 agent.send(dict(shared, agentIndex=i), params)
-            deadline = time.perf_counter() + params["actTimeout"]
-            actions = []
+            # each wrapper stops waiting for its agent after actTimeout seconds and then
+            # reports; the grace period covers the time the report needs to arrive
+            deadline = time.perf_counter() + params["actTimeout"] + params["actTimeoutGrace"]
+            actions, timed_out = [], []
             for agent in agents:
                 action = agent.receive(deadline - time.perf_counter())
                 report_problem(agent, game.turn)
                 actions.append(action)
-            game.step(actions)
+                timed_out.append(agent.last_problem == "timeout")
+            game.step(actions, timed_out)
             records.append(turn_record(shared, actions, game))
     finally:
         for agent in agents:
@@ -121,8 +126,12 @@ def report_problem(agent, turn):
     problem = agent.last_problem
     if problem == "error":
         print(f"[{agent.name}] error in agent() in turn {turn}:\n{agent.last_error}")
+    elif problem == "timeout" and agent.timeout_action is not None:
+        print(f"[{agent.name}] no answer within actTimeout in turn {turn}: stopped, "
+              f"plays its action.value = {agent.timeout_action!r}")
     elif problem == "timeout":
-        print(f"[{agent.name}] no answer within actTimeout in turn {turn}: stopped, plays d = 0")
+        print(f"[{agent.name}] no answer within actTimeout in turn {turn}: stopped, "
+              f"wrapper did not report in time, plays d = 0")
     elif problem == "dead" and agent.load_error is None and not agent.crash_reported:
         print(f"[{agent.name}] process died in turn {turn}: plays d = 0 for the rest of the game")
         agent.crash_reported = True
@@ -144,9 +153,10 @@ def main():
     game, match_log = play_match(names, load_params(overrides=overrides))
     match_id, paths = save_match(match_log)
 
-    print(f"{'player':<20}{'score':>12}{'share':>10}{'money':>10}{'failures':>10}")
+    print(f"{'player':<20}{'score':>12}{'share':>10}{'money':>10}{'timeouts':>10}{'errors':>8}")
     for i, name in enumerate(names):
-        print(f"{name:<20}{game.scores[i]:>12.4f}{game.x[i + 1]:>10.4f}{game.m[i]:>10.4f}{game.failures[i]:>10d}")
+        print(f"{name:<20}{game.scores[i]:>12.4f}{game.x[i + 1]:>10.4f}{game.m[i]:>10.4f}"
+              f"{game.timeouts[i]:>10d}{game.errors[i]:>8d}")
     print(f"{'outside option':<20}{'':>12}{game.x[0]:>10.4f}")
     print(f"\nmatch {match_id} saved:")
     for path in paths.values():

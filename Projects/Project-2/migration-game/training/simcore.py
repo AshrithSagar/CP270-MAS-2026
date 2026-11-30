@@ -1,4 +1,4 @@
-"""Batched numpy re-implementation of env/dynamics.py for fast strategy search (dev only).
+"""Batched numpy re-implementation of env/dynamics.py for fast strategy search (training code, not used by the agents at run time).
 
 B games run in parallel, all with the same n and turn counter. Fixed-step RK4 per turn
 (step count adapts to the payoff spread), same equations, budget rule and score as the env.
@@ -31,7 +31,9 @@ def budgets(X, M, p):
 
 def advance(X, M, D, p, min_steps=4, max_steps=40):
     xp = X[:, 1:]
-    F = np.concatenate((np.zeros((X.shape[0], 1)), p.a * xp * xp + p.b * xp + p.c + D), axis=1)
+    F = np.concatenate(
+        (np.zeros((X.shape[0], 1)), p.a * xp * xp + p.b * xp + p.c + D), axis=1
+    )
     spread = float(np.max(F.max(1) - F.min(1))) if len(F) else 0.0
     steps = int(min(max_steps, max(min_steps, np.ceil(3.0 * p.h * (1.0 + spread) * 4))))
     dt = p.h / steps
@@ -63,12 +65,20 @@ class BatchGame:
         return self.turn >= self.N
 
     def obs(self):
-        return {"x": self.X, "m": self.M, "budgets": budgets(self.X, self.M, self.p),
-                "lastIncentives": self.lastD, "turn": self.turn, "scores": self.S}
+        return {
+            "x": self.X,
+            "m": self.M,
+            "budgets": budgets(self.X, self.M, self.p),
+            "lastIncentives": self.lastD,
+            "turn": self.turn,
+            "scores": self.S,
+        }
 
     def step(self, D):
         p = self.p
-        D = np.clip(np.nan_to_num(D, nan=0.0, posinf=1e9), 0.0, budgets(self.X, self.M, p))
+        D = np.clip(
+            np.nan_to_num(D, nan=0.0, posinf=1e9), 0.0, budgets(self.X, self.M, p)
+        )
         self.X, self.M = advance(self.X, self.M, D, p)
         self.lastD = D
         if self.turn < self.N - 1:

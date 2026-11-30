@@ -1,4 +1,4 @@
-# Strategies
+# Agents
 
 ## What the v2 parameters change
 
@@ -33,31 +33,33 @@
 | `0_zero`, `1_proportional`, `2_catch_up` | course examples (untouched)                                                                                                                                                                                                                                                                                                                                        | 0         |
 | `3_lookahead`                            | grid search, hold incentive 10 turns, heuristic tail value. Fixed: py3.13 `except` syntax, unstable RK4 with many players, now uses `action.value`                                                                                                                                                                                                                 | ~15–90 ms |
 | `4_mpc`                                  | **full-horizon receding-horizon MPC**: re-plans the whole remaining schedule (blocks of 1,2,4,8… turns + end-game block) every turn, simulates to the end with exact score; opponents = linear feedback policies refitted every turn by ridge regression; robust opening against several bid hypotheses; money-reserve penalty; hysteresis; anytime `action.value` | ≤ 0.5 s   |
-| `5_rule`                                 | rule found by evolution-strategy search (`tools/es_rule.py`): open with 4.5, then close half of the payoff gap to the best rival, give up below 22 % share (keep money), spend 30 % of money in the last 19 turns if share is small                                                                                                                                | ~0 ms     |
-| `6_nn`                                   | **neural network (ONNX)**, MLP 16→32→32→1, trained with evolution strategies (`tools/train_nn.py`) against an opponent pool and itself, then fine-tuned against strong defenders and 8-player games                                                                                                                                                                | < 1 ms    |
+| `5_rule`                                 | rule found by evolution-strategy search (`training/es_rule.py`): open with 4.5, then close half of the payoff gap to the best rival, give up below 22 % share (keep money), spend 30 % of money in the last 19 turns if share is small                                                                                                                             | ~0 ms     |
+| `6_nn`                                   | **neural network (ONNX)**, MLP 16→32→32→1, trained with evolution strategies (`training/train_nn.py`) against an opponent pool and itself, then fine-tuned against strong defenders and 8-player games                                                                                                                                                             | < 1 ms    |
 | `7_mpc_cautious`                         | `4_mpc` with a prior that opponents retaliate (close 60 % of a payoff gap) → avoids starting wars; best in pairs                                                                                                                                                                                                                                                   | ≤ 0.5 s   |
 | `8_aggressor`                            | sparring partner, stands in for aggressive teams (opens with 12, always out-bids)                                                                                                                                                                                                                                                                                  | 0         |
 
 ## Results
 
-In-process tournaments with `tools/bench.py`, official schedule, MPC search budget shortened to 0.12 s.
+`python tournament.py official --seed 2` with all agents 0–8 (53 matches: single, all pairs, 8 all-player):
 
-| player         | seed 2, agents 0–8 | seed 1, agents 0–9\* |
-| -------------- | ------------------ | -------------------- |
-| 4_mpc          | **342.5**          | 347.4                |
-| 6_nn           | 335.1              | **366.7**            |
-| 5_rule         | 327.5              | 360.4                |
-| 7_mpc_cautious | 325.9              | 343.4                |
-| 3_lookahead    | 305.1              | 331.2                |
-| 2_catch_up     | 208.7              | 240.8                |
-| 0_zero         | 185.3              | 196.2                |
-| 8_aggressor    | 144.8              | 161.5                |
-| 1_proportional | 101.1              | 111.1                |
+| player         | total score | timeouts | errors |
+| -------------- | ----------- | -------- | ------ |
+| 4_mpc          | **331.5**   | 0        | 0      |
+| 7_mpc_cautious | 327.4       | 0        | 0      |
+| 6_nn           | 319.9       | 0        | 0      |
+| 5_rule         | 319.5       | 0        | 0      |
+| 3_lookahead    | 304.0       | 0        | 0      |
+| 2_catch_up     | 207.1       | 0        | 0      |
+| 0_zero         | 185.3       | 0        | 0      |
+| 8_aggressor    | 144.9       | 0        | 0      |
+| 1_proportional | 101.0       | 0        | 0      |
 
-\* seed 1 had a 10th agent (the fine-tuned NN, now in `6_nn`; the old NN scored 338.4).
-An official `run_match.py` 8-player game with full time budgets had **0 timeouts and 0 errors**.
+Run on a 2-CPU machine with all agent processes sharing it; the official tournament gives every
+agent its own CPU, so the MPC agents should have even more margin there. The MPC agents search for
+at most 0.5 s per turn (actTimeout 1.0 s), stop early if the next search step would not fit, and keep
+`action.value` updated, so even a timeout plays their best incentive so far instead of 0.
 
-The top four are within ~5 % of each other and their order depends on the field and the seating.
+The top four are within ~4 % of each other and their order depends on the field and the seating.
 The real opponents are other teams' agents, not these, so pick an agent that is robust.
 
 ## Current best for submission

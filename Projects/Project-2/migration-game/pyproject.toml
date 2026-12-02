@@ -15,6 +15,7 @@ dependencies = [
 dev = ["scipy-stubs>=1.18.1.1"]
 lint = ["ruff>=0.17.6"]
 test = ["pytest>=9.2.0", "pytest-memray>=1.11.0"]
+tui = ["textual>=8.2.8"]
 typecheck = [
     "basedpyright>=1.40.2",
     "mypy[mypyc]>=2.4.1",

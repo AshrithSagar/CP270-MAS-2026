@@ -330,7 +330,7 @@ def agent(observation, configuration, action=None):
     open_bids = OPEN_BIDS if (k == 0 and len(s["m"]) > 1) else None
     try:
         best = search(s, warm, betas, open_bids, action, t0)
-    except ArithmeticError, ValueError, np.linalg.LinAlgError:
+    except (ArithmeticError, ValueError, np.linalg.LinAlgError):
         best = np.zeros(n_blocks) if warm is None else warm
 
     memory.update(plan=best, blocks=blocks)

@@ -44,6 +44,9 @@ def experiments():
             note.append(f"jobs={meta['jobs']}")
         if meta.get("overrides"):
             note.append(" ".join(f"{k}={v}" for k, v in meta["overrides"].items()))
+        box = (meta.get("sandbox") or {}).get("sandbox", "off")
+        if box != "off":
+            note.append(f"sandbox={box}")
         if summary.get("seed") is not None:
             note.append(f"seed={summary['seed']}")
         rows.append({"name": entry, "kind": kind, "folder": folder, "created": created,

@@ -12,6 +12,8 @@
 Extra options for experiments (all recorded in exp.json):
   overrides   change parameters from params.json for this run, e.g. {"turns": 20}
   quick       sets MG_TIME_BUDGET (seconds of search per turn) for our MPC agents
+  sandbox     "off" (course default) / "limits" / "docker": run the agents under the official
+              resource limits (1 CPU, 1 GB, read-only submission), see sandbox.py
 """
 
 import csv
@@ -23,6 +25,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 from . import AGENTS_DIR, EXPS_DIR
+from .sandbox import jobs_note, sandbox
 
 import match_log as course_log          # noqa: E402  (course modules, see mglab/__init__.py)
 import run_match as course_match        # noqa: E402
@@ -53,17 +56,18 @@ def _prepare(overrides, quick):
     return load_params(overrides=overrides or None)
 
 
-def _write_meta(folder, kind, name, names, overrides, quick, jobs, seed=None, extra=None):
+def _write_meta(folder, kind, name, names, overrides, quick, jobs, seed=None, extra=None, box=None):
     meta = {"kind": kind, "name": name, "created": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
             "players": names, "overrides": overrides or {}, "quick": quick, "jobs": jobs, "seed": seed,
-            "official_equivalent": jobs == 1 and quick is None and not overrides}
+            "official_equivalent": jobs == 1 and quick is None and not overrides,
+            "sandbox": box or {"sandbox": "off"}}
     meta.update(extra or {})
     with open(os.path.join(folder, "exp.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, indent=2)
 
 
 # ---------------------------------------------------------------- one match
-def match(digits, name=None, overrides=None, quick=None):
+def match(digits, name=None, overrides=None, quick=None, sandbox_mode="off", memory_mb=1024, cpus=1):
     """Play one match with the course's play_match; save it in exps/<name>-match/."""
     names = agent_names(digits)
     name = name or timestamp()
@@ -71,17 +75,19 @@ def match(digits, name=None, overrides=None, quick=None):
     if os.path.exists(folder):
         raise FileExistsError(f"{os.path.relpath(folder)}/ already exists; choose another name")
     params = _prepare(overrides, quick)
-    game, log = course_match.play_match(names, params)
+    with sandbox(sandbox_mode, cpus, memory_mb) as box:
+        game, log = course_match.play_match(names, params)
     os.makedirs(folder)
     match_id, paths = course_log.save_match(log, log_dir=os.path.join(folder, "match-logs"))
     _write_meta(folder, "match", name, names, overrides, quick, 1,
                 extra={"scores": log["final"]["scores"], "timeouts": log["final"]["timeouts"],
-                       "errors": log["final"]["errors"]})
+                       "errors": log["final"]["errors"]}, box=box)
     return folder, game, paths
 
 
 # ---------------------------------------------------------------- tournament
-def tournament(digits=None, name=None, seed=None, jobs=1, overrides=None, quick=None):
+def tournament(digits=None, name=None, seed=None, jobs=1, overrides=None, quick=None,
+               sandbox_mode="off", memory_mb=1024, cpus=1):
     """Run a tournament; returns its folder exps/<name>-tournament/."""
     names = agent_names(digits)
     if not names:
@@ -89,14 +95,17 @@ def tournament(digits=None, name=None, seed=None, jobs=1, overrides=None, quick=
     name = name or timestamp()
     params = _prepare(overrides, quick)
     os.makedirs(EXPS_DIR, exist_ok=True)
-    if jobs <= 1:
-        # the course function itself, only writing into exps/
-        folder = course_tournament.run_tournament(name, names, params, base_dir=EXPS_DIR, seed=seed)
-        with open(os.path.join(folder, "tournament-summary.json"), encoding="utf-8") as f:
-            seed = json.load(f)["seed"]
-    else:
-        folder, seed = _parallel_tournament(name, names, params, seed, jobs)
-    _write_meta(folder, "tournament", name, names, overrides, quick, jobs, seed)
+    if jobs > 1 and sandbox_mode != "off":
+        print(jobs_note())
+    with sandbox(sandbox_mode, cpus, memory_mb) as box:
+        if jobs <= 1:
+            # the course function itself, only writing into exps/
+            folder = course_tournament.run_tournament(name, names, params, base_dir=EXPS_DIR, seed=seed)
+            with open(os.path.join(folder, "tournament-summary.json"), encoding="utf-8") as f:
+                seed = json.load(f)["seed"]
+        else:
+            folder, seed = _parallel_tournament(name, names, params, seed, jobs)
+    _write_meta(folder, "tournament", name, names, overrides, quick, jobs, seed, box=box)
     return folder
 
 

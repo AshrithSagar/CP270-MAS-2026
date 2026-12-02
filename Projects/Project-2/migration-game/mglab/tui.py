@@ -69,6 +69,11 @@ class MglabApp(App):
                         yield Input(placeholder="e.g. turns=20", id="sets")
                         yield Checkbox("Quick MPC search", id="quick")
                         yield Input(value="0.15", id="quick-seconds", type="number")
+                        yield Label("Sandbox (official limits: 1 CPU, 1 GB)")
+                        with RadioSet(id="sandbox"):
+                            yield RadioButton("off (course default)", value=True, id="sandbox-off")
+                            yield RadioButton("limits", id="sandbox-limits")
+                            yield RadioButton("docker", id="sandbox-docker")
                     with Vertical(id="output"):
                         with Horizontal(id="buttons"):
                             yield Button("Run", id="start", variant="success")
@@ -108,6 +113,9 @@ class MglabApp(App):
             cmd += ["--set", *sets]
         if self.query_one("#quick", Checkbox).value:
             cmd += ["--quick", self.query_one("#quick-seconds", Input).value or "0.15"]
+        for mode in ("limits", "docker"):
+            if self.query_one(f"#sandbox-{mode}", RadioButton).value:
+                cmd += ["--sandbox", mode]
         return cmd
 
     @on(Button.Pressed, "#start")

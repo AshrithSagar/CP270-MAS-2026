@@ -16,9 +16,10 @@ Each turn the agent does three things:
            while time is left. Play the first block of the best plan. Next turn, start from
            this plan again (shifted by one turn).
 
-Crowds (CROWD or more players): the early game is a war of attrition that rarely beats keeping
-the money (doing nothing scores 10.9), so the agent plays 0 and only watches (the opponent
-models keep learning) until the last CROWD_LATE turns, then plans a cheap end-game grab.
+Crowds (CROWD or more players, and Fbar(0) = c <= 0 so nobody joins for free): the early game
+is a war of attrition that rarely beats keeping the money (doing nothing scores 10.9), so the
+agent plays 0 and only watches (the opponent models keep learning) until the last CROWD_LATE
+turns, then plans a cheap end-game grab.
 Measured on the course tournament schedule: crowd games 79 -> 91 points (8 matches), with far
 less variance; pairs and single games are unchanged.
 
@@ -325,9 +326,11 @@ def agent(observation, configuration, action=None):
 
     if action is not None:  # safe answer before any search
         action.value = 0.0 if warm is None else float(min(max(warm[0], 0.0), s["cap"]))
-    if len(s["m"]) >= CROWD and N - k > CROWD_LATE:
+    if len(s["m"]) >= CROWD and N - k > CROWD_LATE and P["c"] <= 0.0:
         # crowds are a war of attrition that rarely beats keeping the money (0_zero scores
-        # 10.9): stay out, keep learning the opponents, and plan only the end game
+        # 10.9): stay out, keep learning the opponents, and plan only the end game.
+        # Only when nobody joins for free (Fbar(0) = c <= 0): with free entry (c > 0),
+        # staying out would give the population away, so then plan normally.
         memory.update(plan=np.zeros(n_blocks), blocks=blocks)
         if action is not None:
             action.value = 0.0

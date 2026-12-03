@@ -11,8 +11,17 @@ Structure found by evolution-strategy search on a batched simulator (dev/es_rule
    spread over the remaining turns, to grab terminal share (weight w3) cheaply.
 """
 
-PARAMS = {"open_d": 4.5, "open_t": 1, "gap_k": 0.5, "gap_c": 0.0, "giveup_x": 0.22,
-          "cap_f": 0.9, "end_l": 19, "end_f": 0.3, "late_x": 0.05}
+PARAMS = {
+    "open_d": 4.5,
+    "open_t": 1,
+    "gap_k": 0.5,
+    "gap_c": 0.0,
+    "giveup_x": 0.22,
+    "cap_f": 0.9,
+    "end_l": 19,
+    "end_f": 0.3,
+    "late_x": 0.05,
+}
 
 
 def _fbar(c, s):

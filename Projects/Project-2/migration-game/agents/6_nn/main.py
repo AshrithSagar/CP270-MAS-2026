@@ -24,7 +24,9 @@ def _fbar(c, s):
 def _features(o, c):
     """Same 16 features as dev/nnpolicy.py:features (one row)."""
     i, k, N = o.agentIndex, o.turn, int(c["turns"])
-    x, m, bud, ld = (np.asarray(v, float) for v in (o.x, o.m, o.budgets, o.lastIncentives))
+    x, m, bud, ld = (
+        np.asarray(v, float) for v in (o.x, o.m, o.budgets, o.lastIncentives)
+    )
     n = len(m)
     xi = x[i + 1]
     myF = _fbar(c, xi)
@@ -36,19 +38,38 @@ def _features(o, c):
     else:
         best_rx = best_rF = rd = rm = 0.0
     gap = max(best_rF, 0.0) - myF
-    return np.array([[
-        xi, np.clip(m[i], -1, 6) / 2, np.log1p(bud[i]) / 3, best_rx, x[0], myF,
-        np.clip(best_rF, -1, 5), np.clip(gap, -2, 5), k / N, (N - k) / N,
-        n / 8, np.clip(ld[i], 0, 20) / 5, np.clip(rd, 0, 20) / 5, np.clip(rm, -1, 6) / 2,
-        float(k == 0), xi - best_rx,
-    ]], dtype=np.float32)
+    return np.array(
+        [
+            [
+                xi,
+                np.clip(m[i], -1, 6) / 2,
+                np.log1p(bud[i]) / 3,
+                best_rx,
+                x[0],
+                myF,
+                np.clip(best_rF, -1, 5),
+                np.clip(gap, -2, 5),
+                k / N,
+                (N - k) / N,
+                n / 8,
+                np.clip(ld[i], 0, 20) / 5,
+                np.clip(rd, 0, 20) / 5,
+                np.clip(rm, -1, 6) / 2,
+                float(k == 0),
+                xi - best_rx,
+            ]
+        ],
+        dtype=np.float32,
+    )
 
 
 def agent(observation, configuration, action=None):
     i = observation.agentIndex
     bud = float(observation.budgets[i])
     try:
-        u = float(_sess.run(None, {_inp: _features(observation, configuration)})[0][0, 0])
+        u = float(
+            _sess.run(None, {_inp: _features(observation, configuration)})[0][0, 0]
+        )
         d = min(float(configuration["maxIncentive"]) * u * u, bud)
     except Exception:  # noqa: BLE001 - never lose a turn to an error
         d = 0.0

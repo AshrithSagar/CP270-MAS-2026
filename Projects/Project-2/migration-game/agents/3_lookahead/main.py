@@ -52,7 +52,9 @@ def _advance(X, M, D, P):
         (np.zeros((X.shape[0], 1)), P["a"] * xp * xp + P["b"] * xp + P["c"] + D), axis=1
     )
     spread = float(np.max(F.max(axis=1) - F.min(axis=1)))
-    steps = int(min(MAX_STEPS, max(STEPS, np.ceil(1.0 * P["h"] * (1.0 + spread) * X.shape[1]))))  # stable for many players
+    steps = int(
+        min(MAX_STEPS, max(STEPS, np.ceil(1.0 * P["h"] * (1.0 + spread) * X.shape[1])))
+    )  # stable for many players
     dt = P["h"] / steps
     for _ in range(steps):
         k1 = _rhs(Z, D, P)

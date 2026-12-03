@@ -18,7 +18,7 @@ import os
 import sys
 
 PACKAGE_DIR = os.path.dirname(os.path.abspath(__file__))
-GAME_DIR = os.path.dirname(PACKAGE_DIR)              # migration-game/ (course code)
+GAME_DIR = os.path.dirname(PACKAGE_DIR)  # migration-game/ (course code)
 AGENTS_DIR = os.path.join(GAME_DIR, "agents")
 EXPS_DIR = os.path.join(GAME_DIR, "exps")
 

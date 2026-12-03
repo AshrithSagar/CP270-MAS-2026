@@ -31,14 +31,35 @@ import numpy as np
 
 # seconds of search per turn (actTimeout is 1.0 s); MG_TIME_BUDGET only speeds up local tests
 TIME_BUDGET = float(os.environ.get("MG_TIME_BUDGET", 0.5))
-END_BLOCK = 6               # turns in the separate end-game block
-OPEN_BIDS = (0.0, 1.0, 3.0, 8.0)   # hypotheses for the opponents' opening bid
-RIDGE = 8.0                 # strength of the prior opponent model
-PRIOR = (0.0, 0.6, 0.0, 0.4)   # prior beta: retaliate (close 60% of the payoff gap)
-RESERVE = 0.2              # money below this is penalised in planning (a broke player cannot defend)
-RESERVE_PEN = 0.5          # penalty per turn per unit of money below RESERVE
-HYSTERESIS = 0.03          # a new plan must beat the old one by this much (avoids jitter)
-GRID = np.array([0.0, 0.02, 0.05, 0.1, 0.15, 0.25, 0.4, 0.6, 0.9, 1.3, 2.0, 3.0, 5.0, 8.0, 12.0, 20.0])
+END_BLOCK = 6  # turns in the separate end-game block
+OPEN_BIDS = (0.0, 1.0, 3.0, 8.0)  # hypotheses for the opponents' opening bid
+RIDGE = 8.0  # strength of the prior opponent model
+PRIOR = (0.0, 0.6, 0.0, 0.4)  # prior beta: retaliate (close 60% of the payoff gap)
+RESERVE = (
+    0.2  # money below this is penalised in planning (a broke player cannot defend)
+)
+RESERVE_PEN = 0.5  # penalty per turn per unit of money below RESERVE
+HYSTERESIS = 0.03  # a new plan must beat the old one by this much (avoids jitter)
+GRID = np.array(
+    [
+        0.0,
+        0.02,
+        0.05,
+        0.1,
+        0.15,
+        0.25,
+        0.4,
+        0.6,
+        0.9,
+        1.3,
+        2.0,
+        3.0,
+        5.0,
+        8.0,
+        12.0,
+        20.0,
+    ]
+)
 
 _mem = {"plan": None, "turn": -1, "hist": {}, "prev": None}
 
@@ -98,7 +119,9 @@ def _features(X, M, D_last, bud, P):
     else:
         best_rival = np.zeros_like(F)
     gap = np.maximum(best_rival, 0.0) - base
-    return np.stack((np.ones_like(gap), gap, np.minimum(bud, P["maxIncentive"]), D_last), axis=2)
+    return np.stack(
+        (np.ones_like(gap), gap, np.minimum(bud, P["maxIncentive"]), D_last), axis=2
+    )
 
 
 # ---------------------------------------------------------------- opponent model
@@ -109,9 +132,9 @@ def _fit(hist):
         return prior
     Phi = np.array([h[0] for h in hist])
     y = np.array([h[1] for h in hist])
-    w = 0.93 ** np.arange(len(hist))[::-1]          # recent turns count more
-    scale = np.array([1.0, 1.0, 0.2, 1.0])         # budget is large, regularise it more
-    reg = 0.1 * RIDGE * np.diag(1.0 / scale**2)      # shrink towards the prior
+    w = 0.93 ** np.arange(len(hist))[::-1]  # recent turns count more
+    scale = np.array([1.0, 1.0, 0.2, 1.0])  # budget is large, regularise it more
+    reg = 0.1 * RIDGE * np.diag(1.0 / scale**2)  # shrink towards the prior
     A = (Phi * w[:, None]).T @ Phi + reg
     bvec = (Phi * w[:, None]).T @ y + reg @ prior
     try:
@@ -127,7 +150,7 @@ def _blocks(R):
     end = max(R - END_BLOCK, 0)
     b, t, L = 0, 0, 1
     while t < end:
-        idx[t:min(t + L, end)] = b
+        idx[t : min(t + L, end)] = b
         t += L
         L *= 2
         b += 1
@@ -145,7 +168,7 @@ def _rollout(x, m, lastD, k, N, i, plans, betas, open_bids, P, fine):
     X = np.tile(x, (C * H, 1))
     M = np.tile(m, (C * H, 1))
     L = np.tile(lastD, (C * H, 1))
-    own = np.repeat(plans, H, axis=0)              # rows: plan c, hypothesis h
+    own = np.repeat(plans, H, axis=0)  # rows: plan c, hypothesis h
     total = np.zeros(C * H)
     for t in range(R):
         bud = _budgets(X, M, P)
@@ -176,8 +199,22 @@ def agent(observation, configuration, action=None):
     m = np.array(observation.m, float)
     lastD = np.array(observation.lastIncentives, float)
     n = len(m)
-    P = {key: float(configuration[key]) for key in
-         ("a", "b", "c", "e", "r", "h", "w1", "w2", "w3", "w4", "maxIncentive")}
+    P = {
+        key: float(configuration[key])
+        for key in (
+            "a",
+            "b",
+            "c",
+            "e",
+            "r",
+            "h",
+            "w1",
+            "w2",
+            "w3",
+            "w4",
+            "maxIncentive",
+        )
+    }
     N = int(configuration["turns"])
     R = N - k
     idx, nb = _blocks(R)
@@ -191,7 +228,9 @@ def agent(observation, configuration, action=None):
         # shift old plan by one turn: re-map old blocks to new blocks
         old_plan, old_idx = mem["plan"]
         per_turn = old_plan[old_idx][1:] if len(old_idx) > 1 else np.zeros(R)
-        warm = np.array([per_turn[idx == b].mean() if np.any(idx == b) else 0.0 for b in range(nb)])
+        warm = np.array(
+            [per_turn[idx == b].mean() if np.any(idx == b) else 0.0 for b in range(nb)]
+        )
     # record what the opponents did last turn (features of the state they saw)
     if mem["prev"] is not None and mem["turn"] == k - 1:
         px, pm, pL, pbud = mem["prev"]
@@ -209,7 +248,9 @@ def agent(observation, configuration, action=None):
         mem["plan"] = (np.zeros(nb), idx)
         return 0.0
 
-    betas = np.array([_fit(mem["hist"].get(j, [])) if j != i else np.zeros(4) for j in range(n)])
+    betas = np.array(
+        [_fit(mem["hist"].get(j, [])) if j != i else np.zeros(4) for j in range(n)]
+    )
     open_bids = OPEN_BIDS if (k == 0 and n > 1) else None
     rng = np.random.default_rng(k * 7919 + i)
     try:
@@ -229,20 +270,24 @@ def agent(observation, configuration, action=None):
         cands = np.array(cands)
         vals = _rollout(x, m, lastD, k, N, i, cands, betas, open_bids, P, fine=False)
         if warm is not None:
-            vals[0] += HYSTERESIS                  # keep the old plan unless clearly beaten
+            vals[0] += HYSTERESIS  # keep the old plan unless clearly beaten
         j = int(np.argmax(vals))
         best, best_v = cands[j].copy(), vals[j]
         if action is not None:
             action.value = float(min(best[0], cap))
         # ---- stage 2: local random search on all blocks while time is left
         sigma = 0.5
-        last_iter = time.perf_counter() - t0          # stage 1 cost: upper bound for one iteration
+        last_iter = (
+            time.perf_counter() - t0
+        )  # stage 1 cost: upper bound for one iteration
         while time.perf_counter() - t0 + 1.2 * last_iter < TIME_BUDGET:
             t_it = time.perf_counter()
             C = 24
             noise = np.exp(sigma * rng.standard_normal((C, nb)))
-            pert = best[None, :] * noise + 0.05 * np.abs(rng.standard_normal((C, nb))) * (rng.random((C, nb)) < 0.3)
-            pert *= rng.random((C, nb)) > 0.1        # sometimes switch a block off
+            pert = best[None, :] * noise + 0.05 * np.abs(
+                rng.standard_normal((C, nb))
+            ) * (rng.random((C, nb)) < 0.3)
+            pert *= rng.random((C, nb)) > 0.1  # sometimes switch a block off
             pert = np.minimum(pert, P["maxIncentive"])
             v = _rollout(x, m, lastD, k, N, i, pert, betas, open_bids, P, fine=False)
             jj = int(np.argmax(v))

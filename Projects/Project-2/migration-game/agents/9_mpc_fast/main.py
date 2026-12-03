@@ -38,35 +38,66 @@ import os
 import time
 
 for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
-    os.environ.setdefault(_v, "1")          # only effective if numpy is not loaded yet
+    os.environ.setdefault(_v, "1")  # only effective if numpy is not loaded yet
 
 import numpy as np
 
-DEADLINE_FRAC = 0.45     # search budget per turn, as a fraction of actTimeout
-HARD_FRAC = 0.70         # abort any simulation still running at this fraction of actTimeout
-DEADLINE_ENV = os.environ.get("MG_DEADLINE")             # seconds; local tests only
-WINDOW = 40              # turns of history used to rank opponent models (0.7^40 ~ 1e-6)
-END_BLOCK = 2                                            # turns in the end-game block
-DELAYS = (1, 2, 3, 5, 8, 12, 18, 25)                     # "wait, then pulse" candidates
+DEADLINE_FRAC = 0.45  # search budget per turn, as a fraction of actTimeout
+HARD_FRAC = 0.70  # abort any simulation still running at this fraction of actTimeout
+DEADLINE_ENV = os.environ.get("MG_DEADLINE")  # seconds; local tests only
+WINDOW = 40  # turns of history used to rank opponent models (0.7^40 ~ 1e-6)
+END_BLOCK = 2  # turns in the end-game block
+DELAYS = (1, 2, 3, 5, 8, 12, 18, 25)  # "wait, then pulse" candidates
 PULSES = (0.5, 1.0, 2.0, 3.0, 5.0)
-GRID = np.array([0.0, 0.1, 0.12, 0.15, 0.2, 0.3, 0.45, 0.6, 0.8, 1.0, 1.3, 1.7,
-                 2.2, 3.0, 4.0, 6.0, 9.0, 14.0, 20.0])
+GRID = np.array(
+    [
+        0.0,
+        0.1,
+        0.12,
+        0.15,
+        0.2,
+        0.3,
+        0.45,
+        0.6,
+        0.8,
+        1.0,
+        1.3,
+        1.7,
+        2.2,
+        3.0,
+        4.0,
+        6.0,
+        9.0,
+        14.0,
+        20.0,
+    ]
+)
 FACTORS = np.array([0.0, 0.5, 0.8, 0.92, 1.08, 1.25, 2.0])
 ADDS = np.array([0.03, 0.15, 0.6])
 # opening scenarios (turn 0): every rival plays (model, parameter) with weight
-OPENINGS = [((0, 0.0), 0.25),        # never pays
-            ((1, 1.0), 0.25),        # pays 1.0 every turn
-            ((2, 0.3), 0.25),        # pays 30 % of its budget every turn (the rules' example)
-            ((3, 2.0), 0.25)]        # pays 2.0 now, half as much each turn after
+OPENINGS = [
+    ((0, 0.0), 0.25),  # never pays
+    ((1, 1.0), 0.25),  # pays 1.0 every turn
+    ((2, 0.3), 0.25),  # pays 30 % of its budget every turn (the rules' example)
+    ((3, 2.0), 0.25),
+]  # pays 2.0 now, half as much each turn after
 MODEL_ERR_DECAY = 0.7
-GANG_WEIGHT = 0.3        # crowds: weight of the scenario where every rival chases the leader
-GANG_LEVEL = 0.5         # incentive each rival pays in that scenario while it is behind
-SPEND_FRAC = 0.25       # never commit more than this fraction of my money in one turn
-RESERVE = 0.3          # planning penalty when simulated money drops below this
+GANG_WEIGHT = 0.3  # crowds: weight of the scenario where every rival chases the leader
+GANG_LEVEL = 0.5  # incentive each rival pays in that scenario while it is behind
+SPEND_FRAC = 0.25  # never commit more than this fraction of my money in one turn
+RESERVE = 0.3  # planning penalty when simulated money drops below this
 RESERVE_PEN = 1.0
 
-_mem = {"turn": None, "plan": None, "idx": None, "bud": [], "d": [], "x": [], "key": None,
-        "row_cost": 2e-5}
+_mem = {
+    "turn": None,
+    "plan": None,
+    "idx": None,
+    "bud": [],
+    "d": [],
+    "x": [],
+    "key": None,
+    "row_cost": 2e-5,
+}
 
 
 # ------------------------------------------------------------------ simulator
@@ -92,7 +123,7 @@ class _Sim:
         F = np.empty_like(X)
         F[:, 0] = 0.0
         F[:, 1:] = base + D
-        G = F[:, :, None] - F[:, None, :]          # G[b, j, l] = F_j - F_l
+        G = F[:, :, None] - F[:, None, :]  # G[b, j, l] = F_j - F_l
         np.maximum(G, 0.0, out=G)
         dX = (G * X[:, None, :]).sum(axis=2) - X * G.sum(axis=1)
         dM = self.r * xp * base - (xp + self.e) * D
@@ -102,7 +133,9 @@ class _Sim:
         """Integrate one turn with constant incentives D (RK4, step count from stiffness)."""
         F = self.base(X[:, 1:]) + D
         spread = max(float(F.max()), 0.0) - min(float(F.min()), 0.0)
-        steps = int(min(40, max(2, np.ceil(0.9 * self.h * (self.n + 1) * (spread + 0.3)))))
+        steps = int(
+            min(40, max(2, np.ceil(0.9 * self.h * (self.n + 1) * (spread + 0.3))))
+        )
         dt = self.h / steps
         for _ in range(steps):
             k1x, k1m = self.rhs(X, D)
@@ -196,8 +229,8 @@ def _scenarios(mem, i, n, k):
         return [(np.zeros(1, int), np.zeros(1), 1.0)]
     if k == 0 or len(mem["d"]) == 0:
         return [(np.full(n, code), np.full(n, par), w) for (code, par), w in OPENINGS]
-    d_last = mem["d"][-1]                        # d(k-1)
-    bud_last = mem["bud"][-1] if len(mem["bud"]) >= 1 else np.zeros(n)   # budgets(k-1)
+    d_last = mem["d"][-1]  # d(k-1)
+    bud_last = mem["bud"][-1] if len(mem["bud"]) >= 1 else np.zeros(n)  # budgets(k-1)
     bud_now = mem["bud_now"]
     ranks, gains = [], []
     for j in range(n):
@@ -212,13 +245,21 @@ def _scenarios(mem, i, n, k):
             loss = max(mem["x"][t - 1][j + 1] - mem["x"][t][j + 1], 0.0)
             beh = _behind(np.asarray(mem["x"][t][1:]))[j]
             for code in range(NMODELS):
-                pr = _predict_one(code, mem["d"][t - 1][j], mem["bud"][t - 1][j], mem["bud"][t][j],
-                                  loss, G, beh, lv)
+                pr = _predict_one(
+                    code,
+                    mem["d"][t - 1][j],
+                    mem["bud"][t - 1][j],
+                    mem["bud"][t][j],
+                    loss,
+                    G,
+                    beh,
+                    lv,
+                )
                 err[code] += w * (pr - mem["d"][t][j]) ** 2
         if T < 2:
             err = np.array([0.5, 0.0, 0.2, 0.3, 0.4, 0.45])  # prior: repeat last first
         if G <= 0.0:
-            err[4] = np.inf                            # never lost share: defend model is untested
+            err[4] = np.inf  # never lost share: defend model is untested
         ranks.append(np.argsort(err + 1e-9 * np.arange(NMODELS)))
     scen = []
     for s, w in ((0, 0.7), (1, 0.3)):
@@ -242,7 +283,9 @@ def _scenarios(mem, i, n, k):
         lv = np.array([max(g[1], GANG_LEVEL) for g in gains])
         codes = np.full(n, 5)
         codes[i] = 0
-        scen = [(c, p, w * (1 - GANG_WEIGHT)) for c, p, w in scen] + [(codes, lv, GANG_WEIGHT)]
+        scen = [(c, p, w * (1 - GANG_WEIGHT)) for c, p, w in scen] + [
+            (codes, lv, GANG_WEIGHT)
+        ]
     return scen
 
 
@@ -304,8 +347,22 @@ def agent(observation, configuration, action=None):
     lastD = np.array(observation["lastIncentives"], float)
     n = len(m)
     cap = float(bud[i])
-    P = {key: float(configuration[key]) for key in
-         ("a", "b", "c", "e", "r", "h", "w1", "w2", "w3", "w4", "maxIncentive")}
+    P = {
+        key: float(configuration[key])
+        for key in (
+            "a",
+            "b",
+            "c",
+            "e",
+            "r",
+            "h",
+            "w1",
+            "w2",
+            "w3",
+            "w4",
+            "maxIncentive",
+        )
+    }
     N = int(configuration["turns"])
     R = N - k
     idx, nb = _blocks(R)
@@ -320,11 +377,11 @@ def agent(observation, configuration, action=None):
         if fresh:
             mem["bud"], mem["d"], mem["x"] = [], [], []
         else:
-            mem["d"].append(lastD.copy())          # d(k-1), pairs with bud(k-1)
+            mem["d"].append(lastD.copy())  # d(k-1), pairs with bud(k-1)
     warm = None
     if not fresh and mem["plan"] is not None and len(mem["plan"]) == R + 1:
         warm = mem["plan"][1:].copy()
-    masks = [idx == b for b in range(nb)]          # pattern search moves whole blocks
+    masks = [idx == b for b in range(nb)]  # pattern search moves whole blocks
     mem["bud_now"] = bud
     mem["turn"] = k
 
@@ -348,7 +405,9 @@ def agent(observation, configuration, action=None):
                 nonlocal row_cost
                 ts = time.perf_counter()
                 v = _rollout(sim, P, x, m, k, N, i, plans, idx, scen, xprev, hard)
-                row_cost = 0.7 * row_cost + 0.3 * (time.perf_counter() - ts) / (plans.shape[0] * S * R)
+                row_cost = 0.7 * row_cost + 0.3 * (time.perf_counter() - ts) / (
+                    plans.shape[0] * S * R
+                )
                 return v
 
             def fits(C):
@@ -363,7 +422,9 @@ def agent(observation, configuration, action=None):
                     c[0] = g
                     cands.append(c)
             cands = np.array(cands)
-            order = np.argsort(np.abs(cands[:, 0] - fallback))   # closest to fallback first
+            order = np.argsort(
+                np.abs(cands[:, 0] - fallback)
+            )  # closest to fallback first
             cands = cands[order]
             delayed = []
             for tau in DELAYS:
@@ -372,7 +433,7 @@ def agent(observation, configuration, action=None):
                         c = np.zeros(R)
                         c[tau] = pz
                         delayed.append(c)
-            if delayed:                                           # evaluated right after the first chunks
+            if delayed:  # evaluated right after the first chunks
                 cands = np.concatenate([cands[:8], np.array(delayed), cands[8:]])
             best_v = -np.inf
             chunk = 4
@@ -381,7 +442,7 @@ def agent(observation, configuration, action=None):
                 C = min(chunk, len(cands) - pos)
                 if not fits(C):
                     break
-                v = evaluate(cands[pos:pos + C])
+                v = evaluate(cands[pos : pos + C])
                 j = int(np.argmax(v))
                 if v[j] > best_v:
                     best, best_v = cands[pos + j].copy(), float(v[j])
@@ -412,7 +473,9 @@ def agent(observation, configuration, action=None):
                 V = np.unique(V, axis=0)
                 if not fits(len(V)):
                     if len(V) > 16 and fits(16):
-                        V = V[np.random.default_rng(k).choice(len(V), 16, replace=False)]
+                        V = V[
+                            np.random.default_rng(k).choice(len(V), 16, replace=False)
+                        ]
                     else:
                         break
                 v = evaluate(V)
@@ -441,8 +504,19 @@ def agent(observation, configuration, action=None):
 # ------------------------------------------------------------------ warm-up at import
 def _warmup():
     """Run every numeric code path once (import has a 30 s limit, turns have 1 s)."""
-    P = {"a": -3.0, "b": 3.0, "c": -0.1, "e": 0.08, "r": 1.0, "h": 0.1, "maxIncentive": 20.0,
-         "w1": 1.0, "w2": 1.0, "w3": 1.0, "w4": 1.0}
+    P = {
+        "a": -3.0,
+        "b": 3.0,
+        "c": -0.1,
+        "e": 0.08,
+        "r": 1.0,
+        "h": 0.1,
+        "maxIncentive": 20.0,
+        "w1": 1.0,
+        "w2": 1.0,
+        "w3": 1.0,
+        "w4": 1.0,
+    }
     for n in (1, 3):
         sim = _Sim(P, n)
         x = np.r_[0.4, np.full(n, 0.6 / n)]

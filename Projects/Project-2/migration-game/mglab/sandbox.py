@@ -39,8 +39,13 @@ from . import GAME_DIR, PACKAGE_DIR
 
 MODES = ("off", "limits", "docker")
 IMAGE = "mglab-agent"
-THREAD_VARS = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
-               "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS")
+THREAD_VARS = (
+    "OMP_NUM_THREADS",
+    "OPENBLAS_NUM_THREADS",
+    "MKL_NUM_THREADS",
+    "VECLIB_MAXIMUM_THREADS",
+    "NUMEXPR_NUM_THREADS",
+)
 
 
 # ---------------------------------------------------------------- memory watcher (limits mode)
@@ -50,9 +55,9 @@ class Monitor:
     def __init__(self, memory_mb, interval=0.1):
         self.memory_mb = memory_mb
         self.interval = interval
-        self.procs = {}                  # pid -> (agent name, Popen)
-        self.peak_mb = {}                # agent name -> peak resident memory (MB)
-        self.killed = {}                 # agent name -> number of memory kills
+        self.procs = {}  # pid -> (agent name, Popen)
+        self.peak_mb = {}  # agent name -> peak resident memory (MB)
+        self.killed = {}  # agent name -> number of memory kills
         self.lock = threading.Lock()
         self.stop = threading.Event()
         self.thread = threading.Thread(target=self._run, daemon=True)
@@ -69,20 +74,28 @@ class Monitor:
             for pid in pids:
                 try:
                     with open(f"/proc/{pid}/statm") as f:
-                        out[pid] = int(f.read().split()[1]) * os.sysconf("SC_PAGE_SIZE") / 2**20
+                        out[pid] = (
+                            int(f.read().split()[1])
+                            * os.sysconf("SC_PAGE_SIZE")
+                            / 2**20
+                        )
                 except (OSError, ValueError, IndexError):
                     pass
             return out
         try:
-            text = subprocess.run(["ps", "-o", "pid=,rss=", "-p", ",".join(map(str, pids))],
-                                  capture_output=True, text=True, timeout=2).stdout
+            text = subprocess.run(
+                ["ps", "-o", "pid=,rss=", "-p", ",".join(map(str, pids))],
+                capture_output=True,
+                text=True,
+                timeout=2,
+            ).stdout
         except (OSError, subprocess.SubprocessError):
             return {}
         out = {}
         for line in text.split("\n"):
             parts = line.split()
             if len(parts) == 2:
-                out[int(parts[0])] = int(parts[1]) / 1024          # ps reports KB
+                out[int(parts[0])] = int(parts[1]) / 1024  # ps reports KB
         return out
 
     def _run(self):
@@ -96,13 +109,18 @@ class Monitor:
                 name, proc = live[pid]
                 self.peak_mb[name] = max(self.peak_mb.get(name, 0.0), mb)
                 if mb > self.memory_mb and proc.poll() is None:
-                    proc.kill()                                     # like the OOM killer
+                    proc.kill()  # like the OOM killer
                     self.killed[name] = self.killed.get(name, 0) + 1
-                    print(f"[sandbox] {name} used {mb:.0f} MB > {self.memory_mb} MB: killed", flush=True)
+                    print(
+                        f"[sandbox] {name} used {mb:.0f} MB > {self.memory_mb} MB: killed",
+                        flush=True,
+                    )
 
     def report(self):
-        return {"peak_memory_mb": {k: round(v, 1) for k, v in sorted(self.peak_mb.items())},
-                "memory_kills": dict(sorted(self.killed.items()))}
+        return {
+            "peak_memory_mb": {k: round(v, 1) for k, v in sorted(self.peak_mb.items())},
+            "memory_kills": dict(sorted(self.killed.items())),
+        }
 
 
 # ---------------------------------------------------------------- docker process wrapper
@@ -112,7 +130,11 @@ class DockerProcess:
     def __init__(self, command, name, **kwargs):
         self.name = name
         self.proc = subprocess.Popen(command, **kwargs)
-        self.stdin, self.stdout, self.pid = self.proc.stdin, self.proc.stdout, self.proc.pid
+        self.stdin, self.stdout, self.pid = (
+            self.proc.stdin,
+            self.proc.stdout,
+            self.proc.pid,
+        )
 
     def poll(self):
         return self.proc.poll()
@@ -137,11 +159,11 @@ class _SubprocessShim:
         self.next_core = 0
         self.lock = threading.Lock()
         try:
-            self.cores = sorted(os.sched_getaffinity(0))         # Linux only
+            self.cores = sorted(os.sched_getaffinity(0))  # Linux only
         except AttributeError:
             self.cores = None
 
-    def __getattr__(self, attr):                                  # PIPE, TimeoutExpired, ...
+    def __getattr__(self, attr):  # PIPE, TimeoutExpired, ...
         return getattr(subprocess, attr)
 
     def _readonly_copy(self, folder):
@@ -149,11 +171,15 @@ class _SubprocessShim:
         with self.lock:
             if folder not in self.copies:
                 dest = os.path.join(self.workdir, os.path.basename(folder))
-                shutil.copytree(folder, dest, ignore=shutil.ignore_patterns("__pycache__"))
+                shutil.copytree(
+                    folder, dest, ignore=shutil.ignore_patterns("__pycache__")
+                )
                 for root, dirs, files in os.walk(dest):
                     for f in files:
                         os.chmod(os.path.join(root, f), stat.S_IRUSR | stat.S_IRGRP)
-                    os.chmod(root, stat.S_IRUSR | stat.S_IXUSR | stat.S_IRGRP | stat.S_IXGRP)
+                    os.chmod(
+                        root, stat.S_IRUSR | stat.S_IXUSR | stat.S_IRGRP | stat.S_IXGRP
+                    )
                 self.copies[folder] = dest
             return self.copies[folder]
 
@@ -162,14 +188,41 @@ class _SubprocessShim:
         name = os.path.basename(folder)
         if self.mode == "docker":
             cname = f"mglab-{name}-{uuid.uuid4().hex[:8]}"
-            env_args = [a for var in ("MG_TIME_BUDGET",) if var in os.environ for a in ("-e", var)]
-            docker_cmd = ["docker", "run", "--rm", "-i", "--name", cname,
-                          "--cpus", str(self.cpus), "--memory", f"{self.memory_mb}m",
-                          "--memory-swap", f"{self.memory_mb}m", "--network", "none",
-                          "--read-only", "--tmpfs", "/tmp", *env_args,
-                          "-v", f"{os.path.abspath(folder)}:/submission:ro",
-                          "-v", f"{os.path.join(GAME_DIR, 'agent_wrapper.py')}:/runner/agent_wrapper.py:ro",
-                          self.image, "python", "-u", "/runner/agent_wrapper.py", "/submission"]
+            env_args = [
+                a
+                for var in ("MG_TIME_BUDGET",)
+                if var in os.environ
+                for a in ("-e", var)
+            ]
+            docker_cmd = [
+                "docker",
+                "run",
+                "--rm",
+                "-i",
+                "--name",
+                cname,
+                "--cpus",
+                str(self.cpus),
+                "--memory",
+                f"{self.memory_mb}m",
+                "--memory-swap",
+                f"{self.memory_mb}m",
+                "--network",
+                "none",
+                "--read-only",
+                "--tmpfs",
+                "/tmp",
+                *env_args,
+                "-v",
+                f"{os.path.abspath(folder)}:/submission:ro",
+                "-v",
+                f"{os.path.join(GAME_DIR, 'agent_wrapper.py')}:/runner/agent_wrapper.py:ro",
+                self.image,
+                "python",
+                "-u",
+                "/runner/agent_wrapper.py",
+                "/submission",
+            ]
             return DockerProcess(docker_cmd, cname, **kwargs)
 
         # limits mode
@@ -180,7 +233,7 @@ class _SubprocessShim:
                 core = self.cores[self.next_core % len(self.cores)]
                 self.next_core += 1
 
-        def limit():                                              # runs in the child before exec
+        def limit():  # runs in the child before exec
             if core is not None:
                 os.sched_setaffinity(0, {core})
 
@@ -212,8 +265,11 @@ def sandbox(mode="off", cpus=1, memory_mb=1024, image=IMAGE):
     course_worker.subprocess = shim
     if mode == "limits":
         monitor.thread.start()
-        report.update(memory_mb=memory_mb, pinned_cores=bool(shim.cores),
-                      cores_available=len(shim.cores) if shim.cores else os.cpu_count())
+        report.update(
+            memory_mb=memory_mb,
+            pinned_cores=bool(shim.cores),
+            cores_available=len(shim.cores) if shim.cores else os.cpu_count(),
+        )
     try:
         yield report
     finally:
@@ -221,7 +277,7 @@ def sandbox(mode="off", cpus=1, memory_mb=1024, image=IMAGE):
         monitor.stop.set()
         if mode == "limits":
             report.update(monitor.report())
-        for root, dirs, files in os.walk(workdir):               # make the copies deletable again
+        for root, dirs, files in os.walk(workdir):  # make the copies deletable again
             os.chmod(root, stat.S_IRWXU)
         shutil.rmtree(workdir, ignore_errors=True)
 
@@ -229,10 +285,14 @@ def sandbox(mode="off", cpus=1, memory_mb=1024, image=IMAGE):
 # ---------------------------------------------------------------- docker image
 def check_docker(image=IMAGE):
     if shutil.which("docker") is None:
-        raise RuntimeError("docker not found: install Docker (Desktop) or use --sandbox limits")
+        raise RuntimeError(
+            "docker not found: install Docker (Desktop) or use --sandbox limits"
+        )
     r = subprocess.run(["docker", "image", "inspect", image], capture_output=True)
     if r.returncode != 0:
-        raise RuntimeError(f"docker image {image!r} not found: run  python -m mglab sandbox-build")
+        raise RuntimeError(
+            f"docker image {image!r} not found: run  python -m mglab sandbox-build"
+        )
 
 
 def build_image(image=IMAGE):
@@ -240,12 +300,15 @@ def build_image(image=IMAGE):
     if shutil.which("docker") is None:
         raise RuntimeError("docker not found")
     dockerfile = os.path.join(PACKAGE_DIR, "sandbox.Dockerfile")
-    subprocess.run(["docker", "build", "-f", dockerfile, "-t", image, GAME_DIR], check=True)
+    subprocess.run(
+        ["docker", "build", "-f", dockerfile, "-t", image, GAME_DIR], check=True
+    )
     return image
 
 
 def jobs_note():
     """Hint printed for jobs > 1 with a sandbox: CPUs are then shared between matches."""
-    return ("note: with --jobs > 1 several matches share the machine's cores, so the 1-CPU limit per "
-            "agent no longer means a whole core per agent; use --jobs 1 for realistic timing")
-
+    return (
+        "note: with --jobs > 1 several matches share the machine's cores, so the 1-CPU limit per "
+        "agent no longer means a whole core per agent; use --jobs 1 for realistic timing"
+    )

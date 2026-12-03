@@ -27,10 +27,10 @@ from concurrent.futures import ThreadPoolExecutor
 from . import AGENTS_DIR, EXPS_DIR
 from .sandbox import jobs_note, sandbox
 
-import match_log as course_log          # noqa: E402  (course modules, see mglab/__init__.py)
-import run_match as course_match        # noqa: E402
+import match_log as course_log  # noqa: E402  (course modules, see mglab/__init__.py)
+import run_match as course_match  # noqa: E402
 import tournament as course_tournament  # noqa: E402
-from env import load_params             # noqa: E402
+from env import load_params  # noqa: E402
 
 
 def timestamp():
@@ -50,44 +50,87 @@ def agent_names(digits=None):
 def _prepare(overrides, quick):
     """Parameters for this run, and the environment for the agent processes."""
     if quick is not None:
-        os.environ["MG_TIME_BUDGET"] = str(quick)     # inherited by the agent processes
+        os.environ["MG_TIME_BUDGET"] = str(quick)  # inherited by the agent processes
     else:
         os.environ.pop("MG_TIME_BUDGET", None)
     return load_params(overrides=overrides or None)
 
 
-def _write_meta(folder, kind, name, names, overrides, quick, jobs, seed=None, extra=None, box=None):
-    meta = {"kind": kind, "name": name, "created": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
-            "players": names, "overrides": overrides or {}, "quick": quick, "jobs": jobs, "seed": seed,
-            "official_equivalent": jobs == 1 and quick is None and not overrides,
-            "sandbox": box or {"sandbox": "off"}}
+def _write_meta(
+    folder, kind, name, names, overrides, quick, jobs, seed=None, extra=None, box=None
+):
+    meta = {
+        "kind": kind,
+        "name": name,
+        "created": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+        "players": names,
+        "overrides": overrides or {},
+        "quick": quick,
+        "jobs": jobs,
+        "seed": seed,
+        "official_equivalent": jobs == 1 and quick is None and not overrides,
+        "sandbox": box or {"sandbox": "off"},
+    }
     meta.update(extra or {})
     with open(os.path.join(folder, "exp.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, indent=2)
 
 
 # ---------------------------------------------------------------- one match
-def match(digits, name=None, overrides=None, quick=None, sandbox_mode="off", memory_mb=1024, cpus=1):
+def match(
+    digits,
+    name=None,
+    overrides=None,
+    quick=None,
+    sandbox_mode="off",
+    memory_mb=1024,
+    cpus=1,
+):
     """Play one match with the course's play_match; save it in exps/<name>-match/."""
     names = agent_names(digits)
     name = name or timestamp()
     folder = os.path.join(EXPS_DIR, f"{name}-match")
     if os.path.exists(folder):
-        raise FileExistsError(f"{os.path.relpath(folder)}/ already exists; choose another name")
+        raise FileExistsError(
+            f"{os.path.relpath(folder)}/ already exists; choose another name"
+        )
     params = _prepare(overrides, quick)
     with sandbox(sandbox_mode, cpus, memory_mb) as box:
         game, log = course_match.play_match(names, params)
     os.makedirs(folder)
-    match_id, paths = course_log.save_match(log, log_dir=os.path.join(folder, "match-logs"))
-    _write_meta(folder, "match", name, names, overrides, quick, 1,
-                extra={"scores": log["final"]["scores"], "timeouts": log["final"]["timeouts"],
-                       "errors": log["final"]["errors"]}, box=box)
+    match_id, paths = course_log.save_match(
+        log, log_dir=os.path.join(folder, "match-logs")
+    )
+    _write_meta(
+        folder,
+        "match",
+        name,
+        names,
+        overrides,
+        quick,
+        1,
+        extra={
+            "scores": log["final"]["scores"],
+            "timeouts": log["final"]["timeouts"],
+            "errors": log["final"]["errors"],
+        },
+        box=box,
+    )
     return folder, game, paths
 
 
 # ---------------------------------------------------------------- tournament
-def tournament(digits=None, name=None, seed=None, jobs=1, overrides=None, quick=None,
-               sandbox_mode="off", memory_mb=1024, cpus=1):
+def tournament(
+    digits=None,
+    name=None,
+    seed=None,
+    jobs=1,
+    overrides=None,
+    quick=None,
+    sandbox_mode="off",
+    memory_mb=1024,
+    cpus=1,
+):
     """Run a tournament; returns its folder exps/<name>-tournament/."""
     names = agent_names(digits)
     if not names:
@@ -100,12 +143,18 @@ def tournament(digits=None, name=None, seed=None, jobs=1, overrides=None, quick=
     with sandbox(sandbox_mode, cpus, memory_mb) as box:
         if jobs <= 1:
             # the course function itself, only writing into exps/
-            folder = course_tournament.run_tournament(name, names, params, base_dir=EXPS_DIR, seed=seed)
-            with open(os.path.join(folder, "tournament-summary.json"), encoding="utf-8") as f:
+            folder = course_tournament.run_tournament(
+                name, names, params, base_dir=EXPS_DIR, seed=seed
+            )
+            with open(
+                os.path.join(folder, "tournament-summary.json"), encoding="utf-8"
+            ) as f:
                 seed = json.load(f)["seed"]
         else:
             folder, seed = _parallel_tournament(name, names, params, seed, jobs)
-    _write_meta(folder, "tournament", name, names, overrides, quick, jobs, seed, box=box)
+    _write_meta(
+        folder, "tournament", name, names, overrides, quick, jobs, seed, box=box
+    )
     return folder
 
 
@@ -116,14 +165,20 @@ def _parallel_tournament(name, names, params, seed, jobs):
     results are saved in schedule order, so the output files are the same as for run_tournament.
     """
     if not course_tournament.TOURNAMENT_NAME.match(name):
-        raise ValueError(f"invalid tournament name {name!r}: use letters, digits, '_', '-' or '.'")
+        raise ValueError(
+            f"invalid tournament name {name!r}: use letters, digits, '_', '-' or '.'"
+        )
     folder = os.path.join(EXPS_DIR, f"{name}-tournament")
     if os.path.exists(folder):
-        raise FileExistsError(f"{os.path.relpath(folder)}/ already exists; choose another tournament name")
+        raise FileExistsError(
+            f"{os.path.relpath(folder)}/ already exists; choose another tournament name"
+        )
     os.makedirs(folder)
     log_dir = os.path.join(folder, "match-logs")
     for player in names:
-        os.makedirs(os.path.join(folder, f"{player}-match-logs", course_log.SUMMARY_SUBDIR))
+        os.makedirs(
+            os.path.join(folder, f"{player}-match-logs", course_log.SUMMARY_SUBDIR)
+        )
 
     started = course_match.now()
     start_clock = time.perf_counter()
@@ -132,7 +187,10 @@ def _parallel_tournament(name, names, params, seed, jobs):
     matches = course_tournament.schedule(names, seed)
     summaries = []
     with ThreadPoolExecutor(max_workers=jobs) as pool:
-        futures = [pool.submit(course_match.play_match, players, params) for _, players in matches]
+        futures = [
+            pool.submit(course_match.play_match, players, params)
+            for _, players in matches
+        ]
         for k, ((set_name, players), fut) in enumerate(zip(matches, futures), start=1):
             _, log = fut.result()
             match_id, paths = course_log.save_match(log, log_dir=log_dir)
@@ -140,17 +198,36 @@ def _parallel_tournament(name, names, params, seed, jobs):
             for player in set(players):
                 player_dir = os.path.join(folder, f"{player}-match-logs")
                 shutil.copy2(paths["log"], player_dir)
-                shutil.copy2(paths["png"], os.path.join(player_dir, course_log.SUMMARY_SUBDIR))
-                shutil.copy2(paths["csv"], os.path.join(player_dir, course_log.SUMMARY_SUBDIR))
-            scores = ", ".join(f"{p}={s:.3f}" for p, s in zip(players, summaries[-1]["scores"]))
-            print(f"[{k}/{len(matches)}] match {match_id} ({set_name}): {scores}", flush=True)
+                shutil.copy2(
+                    paths["png"], os.path.join(player_dir, course_log.SUMMARY_SUBDIR)
+                )
+                shutil.copy2(
+                    paths["csv"], os.path.join(player_dir, course_log.SUMMARY_SUBDIR)
+                )
+            scores = ", ".join(
+                f"{p}={s:.3f}" for p, s in zip(players, summaries[-1]["scores"])
+            )
+            print(
+                f"[{k}/{len(matches)}] match {match_id} ({set_name}): {scores}",
+                flush=True,
+            )
 
-    summary = {"tournament": name, "started": started,
-               "durationMs": round(1000 * (time.perf_counter() - start_clock)),
-               "players": list(names), "seed": seed, "params": params, "matches": summaries}
-    with open(os.path.join(folder, "tournament-summary.json"), "w", encoding="utf-8") as f:
+    summary = {
+        "tournament": name,
+        "started": started,
+        "durationMs": round(1000 * (time.perf_counter() - start_clock)),
+        "players": list(names),
+        "seed": seed,
+        "params": params,
+        "matches": summaries,
+    }
+    with open(
+        os.path.join(folder, "tournament-summary.json"), "w", encoding="utf-8"
+    ) as f:
         json.dump(summary, f, indent=2)
-    with open(os.path.join(folder, "scores.csv"), "w", newline="", encoding="utf-8") as f:
+    with open(
+        os.path.join(folder, "scores.csv"), "w", newline="", encoding="utf-8"
+    ) as f:
         writer = csv.writer(f)
         writer.writerow(["player", "totalScore", "matches", "timeouts", "errors"])
         writer.writerows(course_tournament.total_scores(names, summaries))

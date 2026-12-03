@@ -3,7 +3,7 @@ name = "migration-game"
 version = "0.1.0"
 description = "Migration game"
 readme = "README.md"
-requires-python = ">=3.13.5"
+requires-python = ">=3.12"
 dependencies = [
     "numpy==2.5.3",
     "scipy==1.18.1",

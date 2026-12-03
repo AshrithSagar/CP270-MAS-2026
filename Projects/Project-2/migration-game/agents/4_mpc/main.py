@@ -16,6 +16,12 @@ Each turn the agent does three things:
            while time is left. Play the first block of the best plan. Next turn, start from
            this plan again (shifted by one turn).
 
+Crowds (CROWD or more players): the early game is a war of attrition that rarely beats keeping
+the money (doing nothing scores 10.9), so the agent plays 0 and only watches (the opponent
+models keep learning) until the last CROWD_LATE turns, then plans a cheap end-game grab.
+Measured on the course tournament schedule: crowd games 79 -> 91 points (8 matches), with far
+less variance; pairs and single games are unchanged.
+
 Safety: action.value always holds the best incentive found so far (a timeout never plays 0),
 plans that let our money drop below RESERVE are penalised (a broke player cannot defend its
 share), and at turn 0, when nothing is known about the opponents, plans are scored against
@@ -56,6 +62,8 @@ GRID = np.array(
 RESERVE = 0.2  # money below this is penalised in planning ...
 RESERVE_PENALTY = 0.5  # ... by this much per turn and unit of money missing
 HYSTERESIS = 0.03  # a new plan must beat last turn's plan by this much
+CROWD = 4  # with this many players or more ...
+CROWD_LATE = 5  # ... play 0 and only watch, except in the last CROWD_LATE turns
 PRIOR = np.array(
     [0.0, 0.0, 0.0, 1.0]
 )  # opponent model before any data: "repeat last incentive"
@@ -317,6 +325,13 @@ def agent(observation, configuration, action=None):
 
     if action is not None:  # safe answer before any search
         action.value = 0.0 if warm is None else float(min(max(warm[0], 0.0), s["cap"]))
+    if len(s["m"]) >= CROWD and N - k > CROWD_LATE:
+        # crowds are a war of attrition that rarely beats keeping the money (0_zero scores
+        # 10.9): stay out, keep learning the opponents, and plan only the end game
+        memory.update(plan=np.zeros(n_blocks), blocks=blocks)
+        if action is not None:
+            action.value = 0.0
+        return 0.0
     if s["cap"] <= 0.0:  # no money: nothing to decide
         memory.update(plan=np.zeros(n_blocks), blocks=blocks)
         return 0.0

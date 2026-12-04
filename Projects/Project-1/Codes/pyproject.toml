@@ -5,23 +5,23 @@ description = "Bounded Rationality"
 readme = "README.md"
 authors = [{ name = "Ashrith Sagar", email = "ashrithy@iisc.ac.in" }]
 requires-python = ">=3.14"
-dependencies = ["numpy>=2.5.4", "rich>=15.0.0"]
+dependencies = ["numpy>=2.5.5", "rich>=15.0.0"]
 
 [build-system]
-requires = ["uv_build>=0.13.7,<0.14.0"]
+requires = ["uv_build>=0.13.12,<0.14.0"]
 build-backend = "uv_build"
 
 [dependency-groups]
-lint = ["ruff>=0.17.3"]
+lint = ["ruff>=0.17.6"]
 test = ["pytest>=9.2.0", "pytest-memray>=1.11.0"]
 typecheck = [
     "basedpyright>=1.40.2",
     "mypy[mypyc]>=2.4.1",
     "pycroscope>=0.5.0",
-    "pyrefly>=1.4.1",
+    "pyrefly>=1.5.2",
     "pyright>=1.1.414",
-    "ty>=0.0.97",
-    "zuban>=0.10.2",
+    "ty>=1.1.0",
+    "zuban>=0.11.1",
 ]
 
 [tool.basedpyright]

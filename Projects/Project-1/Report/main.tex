@@ -34,7 +34,7 @@
 
 \title{Mathematical Models of Bounded Rationality}
 \author{Ashrith Sagar Yedlapalli\\[2pt]\small CP270: Multi-Agent Systems, Control and Learning, IISc}
-\date{November 2026}
+\date{December 2026}
 
 \begin{document}
 \maketitle
@@ -43,8 +43,9 @@
 Classical decision and game theory assume agents who optimise exactly, with free computation and correct beliefs about one another.
 Models of bounded rationality relax these assumptions in a controlled way.
 We survey the main families of such models: satisficing and search, probabilistic choice and quantal response equilibrium (QRE), rational inattention, finite-depth reasoning (level-$k$ and cognitive hierarchy), misspecified beliefs, and limits on memory and computation, together with the learning dynamics that connect them to multi-agent systems.
-We organise them by what they change in the classical optimisation problem, and we show that an entropy-regularised choice problem links logit choice, QRE, rational inattention and the rest points of standard learning rules.
+We write every model as a triple, a feasible set, a cost and a belief operator, each relaxing one assumption behind Nash equilibrium, combined with a fixed-point, recursive or dynamic solution concept, and we show that an entropy-regularised choice problem links logit choice, QRE, rational inattention and the rest points of standard learning rules.
 The experiments locate the fold of the stag-hunt QRE correspondence, compare QRE with cognitive hierarchy in the beauty contest, show how rational inattention differs from logit choice, check that learning dynamics converge to QRE, and measure how much data is needed to tell QRE from cognitive hierarchy.
+They also show that satisficing is optimal under a search cost, that a cost on automaton states removes grim trigger and leaves a single cooperative equilibrium among three-state machines in the repeated prisoner's dilemma, that a learner with a misspecified model converges to a Berk--Nash equilibrium away from the optimum, and that classical fictitious play cycles in Shapley's game.
 \end{abstract}
 
 \tableofcontents
@@ -66,48 +67,80 @@ The second is computational: we implement the central models in one package and 
 \Cref{sec:extensions} lists extensions.
 
 %======================================================================
-\section{What counts as a model of bounded rationality}\label{sec:framework}
+\section{A common formulation}\label{sec:framework}
 %======================================================================
 
-Let $\mathcal D$ be a set of decision rules (maps from information to actions) and $u$ a payoff.
-A classical agent solves
-\begin{equation}\label{eq:classical}
-  \max_{d\in\mathcal D}\ \E[u(d)] .
-\end{equation}
-Following \cite{Rubinstein1998, Lipman1995}, we call a model one of \emph{bounded rationality} when behaviour is the solution of a stated problem that departs from \eqref{eq:classical} in an explicit way.
-Almost every model in the literature does one of three things.
+\paragraph{Primitives.}
+A (Bayesian) normal-form game is $\Gamma=(N,\Omega,p,(A_i)_{i\in N},(u_i)_{i\in N})$: agents $N=\{1,\dots,n\}$, a finite set of states $\Omega$ with prior $p$, finite action sets $A_i$ with $A=\prod_iA_i$, and payoffs $u_i:A\times\Omega\to\R$.
+A single decision problem is the case $n=1$, complete information the case $|\Omega|=1$.
+Agent $i$ chooses a \emph{policy} $\pi_i:\Omega\to\simplex(A_i)$; let $\mathcal P_i$ be the set of all policies and
+\[
+  U_i(\pi_i,\pi_{-i})=\E_{\omega\sim p}\,\E_{a\sim\pi(\omega)}\bigl[u_i(a,\omega)\bigr].
+\]
+A Nash equilibrium is a profile with $\pi^*_i\in\argmax_{\pi_i\in\mathcal P_i}U_i(\pi_i,\pi^*_{-i})$ for every $i$.
+This definition makes three assumptions: every policy in $\mathcal P_i$ is available (A1); choosing and acquiring information costs nothing (A2); and each agent evaluates its policy against the true $\pi_{-i}$ (A3).
+Following \cite{Rubinstein1998, Lipman1995}, we call a model one of \emph{bounded rationality} when behaviour is the solution of a stated problem that relaxes one or more of (A1)--(A3) explicitly.
 
-\begin{definition}[Three ways to bound rationality]\label{def:template}
-\leavevmode
+\begin{definition}[Bounded-rational agent]\label{def:template}
+A bounded-rational agent $i$ is a triple $(\Pi_i,C_i,B_i)$, one ingredient per assumption:
 \begin{enumerate}[label=(\roman*), nosep]
-  \item \emph{Restrict the feasible set}: replace $\mathcal D$ by a smaller set $\mathcal D_k\subset\mathcal D$, for instance strategies implementable by an automaton with at most $k$ states, or rules with $k$ memory states.
-  \item \emph{Charge a cost}: solve $\max_{d}\ \E[u(d)] - C(d)$, where $C$ measures information, attention, precision or computation.
-  \item \emph{Change the solution concept}: in games, replace mutual best response by a noisy response, by a response computed to finite depth, or by a best response to a misspecified model of the world.
+  \item a \emph{feasible set} $\Pi_i\subseteq\mathcal P_i$ (relaxes A1), for instance rules implementable by an automaton with at most $k$ states;
+  \item a \emph{cost} $C_i:\Pi_i\to[0,\infty]$ (relaxes A2), measuring information, attention, precision or computation;
+  \item a \emph{belief operator} $B_i$ (relaxes A3), mapping the situation to the opponent model $\beta_i$ that $i$ optimises against; classically $B_i(\pi)=\pi_{-i}$.
 \end{enumerate}
+Its \emph{response} to a belief $\beta_i$ is $R_i(\beta_i)=\argmax_{\pi_i\in\Pi_i}\,U_i(\pi_i,\beta_i)-C_i(\pi_i)$.
 \end{definition}
+
+Three solution concepts use the same response.
+A \emph{fixed point} is a profile with $\pi^*_i\in R_i(B_i(\pi^*))$ for all $i$.
+A \emph{recursion} computes types in order, $\pi_k\in R(B_k(\pi_0,\dots,\pi_{k-1}))$.
+A \emph{dynamic} forms beliefs from the history, $\pi_i^{t+1}\in R_i(B_i(h^t))$, and studies the long-run behaviour.
+Classical rationality is the triple $(\mathcal P_i,0,\pi\mapsto\pi_{-i})$ with the fixed-point concept.
+If every $\Pi_i$ is nonempty, convex and compact, $U_i-C_i$ is continuous and quasi-concave in $\pi_i$, and $B_i$ is continuous, a fixed point exists by Kakutani's theorem; a strictly convex cost such as negative entropy makes $R_i$ single-valued and Brouwer's theorem suffices.
 
 The definition separates bounded rationality from \emph{irrationality}, meaning a systematic violation of a normative axiom such as transitivity.
 It also separates a model from a description: adding noise or bias to choices without a problem that produces it describes behaviour but does not explain it.
-\Cref{tab:families} classifies the families surveyed next by this definition.
+\Cref{tab:families} classifies the families surveyed next by the ingredient they change, and \cref{tab:triples} gives the triple of the models studied in \cref{sec:experiments}.
+
+\begin{table}[t]
+\centering\footnotesize
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Model & $\Pi_i$ & $C_i$ & $B_i$ & Concept \\
+\midrule
+Nash & all & $0$ & true $\pi_{-i}$ & fixed point \\
+Logit QRE & all & $\tfrac1\lambda\mathrm{KL}(\pi_i\,\|\,\text{uniform})$ & true & fixed point \\
+Rational inattention & all, state-dependent & $\mu\,I(\omega;a)$ & true & optimum ($n=1$) \\
+Level-$k$ / CH & all & $0$ & lower levels & recursion \\
+Quantal CH & all & entropy & lower levels & recursion \\
+Automata & $\le k$-state machines & $\varepsilon\cdot\#\text{states}$ & true & fixed point \\
+Satisficing / search & stopping rules & $c$ per draw & true $F$ & optimum ($n=1$) \\
+Berk--Nash & all & $0$ & best fit in a wrong family & fixed point \\
+Fictitious play & all & $0$ & empirical frequencies & dynamic \\
+Smooth fictitious play & all & entropy & empirical frequencies & dynamic \\
+\bottomrule
+\end{tabular}
+\caption{Models as triples $(\Pi_i,C_i,B_i)$ with a solution concept.}\label{tab:triples}
+\end{table}
 
 \begin{table}[t]
 \centering\small
 \begin{tabularx}{\textwidth}{@{}l c X l@{}}
 \toprule
-Family & Type & Key object & Representative work \\
+Family & Changes & Key object & Representative work \\
 \midrule
-Satisficing and search & (i)/(ii) & stopping threshold, aspiration level & \cite{Simon1955, Radner1975, Weitzman1979} \\
-Probabilistic choice, QRE & (iii) & logit response, fixed point $\sigma=\softmax(\lambda u(\sigma))$ & \cite{McFadden1974, McKelveyPalfrey1995} \\
-Rational inattention & (ii) & cost $\mu\, I(s;a)$ on mutual information & \cite{Sims2003, MatejkaMcKay2015} \\
-Sparse attention & (ii) & $\ell_1$-type attention cost & \cite{Gabaix2014} \\
-Level-$k$, cognitive hierarchy & (iii) & finite-depth iterated best response & \cite{StahlWilson1995, CamererHoChong2004} \\
-Misspecified beliefs & (iii) & best response to a wrong model & \cite{Jehiel2005, EysterRabin2005, EspondaPouzo2016} \\
-Automata, memory & (i) & $k$-state machines, finite memory & \cite{Rubinstein1986, HellmanCover1970, Wilson2014} \\
-Costly computation & (ii) & cost of the algorithm used & \cite{HalpernPass2015, RussellSubramanian1995} \\
-Heuristics, resource rationality & (i)/(ii) & simple rules; optimal use of limited compute & \cite{GigerenzerGoldstein1996, LiederGriffiths2020} \\
+Satisficing and search & $\Pi$, $C$ & stopping threshold, aspiration level & \cite{Simon1955, Radner1975, Weitzman1979} \\
+Probabilistic choice, QRE & $C$ & logit response, fixed point $\sigma=\softmax(\lambda u(\sigma))$ & \cite{McFadden1974, McKelveyPalfrey1995} \\
+Rational inattention & $C$ & cost $\mu\, I(s;a)$ on mutual information & \cite{Sims2003, MatejkaMcKay2015} \\
+Sparse attention & $C$ & $\ell_1$-type attention cost & \cite{Gabaix2014} \\
+Level-$k$, cognitive hierarchy & $B$ & finite-depth iterated best response & \cite{StahlWilson1995, CamererHoChong2004} \\
+Misspecified beliefs & $B$ & best response to a wrong model & \cite{Jehiel2005, EysterRabin2005, EspondaPouzo2016} \\
+Automata, memory & $\Pi$ & $k$-state machines, finite memory & \cite{Rubinstein1986, HellmanCover1970, Wilson2014} \\
+Costly computation & $C$ & cost of the algorithm used & \cite{HalpernPass2015, RussellSubramanian1995} \\
+Heuristics, resource rationality & $\Pi$, $C$ & simple rules; optimal use of limited compute & \cite{GigerenzerGoldstein1996, LiederGriffiths2020} \\
 \bottomrule
 \end{tabularx}
-\caption{Families of models, classified by \cref{def:template}.}\label{tab:families}
+\caption{Families of models, classified by the ingredient of \cref{def:template} they change.}\label{tab:families}
 \end{table}
 
 %======================================================================
@@ -148,7 +181,7 @@ Noisy introspection adds noise that grows with each step of reasoning about othe
 \cite{Crawford2013} survey the evidence.
 Several papers combine or compare these models with QRE \cite{Weizsacker2003, CostaGomesCrawfordIriberri2009, RogersPalfreyCamerer2009, Breitmoser2012, WrightLeytonBrown2017}.
 \cite{Georganas2015} find that an individual's estimated level varies across games, which questions reading levels as fixed types.
-\cite{AlaouiPenta2016} make depth endogenous: a player reasons one step further only when the value of doing so exceeds a cognitive cost, which places level-$k$ inside type (ii) of \cref{def:template}.
+\cite{AlaouiPenta2016} make depth endogenous: a player reasons one step further only when the value of doing so exceeds a cognitive cost, which adds a cost $C_i$ to the belief operator of level-$k$ in \cref{def:template}.
 
 \subsection{Misspecified beliefs}
 Some models keep best response but give agents a wrong model of the world.
@@ -359,6 +392,137 @@ The result is for data generated exactly by one of the models; with real subject
 \caption{Share of simulated data sets in which maximum likelihood selects the true model (beauty contest, $\RecReps$ replications per point).}\label{fig:recovery}
 \end{figure}
 
+\subsection{Search: satisficing is optimal}\label{sec:search}
+
+An agent draws offers $X_1,X_2,\dots$ independently from $F$, pays $c$ per draw, and keeps the draw at which it stops; there is no recall.
+In \cref{def:template}, $\Pi$ is the set of stopping rules, $C$ charges $c$ per draw and $B$ is the true $F$.
+
+\begin{proposition}\label{prop:search}
+Let $r^*$ solve $\E[(X-r^*)^+]=c$. Among satisficing rules ``stop at the first $X_t\ge r$'' the expected net payoff is
+$V(r)=\E[X\mid X\ge r]-c/\Pr(X\ge r)$, it is maximised at $r=r^*$, and $V(r^*)=r^*$.
+\end{proposition}
+\begin{proof}
+The number of draws is geometric with success probability $q=\Pr(X\ge r)$, so the expected cost is $c/q$, and the kept draw has the law of $X$ given $X\ge r$; this gives $V(r)$.
+Since $\E[(X-r)^+]=q\,(\E[X\mid X\ge r]-r)$, we have $V(r)-r=(\E[(X-r)^+]-c)/q$.
+At $r^*$ the numerator vanishes, so $V(r^*)=r^*$.
+For any $r$, by the Bellman equation of the stationary problem the optimal value $V^*$ satisfies $V^*=\E[\max(X,V^*)]-c$, i.e.\ $\E[(X-V^*)^+]=c$, so $V^*=r^*\ge V(r)$ \cite{Weitzman1979}.
+\end{proof}
+
+For $X\sim U[0,1]$, $\E[(X-r)^+]=(1-r)^2/2$, so $r^*=1-\sqrt{2c}$.
+With $c=\SearchCost$, $r^*=\SearchReservation$.
+A draw-by-draw simulation of $\SearchEpisodes$ searches, which does not use the closed form, gives a mean net payoff of $\SearchSimValue$ (standard error $\SearchSimSE$) after $\SearchSimDraws$ draws on average, against the exact value $\SearchValue$ (\cref{fig:search}).
+Simon's aspiration level \cite{Simon1955} is therefore the reservation value of a search problem with a cost: satisficing is the exact optimum once search is costly.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xlabel={aspiration level $r$}, ylabel={expected net payoff}, legend pos=south west]
+  \addplot[blue, thick] table[x=r, y=exact] {data/search_value.dat}; \addlegendentry{exact $V(r)$}
+  \addplot[red, only marks, mark=*, mark size=1.2pt] table[x=r, y=sim] {data/search_value.dat}; \addlegendentry{simulation}
+  \addplot[black, dotted] coordinates {(\SearchReservation, 0.45) (\SearchReservation, 0.82)};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[xmode=log, xlabel={search cost $c$}, ylabel={reservation value $r^*$}, ymin=0, ymax=1]
+  \addplot[blue, thick] table[x=c, y=r] {data/search_reservation.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{Search with $U[0,1]$ offers. Left: value of satisficing rules at $c=\SearchCost$; the dotted line is $r^*$. Right: $r^*$ against $c$.}\label{fig:search}
+\end{figure}
+
+\subsection{Finite automata in the repeated prisoner's dilemma}\label{sec:automata}
+
+The stage game is the prisoner's dilemma with $u(C,C)=3$, $u(D,C)=5$, $u(C,D)=0$, $u(D,D)=1$, repeated infinitely with limit-average payoffs.
+A strategy is a Moore machine: each state has an action, and the next state depends on the opponent's last action.
+Two machines generate a path that is eventually periodic, so payoffs are computed exactly.
+We take $\Pi$ = machines with at most $k$ states and $C=\varepsilon\cdot(\text{number of states})$ with $\varepsilon=\AutStateCost$, which is below every payoff difference, so complexity only breaks ties \cite{Rubinstein1986}.
+We enumerate all machines up to $k$ states, reduce each to its minimal equivalent (partition refinement), and find every pure equilibrium of the resulting finite game.
+
+\begin{proposition}\label{prop:automata}
+If the opponent uses a machine with $n$ states, some machine with at most $n$ states is a best response among all strategies of the repeated game. Hence the pure equilibria of the game restricted to machines with at most $k$ states are exactly the equilibria of the unrestricted machine game in which both machines have at most $k$ states.
+\end{proposition}
+\begin{proof}
+Against a fixed $n$-state machine, the player faces a Markov decision problem whose state is the opponent's machine state and whose transitions depend on the player's own action. A finite MDP with the limit-average criterion has an optimal stationary deterministic policy. The machine whose states copy the opponent's states, which plays this policy and moves as the opponent's machine would after the action it has just played, implements it with $n$ states. With the state cost, the cheapest optimal machine has at most as many states as this one.
+\end{proof}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{$k=2$ (\AutTwoMachines{} machines)} & \multicolumn{2}{c}{$k=3$ (\AutThreeMachines{} machines)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & no cost & state cost & no cost & state cost \\
+\midrule
+pure equilibria & \AutTwoEqFree & \AutTwoEqCostly & \AutThreeEqFree & \AutThreeEqCostly \\
+distinct payoff outcomes & \AutTwoOutcomesFree & \AutTwoOutcomesCostly & \AutThreeOutcomesFree & \AutThreeOutcomesCostly \\
+equilibria with payoffs $(3,3)$ & -- & \AutTwoCoopEqCostly & -- & \AutThreeCoopEqCostly \\
+grim trigger vs itself & \AutTwoGrimFree & \AutTwoGrimCostly & \AutThreeGrimFree & \AutThreeGrimCostly \\
+\bottomrule
+\end{tabular}
+\caption{Equilibria of the repeated prisoner's dilemma between machines with at most $k$ states.}\label{tab:automata}
+\end{table}
+
+\Cref{tab:automata} gives the results.
+Grim trigger against itself is an equilibrium without costs but not with them: its punishment state is never visited on the path, so ALLC, with one state, earns the same $3$ more cheaply; tit-for-tat fails for the same reason.
+With at most two states no equilibrium with state costs gives $(3,3)$; the surviving outcomes are mutual defection and alternation with payoffs $(2.5,2.5)$.
+With three states the state cost cuts the equilibria from \AutThreeEqFree{} to \AutThreeEqCostly{} and the outcomes from \AutThreeOutcomesFree{} to \AutThreeOutcomesCostly; the payoff pairs $(2,2)$, $(1.5,4)$ and $(4,1.5)$ disappear.
+Cooperation survives in exactly one equilibrium, in which both players use the same machine: defect for two periods, then cooperate; any defection by the opponent sends the machine back to the start, and cooperation by the opponent during the first two periods also restarts it.
+Every state is visited on the equilibrium path, as \cite{AbreuRubinstein1988} show must hold whenever complexity is costly: the threat is enforced by a ``handshake'' that is actually played, not by a state that is never reached.
+
+\subsection{Misspecified beliefs and Berk--Nash equilibrium}\label{sec:berknash}
+
+A single agent picks $a\in[0.01,3]$, observes $y=\sqrt a+\epsilon$ with $\epsilon\sim N(0,\BnNoise^2)$, and earns $y-a^2/2$.
+It models outcomes as $y=\theta a+\epsilon$, a family that does not contain the truth.
+Its belief operator is the best fit under its own play: with Gaussian noise the Kullback--Leibler minimiser is the least-squares coefficient, which at a point mass on $a$ is $\theta^*(a)=\sqrt a/a$.
+Its response to $\theta$ is $a=\theta$.
+A Berk--Nash equilibrium \cite{EspondaPouzo2016} is a fixed point $a^*=\theta^*(a^*)$, i.e.\ $a^*=1$, while the true optimum solves $1/(2\sqrt a)=a$, i.e.\ $a=2^{-2/3}\approx0.63$.
+The agent overestimates marginal returns because its linear model equates them with average returns.
+
+The numerical fixed point is $a^*=\BnAction$ against the optimum $\BnOptimum$, and the agent loses $\BnLossPct\%$ of the attainable payoff ($\BnPayoff$ against $\BnOptPayoff$).
+A myopic learner that refits $\theta$ by least squares each period and plays its response settles at the Berk--Nash point (mean action $\BnLearnedLinear$ over the last tenth of $\BnPeriods$ periods), not at the optimum; the same learner with the correctly specified family $y=\theta\sqrt a$ settles at $\BnLearnedCorrect$ (\cref{fig:bn}).
+Learning removes noise in the estimate but not the error in the model.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xmode=log, xlabel={period $t$}, ylabel={action $a_t$}, ymin=0, ymax=1.6, legend pos=north east, width=0.62\textwidth, height=0.36\textwidth]
+  \addplot[red, thick] table[x=t, y=linear] {data/bn_path.dat}; \addlegendentry{linear model}
+  \addplot[blue, thick] table[x=t, y=correct] {data/bn_path.dat}; \addlegendentry{correct family}
+  \addplot[red, dashed, domain=1:5000] {\BnAction}; \addlegendentry{Berk--Nash $a^*$}
+  \addplot[blue, dashed, domain=1:5000] {\BnOptimum}; \addlegendentry{optimum}
+\end{axis}
+\end{tikzpicture}
+\caption{Least-squares learning with a misspecified and a correctly specified model.}\label{fig:bn}
+\end{figure}
+
+\subsection{Fictitious play can cycle}\label{sec:fp}
+
+Fictitious play \cite{Brown1951} is the dynamic of \cref{def:template} with $C=0$ and $B_i(h^t)$ the empirical frequencies of the opponents' past play; smooth fictitious play (\cref{sec:learning}) is the same dynamic with the entropy cost, and our code implements both as one class with different response rules.
+The agent treats its opponents as a stationary random device, which is a misspecified model when they are learning too.
+If the empirical frequencies converge, their limit is a Nash equilibrium.
+In two-player zero-sum games they always converge \cite{Robinson1951}; in Shapley's $3\times3$ game they do not \cite{Shapley1964}.
+
+We run $\FpPeriods$ periods of classical fictitious play from pure initial beliefs.
+In matching pennies, actual play cycles in runs of growing length (there are $\FpMpRuns$ runs), but the beliefs converge to the mixed equilibrium: their distance to $(\tfrac12,\tfrac12)$ is $\FpMpFinal$ at the end.
+In Shapley's game, with row payoffs $I_3$ and column payoffs the cyclic permutation matrix, the unique equilibrium is uniform play, yet the beliefs never approach it: over the second half of the run their distance stays above $\FpShapleyMinLate$.
+Play goes round six of the nine cells in a fixed order, in runs whose lengths grow geometrically, each about $\FpShapleyRatio$ times the previous one (\cref{fig:fp}); the empirical frequencies therefore keep oscillating.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xmode=log, ymode=log, xlabel={period $t$}, ylabel={distance of beliefs to Nash}, legend pos=south west]
+  \addplot[blue, thick] table[x=t, y=mp] {data/fp_distance.dat}; \addlegendentry{matching pennies}
+  \addplot[red, thick] table[x=t, y=shapley] {data/fp_distance.dat}; \addlegendentry{Shapley game}
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[ymode=log, xlabel={run index}, ylabel={run length (Shapley)}]
+  \addplot[red, thick, mark=*, mark size=1.2pt] table[x=k, y=length] {data/fp_runs.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{Classical fictitious play. Left: total-variation distance of the beliefs to the Nash equilibrium. Right: lengths of successive runs of constant play in Shapley's game.}\label{fig:fp}
+\end{figure}
+
 %======================================================================
 \section{Extensions}\label{sec:extensions}
 %======================================================================
@@ -370,7 +534,7 @@ These are open directions suggested; we have not checked each against the most r
   \item \emph{Learning foundations for finite depth.} QRE is the rest point of standard learning rules (\cref{prop:qlearning}); level-$k$ and CH lack comparable foundations. Agents with a bounded look-ahead or opponent-modelling depth \cite{Wen2020} could be analysed for which behaviour they converge to.
   \item \emph{Endogenous effort in multi-agent systems.} Giving agents a budget for computation or information and letting them choose depth \cite{AlaouiPenta2016} or attention \cite{Sims2003} strategically, for example in coordination games, where cheap thinking may help or hurt coordination.
   \item \emph{Other information costs.} Replacing the KL cost of \cref{prop:gibbs} by $\ell_1$ (sparsity), Wasserstein or Tsallis costs changes the response rule; existence, uniqueness and folds of the resulting equilibria are less studied \cite{Fosgerau2020, Gabaix2014}.
-  \item \emph{Bounded memory through learning.} Training finite-state policies in the repeated prisoner's dilemma with a penalty on states, and comparing the outcomes with \cite{Rubinstein1986, Neyman1985}.
+  \item \emph{Bounded memory through learning.} Training finite-state policies in the repeated prisoner's dilemma with a penalty on states, and checking whether learning reaches the equilibria enumerated in \cref{sec:automata}; finitely repeated games \cite{Neyman1985} and machines with more states are the next cases.
   \item \emph{Networks and large populations.} QRE or CH agents on a network or in a mean-field limit \cite{Eich2024}: how heterogeneity in $\lambda$ or $\tau$ affects which equilibrium the population tips into.
   \item \emph{Machine agents as subjects.} Fitting $\lambda$, $\tau$ or a misspecified model to the play of learning or language-model agents in standard games, and testing whether the estimates are stable across games, as \cite{Georganas2015} do for humans.
 \end{enumerate}
@@ -379,10 +543,10 @@ These are open directions suggested; we have not checked each against the most r
 \section{Conclusion}\label{sec:conclusion}
 %======================================================================
 
-Models of bounded rationality change the classical problem in one of three ways: they restrict the feasible decision rules, charge a cost for information or computation, or replace the solution concept.
+Models of bounded rationality change the classical problem through three ingredients: they restrict the feasible decision rules ($\Pi_i$), charge a cost for information, precision or computation ($C_i$), or give agents a belief that differs from the truth ($B_i$); a fixed point, a recursion or a learning dynamic then closes the model.
 An entropy-regularised choice problem links several of them: logit choice, QRE, rational inattention, free-energy decision-making and the rest points of common learning rules.
 Finite-depth reasoning is the other main thread; it rests less on a single optimisation problem and more on experimental evidence.
-Our computations reproduce known properties and add three observations: the stag-hunt QRE correspondence has a single fold at $\lambda^*=\FoldLambda$; rational inattention can switch abruptly between ignoring and choosing an option where logit changes smoothly; and whether QRE and CH can be told apart from aggregate data depends strongly on the game.
+Our computations reproduce known properties and add several observations: the stag-hunt QRE correspondence has a single fold at $\lambda^*=\FoldLambda$; rational inattention can switch abruptly between ignoring and choosing an option where logit changes smoothly; whether QRE and CH can be told apart from aggregate data depends strongly on the game; among machines with at most three states, a state cost leaves exactly one cooperative equilibrium in the repeated prisoner's dilemma, enforced by a handshake that is played on the path; and a misspecified learner settles at a Berk--Nash point that costs it $\BnLossPct\%$ of the attainable payoff.
 
 \bibliographystyle{plain}
 \bibliography{../Literature/survey}

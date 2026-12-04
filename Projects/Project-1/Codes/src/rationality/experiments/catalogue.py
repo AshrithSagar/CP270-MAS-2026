@@ -1,8 +1,6 @@
 """The experiments reported in Report/main.tex."""
 # src/rationality/experiments/catalogue.py
 
-from collections.abc import Callable
-from dataclasses import dataclass
 from math import exp, log
 from typing import override
 
@@ -11,48 +9,44 @@ import numpy as np
 from ..models import (
     BeautyContest,
     BestResponse,
+    Bisection,
     BlahutArimotoSolver,
     BoltzmannQLearning,
     CHChoiceModel,
     CognitiveHierarchy,
+    FictitiousPlay,
     GameLibrary,
     Generator,
+    LeastSquaresLearner,
     LevelK,
+    LinearModel,
     LogitBenchmark,
     LogitQRESolver,
     LogitResponse,
+    MachineGame,
+    MachineLibrary,
+    MachinePayoffTable,
+    MachineSpace,
+    MisspecifiedDecisionProblem,
     ModelRecoveryStudy,
     ParameterRange,
     PoissonLevels,
-    QRECorrespondenceTracer,
+    PowerReturns,
     QREChoiceModel,
+    QRECorrespondenceTracer,
     RationalInattentionProblem,
+    RepeatedGame,
+    SatisficingRule,
+    ScaledPowerModel,
+    SearchProblem,
+    SearchSimulator,
     Simplex,
     SmoothFictitiousPlay,
     TabulatedChoiceModel,
+    UniformOffers,
 )
 from ..models.simplex import Vector
 from .framework import DataTable, Experiment, ExperimentResult, Fact
-
-
-@dataclass(frozen=True)
-class Bisection:
-    """Root of a monotone scalar function on [low, high]."""
-
-    iterations: int = 200
-
-    def root(self, fn: Callable[[float], float], low: float, high: float) -> float:
-        f_low = fn(low)
-        if f_low * fn(high) > 0.0:
-            raise ValueError("Bisection needs a sign change on the interval.")
-        for _ in range(self.iterations):
-            mid = 0.5 * (low + high)
-            f_mid = fn(mid)
-            if f_low * f_mid <= 0.0:
-                high = mid
-            else:
-                low, f_low = mid, f_mid
-        return 0.5 * (low + high)
 
 
 class StagHuntCorrespondence(Experiment):
@@ -352,6 +346,226 @@ class ModelRecovery(Experiment):
         )
 
 
+class SatisficingSearch(Experiment):
+    """Costly search with uniform offers: the optimal rule is satisficing at r* = 1 − √(2c)."""
+
+    def __init__(
+        self, cost: float = 0.02, episodes: int = 20_000, seed: int = 20261204
+    ) -> None:
+        self.cost, self.episodes, self.seed = cost, episodes, seed
+
+    @property
+    @override
+    def title(self) -> str:
+        return "Search: satisficing is optimal under a search cost"
+
+    @override
+    def run(self) -> ExperimentResult:
+        problem = SearchProblem(UniformOffers(), self.cost)
+        simulator = SearchSimulator(problem)
+        rng = np.random.default_rng(self.seed)
+        rows = []
+        for r in np.linspace(0.0, 0.96, 25):
+            rule = SatisficingRule(float(r))
+            outcome = simulator.run(rule, self.episodes, rng)
+            rows.append((float(r), problem.value(rule), outcome.mean_payoff))
+        costs = np.geomspace(1e-3, 0.4, 40)
+        reservation = tuple(
+            (float(c), SearchProblem(UniformOffers(), float(c)).reservation_value())
+            for c in costs
+        )
+        optimal = problem.optimal_rule()
+        check = simulator.run(optimal, 10 * self.episodes, rng)
+        return ExperimentResult(
+            tables=[
+                DataTable("search_value", ("r", "exact", "sim"), tuple(rows)),
+                DataTable("search_reservation", ("c", "r"), reservation),
+            ],
+            facts=[
+                Fact("SearchCost", self.cost, 2),
+                Fact("SearchReservation", optimal.aspiration, 3),
+                Fact("SearchValue", problem.value(optimal), 3),
+                Fact("SearchSimValue", check.mean_payoff, 4),
+                Fact("SearchSimSE", check.standard_error, 4),
+                Fact("SearchSimDraws", check.mean_draws, 2),
+                Fact("SearchEpisodes", 10 * self.episodes),
+            ],
+        )
+
+
+class AutomataPrisonersDilemma(Experiment):
+    """Equilibria of the repeated prisoner's dilemma among machines with ≤ k states, with and without state costs."""
+
+    def __init__(
+        self, max_states: tuple[int, ...] = (2, 3), state_cost: float = 1e-3
+    ) -> None:
+        self.max_states, self.state_cost = max_states, state_cost
+
+    @property
+    @override
+    def title(self) -> str:
+        return "Automata: complexity costs in the repeated prisoner's dilemma"
+
+    @override
+    def run(self) -> ExperimentResult:
+        stage = GameLibrary.prisoners_dilemma()
+        repeated = RepeatedGame(stage)
+        grim, tft = MachineLibrary.grim_trigger(), MachineLibrary.tit_for_tat()
+        facts: list[Fact] = []
+        tables: list[DataTable] = []
+        for k in self.max_states:
+            space = MachineSpace(k)
+            table = MachinePayoffTable(repeated, space)
+            free = MachineGame(table, 0.0)
+            costly = MachineGame(table, self.state_cost)
+            if not costly.is_lexicographic:
+                raise ValueError("State cost is not small enough to only break ties.")
+            eq_free, eq_costly = free.pure_equilibria(), costly.pure_equilibria()
+            outcomes: dict[tuple[float, float], int] = {}
+            for e in eq_costly:
+                outcomes[e.payoffs] = outcomes.get(e.payoffs, 0) + 1
+            free_outcomes = {e.payoffs for e in eq_free}
+            word = {2: "Two", 3: "Three", 4: "Four"}[k]
+            cooperative = outcomes.get((3.0, 3.0), 0)
+            facts += [
+                Fact(f"Aut{word}Machines", len(space.machines)),
+                Fact(f"Aut{word}EqFree", len(eq_free)),
+                Fact(f"Aut{word}EqCostly", len(eq_costly)),
+                Fact(f"Aut{word}OutcomesFree", len(free_outcomes)),
+                Fact(f"Aut{word}OutcomesCostly", len(outcomes)),
+                Fact(f"Aut{word}CoopEqCostly", cooperative),
+                Fact(
+                    f"Aut{word}GrimFree",
+                    "yes" if free.is_equilibrium(grim, grim) else "no",
+                ),
+                Fact(
+                    f"Aut{word}GrimCostly",
+                    "yes" if costly.is_equilibrium(grim, grim) else "no",
+                ),
+                Fact(
+                    f"Aut{word}TftCostly",
+                    "yes" if costly.is_equilibrium(tft, tft) else "no",
+                ),
+            ]
+            tables.append(
+                DataTable(
+                    f"automata_outcomes_k{k}",
+                    ("u1", "u2", "free", "costly"),
+                    tuple(
+                        (u1, u2, 1.0, float(outcomes.get((u1, u2), 0)))
+                        for u1, u2 in sorted(free_outcomes)
+                    ),
+                )
+            )
+        facts.append(Fact.scientific("AutStateCost", self.state_cost, 0))
+        return ExperimentResult(tables=tables, facts=facts)
+
+
+class MisspecifiedLearning(Experiment):
+    """A least-squares learner with a linear model of concave returns converges to Berk–Nash, not the optimum."""
+
+    def __init__(self, periods: int = 5000, seed: int = 20261205) -> None:
+        self.periods, self.seed = periods, seed
+
+    @property
+    @override
+    def title(self) -> str:
+        return "Misspecified beliefs: learning converges to Berk–Nash"
+
+    @override
+    def run(self) -> ExperimentResult:
+        law = PowerReturns(exponent=0.5, noise_sd=0.3)
+        wrong = MisspecifiedDecisionProblem(law, LinearModel())
+        right = MisspecifiedDecisionProblem(law, ScaledPowerModel(0.5))
+        paths = [
+            LeastSquaresLearner(problem).run(
+                self.periods, np.random.default_rng(self.seed)
+            )
+            for problem in (wrong, right)
+        ]
+        sample = np.unique(np.geomspace(1, self.periods, 80).astype(int)) - 1
+        rows = tuple(
+            (float(t + 1), paths[0].actions[t], paths[1].actions[t]) for t in sample
+        )
+        berk_nash, optimum = wrong.berk_nash(), wrong.true_optimum()
+        loss = 1.0 - wrong.true_payoff(berk_nash) / wrong.true_payoff(optimum)
+        tail = self.periods // 10
+        return ExperimentResult(
+            tables=[DataTable("bn_path", ("t", "linear", "correct"), rows)],
+            facts=[
+                Fact("BnExponent", law.exponent, 1),
+                Fact("BnNoise", law.noise_sd, 1),
+                Fact("BnPeriods", self.periods),
+                Fact("BnAction", berk_nash, 3),
+                Fact("BnOptimum", optimum, 3),
+                Fact("BnCorrectEquilibrium", right.berk_nash(), 3),
+                Fact("BnPayoff", wrong.true_payoff(berk_nash), 3),
+                Fact("BnOptPayoff", wrong.true_payoff(optimum), 3),
+                Fact("BnLossPct", 100.0 * loss, 1),
+                Fact("BnLearnedLinear", float(np.mean(paths[0].actions[-tail:])), 3),
+                Fact("BnLearnedCorrect", float(np.mean(paths[1].actions[-tail:])), 3),
+            ],
+        )
+
+
+class FictitiousPlayCycles(Experiment):
+    """Classical fictitious play: beliefs converge in matching pennies, cycle forever in Shapley's game."""
+
+    def __init__(self, periods: int = 200_000) -> None:
+        self.periods = periods
+
+    @property
+    @override
+    def title(self) -> str:
+        return "Fictitious play: convergence and Shapley cycles"
+
+    @override
+    def run(self) -> ExperimentResult:
+        pennies, shapley = GameLibrary.matching_pennies(), GameLibrary.shapley()
+        runs = {
+            "mp": (pennies, (Simplex.vertex(2, 0), Simplex.vertex(2, 0))),
+            "shapley": (shapley, (Simplex.vertex(3, 0), Simplex.vertex(3, 1))),
+        }
+        trajectories = {
+            key: FictitiousPlay(game, BestResponse()).run(self.periods, initial)
+            for key, (game, initial) in runs.items()
+        }
+        distances = {
+            key: trajectories[key].distances_to(
+                tuple(Simplex.uniform(n) for n in game.action_counts)
+            )
+            for key, (game, _) in runs.items()
+        }
+        sample = np.unique(np.geomspace(1, self.periods, 120).astype(int)) - 1
+        rows = tuple(
+            (float(t + 1), distances["mp"][t], distances["shapley"][t]) for t in sample
+        )
+        shapley_runs = trajectories["shapley"].run_lengths()
+        pennies_runs = trajectories["mp"].run_lengths()
+        complete = shapley_runs[1:-1]  # first and last runs are cut by the time window
+        ratios = np.array(complete[1:]) / np.array(complete[:-1])
+        late = distances["shapley"][self.periods // 2 :]
+        return ExperimentResult(
+            tables=[
+                DataTable("fp_distance", ("t", "mp", "shapley"), rows),
+                DataTable(
+                    "fp_runs",
+                    ("k", "length"),
+                    tuple((float(i + 1), float(n)) for i, n in enumerate(complete)),
+                ),
+            ],
+            facts=[
+                Fact("FpPeriods", self.periods),
+                Fact.scientific("FpMpFinal", distances["mp"][-1], 1),
+                Fact("FpMpRuns", len(pennies_runs)),
+                Fact("FpShapleyMinLate", float(min(late)), 2),
+                Fact("FpShapleyFinal", distances["shapley"][-1], 2),
+                Fact("FpShapleyRuns", len(shapley_runs)),
+                Fact("FpShapleyRatio", float(np.exp(np.log(ratios[-10:]).mean())), 2),
+            ],
+        )
+
+
 class Catalogue:
     @staticmethod
     def all() -> list[Experiment]:
@@ -361,4 +575,8 @@ class Catalogue:
             InattentionVersusLogit(),
             LearningToQRE(),
             ModelRecovery(),
+            SatisficingSearch(),
+            AutomataPrisonersDilemma(),
+            MisspecifiedLearning(),
+            FictitiousPlayCycles(),
         ]

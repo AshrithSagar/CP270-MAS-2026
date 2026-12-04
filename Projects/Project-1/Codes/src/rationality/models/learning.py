@@ -3,7 +3,9 @@
 Both dynamics are the deterministic (expected-motion) versions, so a run is reproducible
 and its rest points can be compared exactly with the QRE solver.
 
-* Smooth fictitious play (Fudenberg and Levine 1998; Hofbauer and Sandholm 2002):
+* Fictitious play with a general response rule: classical (best response; Brown 1951),
+  whose rest points are Nash equilibria and which can cycle (Shapley 1964), or
+* smooth fictitious play (Fudenberg and Levine 1998; Hofbauer and Sandholm 2002):
   each population keeps the running average of play and logit-responds to the others' averages.
 * Boltzmann Q-learning, expected form (Sato and Crutchfield 2003; Leonardos and Piliouras 2022):
   Q_p ← Q_p + α (u_p(σ) − Q_p),  σ_p = softmax(β Q_p).
@@ -13,18 +15,22 @@ and its rest points can be compared exactly with the QRE solver.
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
+from itertools import groupby
 from typing import override
 
 import numpy as np
 
 from .games import Game
-from .responses import LogitResponse
+from .responses import LogitResponse, ResponseRule
 from .simplex import Profile, ProfileOps, Simplex, Vector
 
 
 @dataclass
 class Trajectory:
     profiles: list[Profile] = field(default_factory=list)
+    """State of the dynamic after each period (beliefs for fictitious play, policies for Q-learning)."""
+    played: list[Profile] = field(default_factory=list)
+    """Mixed strategy actually played in each period."""
 
     @property
     def final(self) -> Profile:
@@ -32,6 +38,11 @@ class Trajectory:
 
     def distances_to(self, target: Profile) -> list[float]:
         return [ProfileOps.distance(p, target) for p in self.profiles]
+
+    def run_lengths(self) -> list[int]:
+        """Lengths of maximal runs during which every population plays the same most-likely action."""
+        modes = (tuple(int(np.argmax(s)) for s in p) for p in self.played)
+        return [sum(1 for _ in run) for _, run in groupby(modes)]
 
 
 class LearningDynamic(ABC):
@@ -47,6 +58,11 @@ class LearningDynamic(ABC):
 
     @property
     @abstractmethod
+    def last_played(self) -> Profile:
+        """Mixed strategy profile played in the most recent period."""
+
+    @property
+    @abstractmethod
     def label(self) -> str: ...
 
     def run(self, steps: int, initial: Profile | None = None) -> Trajectory:
@@ -54,31 +70,56 @@ class LearningDynamic(ABC):
         trajectory = Trajectory()
         for t in range(steps):
             trajectory.profiles.append(self.step(t))
+            trajectory.played.append(self.last_played)
         return trajectory
 
 
-class SmoothFictitiousPlay(LearningDynamic):
-    def __init__(self, game: Game, precision: float) -> None:
+class FictitiousPlay(LearningDynamic):
+    """Belief operator = empirical frequencies of past play; cost enters through the response rule.
+
+    With `BestResponse` this is classical fictitious play (Brown 1951); with `LogitResponse`
+    it is smooth fictitious play. Beliefs are the running average of the strategies played.
+    """
+
+    def __init__(self, game: Game, response: ResponseRule) -> None:
         super().__init__(game)
-        self.response = LogitResponse(precision)
+        self.response = response
         self._beliefs: Profile = ()
+        self._played: Profile = ()
 
     @override
     def reset(self, initial: Profile) -> None:
         self._beliefs = tuple(s.copy() for s in initial)
+        self._played = ()
 
     @override
     def step(self, t: int) -> Profile:
         payoffs = self.game.payoff_vectors(self._beliefs)
-        played = tuple(self.response.respond(u) for u in payoffs)
+        self._played = tuple(self.response.respond(u) for u in payoffs)
         weight = 1.0 / (t + 2.0)
-        self._beliefs = ProfileOps.mix(self._beliefs, played, weight)
+        self._beliefs = ProfileOps.mix(self._beliefs, self._played, weight)
         return self._beliefs
 
     @property
     @override
+    def last_played(self) -> Profile:
+        return self._played
+
+    @property
+    @override
     def label(self) -> str:
-        return f"smooth fictitious play (λ={self.response.precision:g})"
+        return f"fictitious play [{self.response.label}]"
+
+
+class SmoothFictitiousPlay(FictitiousPlay):
+    def __init__(self, game: Game, precision: float) -> None:
+        super().__init__(game, LogitResponse(precision))
+        self.precision = precision
+
+    @property
+    @override
+    def label(self) -> str:
+        return f"smooth fictitious play (λ={self.precision:g})"
 
 
 class BoltzmannQLearning(LearningDynamic):
@@ -89,6 +130,7 @@ class BoltzmannQLearning(LearningDynamic):
         self.beta = temperature_inverse
         self.alpha = learning_rate
         self._q: tuple[Vector, ...] = ()
+        self._played: Profile = ()
 
     @override
     def reset(self, initial: Profile) -> None:
@@ -104,11 +146,17 @@ class BoltzmannQLearning(LearningDynamic):
     @override
     def step(self, t: int) -> Profile:
         profile = self.policy()
+        self._played = profile
         payoffs = self.game.payoff_vectors(profile)
         self._q = tuple(
             q + self.alpha * (u - q) for q, u in zip(self._q, payoffs, strict=True)
         )
         return self.policy()
+
+    @property
+    @override
+    def last_played(self) -> Profile:
+        return self._played
 
     @property
     @override

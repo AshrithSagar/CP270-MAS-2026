@@ -199,3 +199,10 @@ class GameLibrary:
         return BimatrixGame.symmetric(
             np.array([[3.0, 0.0], [5.0, 1.0]]), label="prisoner's dilemma"
         )
+
+    @staticmethod
+    def shapley() -> BimatrixGame:
+        """Shapley's (1964) 3×3 game: unique Nash equilibrium (uniform, uniform), fictitious play cycles."""
+        row = np.array([[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]])
+        col = np.array([[0.0, 1.0, 0.0], [0.0, 0.0, 1.0], [1.0, 0.0, 0.0]])
+        return BimatrixGame(row=row, col=col, label="Shapley game")

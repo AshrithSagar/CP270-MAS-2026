@@ -7,11 +7,25 @@ Layers (each depends only on those above it):
     hierarchy    level-k and cognitive hierarchy (any response rule)
     qre          logit QRE: solver, path following, folds
     inattention  rational inattention (Blahut–Arimoto)
-    learning     learning dynamics with QRE rest points
+    learning     fictitious play (classical, smooth) and Q-learning
     estimation   maximum likelihood and model recovery
+    search       costly sequential search and satisficing
+    automata     repeated games between finite automata with state costs
+    misspecification  misspecified models and Berk–Nash equilibrium
+    numerics     bisection, golden section
 """
 # src/rationality/models/__init__.py
 
+from .automata import (
+    MachineEquilibrium,
+    MachineGame,
+    MachineLibrary,
+    MachinePayoffTable,
+    MachineSpace,
+    MooreMachine,
+    PlayPath,
+    RepeatedGame,
+)
 from .estimation import (
     CHChoiceModel,
     ChoiceData,
@@ -33,15 +47,39 @@ from .games import (
 )
 from .hierarchy import CognitiveHierarchy, ExplicitLevels, LevelK, PoissonLevels
 from .inattention import BlahutArimotoSolver, LogitBenchmark, RationalInattentionProblem
-from .learning import BoltzmannQLearning, LearningDynamic, SmoothFictitiousPlay
+from .learning import (
+    BoltzmannQLearning,
+    FictitiousPlay,
+    LearningDynamic,
+    SmoothFictitiousPlay,
+)
+from .misspecification import (
+    LeastSquaresLearner,
+    LinearInParameterFamily,
+    LinearModel,
+    MisspecifiedDecisionProblem,
+    OutcomeLaw,
+    PowerReturns,
+    ScaledPowerModel,
+)
+from .numerics import Bisection, GoldenSection
 from .qre import LogitQRESolver, QRECorrespondenceTracer, QREPathFollower
 from .responses import BestResponse, LogitResponse, ResponseRule
+from .search import (
+    OfferDistribution,
+    SatisficingRule,
+    SearchProblem,
+    SearchSimulator,
+    StoppingRule,
+    UniformOffers,
+)
 from .simplex import ProfileOps, Simplex
 
 __all__ = [
     "BeautyContest",
     "BestResponse",
     "BimatrixGame",
+    "Bisection",
     "BlahutArimotoSolver",
     "BoltzmannQLearning",
     "CHChoiceModel",
@@ -49,27 +87,50 @@ __all__ = [
     "ChoiceModel",
     "CognitiveHierarchy",
     "ExplicitLevels",
+    "FictitiousPlay",
     "Game",
     "GameLibrary",
     "Generator",
+    "GoldenSection",
     "LearningDynamic",
+    "LeastSquaresLearner",
     "LevelK",
+    "LinearInParameterFamily",
+    "LinearModel",
     "LogitBenchmark",
     "LogitQRESolver",
     "LogitResponse",
+    "MachineEquilibrium",
+    "MachineGame",
+    "MachineLibrary",
+    "MachinePayoffTable",
+    "MachineSpace",
     "MatrixPopulationGame",
     "MaximumLikelihoodEstimator",
+    "MisspecifiedDecisionProblem",
     "ModelRecoveryStudy",
+    "MooreMachine",
+    "OfferDistribution",
+    "OutcomeLaw",
     "ParameterRange",
+    "PlayPath",
     "PoissonLevels",
+    "PowerReturns",
     "ProfileOps",
-    "QRECorrespondenceTracer",
     "QREChoiceModel",
+    "QRECorrespondenceTracer",
     "QREPathFollower",
     "RationalInattentionProblem",
+    "RepeatedGame",
     "ResponseRule",
+    "SatisficingRule",
+    "ScaledPowerModel",
+    "SearchProblem",
+    "SearchSimulator",
     "Simplex",
     "SmoothFictitiousPlay",
+    "StoppingRule",
     "SymmetricGame",
     "TabulatedChoiceModel",
+    "UniformOffers",
 ]

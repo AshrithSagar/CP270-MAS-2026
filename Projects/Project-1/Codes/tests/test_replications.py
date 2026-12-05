@@ -340,3 +340,20 @@ class TestCorrelatedQRE:
             other = rng.dirichlet(np.ones(4)).reshape(2, 2)
             if cqre.violation(other) <= 0.2:
                 assert -(other * np.log(other)).sum() <= entropy + 1e-8
+
+
+class TestSamplingAgents:
+    def test_small_samples_lose_cooperation_large_samples_keep_it(self) -> None:
+        import numpy as np
+
+        from rationality.replications.sampling_logit import (
+            LinearPopulationGame,
+            SamplingAgents,
+        )
+
+        game = LinearPopulationGame(np.array([[4.0, 0.0], [3.0, 3.0]]))
+        start = np.array([0.95, 0.05])
+        four = SamplingAgents(game, 4, 0.1, agents=1000).path(start, 150)[-1, 0]
+        ten = SamplingAgents(game, 10, 0.1, agents=1000).path(start, 150)[-1, 0]
+        assert four < 0.05
+        assert ten > 0.9

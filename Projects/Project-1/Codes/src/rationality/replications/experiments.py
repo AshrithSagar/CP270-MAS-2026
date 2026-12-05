@@ -43,6 +43,7 @@ from .sampling_logit import (
     DeltaApproximation,
     LinearPopulationGame,
     LogitRule,
+    SamplingAgents,
     SamplingBestResponse,
     SamplingLogitRule,
     TwoActionFixedPoints,
@@ -627,6 +628,95 @@ class SamplingStagHunt(Experiment):
 
 
 # ---------------------------------------------------------------------------------------------
+class SamplingStagHuntAgents(Experiment):
+    """Proposition 5 in the stag hunt, checked on the response curve and with simulated agents."""
+
+    STAG: ClassVar[np.ndarray] = np.array([[4.0, 0.0], [3.0, 3.0]])
+
+    def __init__(self, precision: float = 10.0, periods: int = 300) -> None:
+        self.precision = precision
+        self.periods = periods
+        self.game = LinearPopulationGame(self.STAG)
+
+    @property
+    @override
+    def title(self) -> str:
+        return "SLE stag hunt: Proposition 5 and agent simulation"
+
+    def _rule(self, k: int) -> SamplingLogitRule:
+        return SamplingLogitRule(self.game, k, 1.0 / self.precision)
+
+    def _uniqueness(
+        self, finder: TwoActionFixedPoints
+    ) -> list[tuple[float, float, float]]:
+        """For k = 1..8: theory says unique iff 3 >= k - 1; count SLE over a precision grid.
+
+        The grid stops at λ = 20: beyond that, logit probabilities round to exactly 0 or 1 in
+        floating point and spurious roots appear at the pure states, which are never SLE.
+        """
+        rows = []
+        for k in range(1, 9):
+            most = max(
+                len(finder.find(SamplingLogitRule(self.game, k, 1.0 / lam)))
+                for lam in np.linspace(0.5, 20.0, 79)
+            )
+            rows.append((float(k), float(3.0 >= k - 1), float(most)))
+        return rows
+
+    @override
+    def run(self) -> ExperimentResult:
+        finder = TwoActionFixedPoints(2001)
+        grid = np.linspace(0.0, 1.0, 201)
+        sizes = (2, 3, 4, 5, 10)
+        response = tuple(
+            (
+                float(x),
+                *(float(self._rule(k)(np.array([x, 1.0 - x]))[0]) for k in sizes),
+            )
+            for x in grid
+        )
+        runs = {
+            "kfour": (4, 0.95),
+            "kfive": (5, 0.95),
+            "kfivelow": (5, 0.90),
+            "kten": (10, 0.95),
+        }
+        paths = {
+            name: SamplingAgents(self.game, k, 1.0 / self.precision).path(
+                np.array([start, 1.0 - start]), self.periods, seed=1
+            )[:, 0]
+            for name, (k, start) in runs.items()
+        }
+        path_rows = tuple(
+            (float(t), *(float(paths[name][t]) for name in runs))
+            for t in range(self.periods + 1)
+        )
+        uniqueness = self._uniqueness(finder)
+        agrees = all((u == 1.0) == (m == 1.0) for _, u, m in uniqueness)
+        middle = sorted(finder.find(self._rule(5)))[1]
+        return ExperimentResult(
+            tables=[
+                DataTable(
+                    "sle_stag_response", ("x", *(f"k{k}" for k in sizes)), response
+                ),
+                DataTable("sle_stag_agents", ("t", *runs), path_rows),
+                DataTable(
+                    "sle_stag_unique", ("k", "theory", "count"), tuple(uniqueness)
+                ),
+            ],
+            facts=[
+                Fact("SleAgentPrecision", self.precision, 0),
+                Fact("SleAgentMiddleFive", middle, 3),
+                Fact("SleAgentEndFour", float(paths["kfour"][-50:].mean()), 2),
+                Fact("SleAgentEndFive", float(paths["kfive"][-50:].mean()), 2),
+                Fact("SleAgentEndFiveLow", float(paths["kfivelow"][-50:].mean()), 2),
+                Fact("SleAgentEndTen", float(paths["kten"][-50:].mean()), 2),
+                Fact("SlePropFiveAgrees", "yes" if agrees else "no"),
+            ],
+        )
+
+
+# ---------------------------------------------------------------------------------------------
 class RobustInattentionReplication(Experiment):
     """Hansen, Miao and Xing (2025): Section 5 figures, plus robustness in our safe-option problem."""
 
@@ -908,6 +998,7 @@ class ReplicationCatalogue:
             SatisficingReplication(),
             SamplingLogitReplication(),
             SamplingStagHunt(),
+            SamplingStagHuntAgents(),
             RobustInattentionReplication(),
             CorrelatedQREReplication(),
         ]

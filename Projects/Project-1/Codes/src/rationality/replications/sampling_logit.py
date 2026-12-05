@@ -188,3 +188,55 @@ class CoordinationGame:
     def unique_for_all_noise(sample_size: int, s: float = 2.0, t: float = 1.0) -> bool:
         """Proposition 5: a unique, globally stable SLE for every η iff s ≥ (k − 1) t."""
         return s >= (sample_size - 1) * t
+
+
+@dataclass(frozen=True)
+class SamplingAgents:
+    """Finite-population simulation of sampling logit revision.
+
+    `agents` agents hold actions. Each period a random fraction `revision` of them revise:
+    a reviser samples k members of the current population (with replacement), estimates
+    the state from the sample, and chooses by logit with noise η. As the population grows,
+    the share of each action follows the mean dynamic ẋ = L^{k,η}(x) − x, so the long-run
+    shares sit near the SLE that the starting point is attracted to.
+    """
+
+    game: LinearPopulationGame
+    sample_size: int
+    noise: float
+    agents: int = 2000
+    revision: float = 0.1
+
+    def _logit(self, payoffs: Matrix) -> Matrix:
+        scaled = payoffs / self.noise
+        scaled -= scaled.max(axis=1, keepdims=True)
+        weights = np.exp(scaled)
+        return weights / weights.sum(axis=1, keepdims=True)
+
+    def step(self, actions: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+        n = self.game.payoffs.shape[0]
+        revisers = np.flatnonzero(rng.random(actions.size) < self.revision)
+        if revisers.size == 0:
+            return actions
+        sampled = actions[
+            rng.integers(0, actions.size, size=(revisers.size, self.sample_size))
+        ]
+        estimates = np.stack([(sampled == a).mean(axis=1) for a in range(n)], axis=1)
+        probabilities = self._logit(estimates @ self.game.payoffs.T)
+        cumulative = probabilities.cumsum(axis=1)
+        draws = rng.random((revisers.size, 1))
+        updated = actions.copy()
+        updated[revisers] = (draws > cumulative).sum(axis=1)
+        return updated
+
+    def path(self, start: Vector, periods: int, seed: int = 0) -> Matrix:
+        """Shares of each action over time, starting from the state `start`."""
+        rng = np.random.default_rng(seed)
+        n = self.game.payoffs.shape[0]
+        actions = rng.choice(n, size=self.agents, p=start)
+        shares = np.empty((periods + 1, n))
+        for t in range(periods + 1):
+            shares[t] = np.bincount(actions, minlength=n) / self.agents
+            if t < periods:
+                actions = self.step(actions, rng)
+        return shares

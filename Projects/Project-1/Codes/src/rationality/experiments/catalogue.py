@@ -328,6 +328,7 @@ class HierarchyAcrossTau(Experiment):
     def run(self) -> ExperimentResult:
         facts: list[Fact] = []
         distribution_columns: list[Vector] = []
+        level_k_columns: list[Vector] = []
         win_columns: list[Vector] = []
         level_rows = []
         for tau, tag in self.TAUS:
@@ -339,6 +340,7 @@ class HierarchyAcrossTau(Experiment):
                 level_rows.append((tau, float(level), float(a), float(b)))
             aggregate = ch.aggregate()
             distribution_columns.append(aggregate)
+            level_k_columns.append(lk.aggregate())
             ch_stats = SessionSimulator(
                 BeautyContestSession(ch, self.players), self.sessions
             ).run()
@@ -367,7 +369,11 @@ class HierarchyAcrossTau(Experiment):
                 Fact(f"Tau{tag}LkBest", int(np.argmax(lk_rate[1:]) + 1)),
             ]
         distribution = tuple(
-            (float(x), *(float(c[i]) for c in distribution_columns))
+            (
+                float(x),
+                *(float(c[i]) for c in distribution_columns),
+                *(float(c[i]) for c in level_k_columns),
+            )
             for i, x in enumerate(self.game.grid)
         )
         wins = tuple(
@@ -379,7 +385,9 @@ class HierarchyAcrossTau(Experiment):
                 DataTable(
                     "tau_levels", ("tau", "level", "ch", "lk"), tuple(level_rows)
                 ),
-                DataTable("tau_dist", ("x", "a", "b", "c"), distribution),
+                DataTable(
+                    "tau_dist", ("x", "a", "b", "c", "la", "lb", "lc"), distribution
+                ),
                 DataTable(
                     "tau_wins",
                     ("level", "cha", "lka", "chb", "lkb", "chc", "lkc"),

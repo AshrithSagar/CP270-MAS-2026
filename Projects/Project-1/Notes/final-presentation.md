@@ -1,6 +1,6 @@
 # Final presentation: detailed explanation
 
-Companion to `Presentation/main.tex` (17 slides + 1 appendix). One section per slide, with what each graph shows and how it was computed.
+Companion to `Presentation/main.tex`: 15 main slides and 2 appendix slides. One section per slide, with what each graph shows and how it was computed.
 
 ---
 
@@ -9,7 +9,7 @@ Companion to `Presentation/main.tex` (17 slides + 1 appendix). One section per s
 **Noise.**
 
 - **QRE** (McKelvey–Palfrey 1995): payoffs are seen with noise, û_i(a) = u_i(a, σ₋ᵢ) + ε_ia, and the player picks the highest noisy payoff. A QRE is a profile that reproduces itself.
-- **Logit QRE** is the case of i.i.d. Gumbel noise with scale 1/λ, which gives σ_i(a) ∝ exp(λ u_i). λ = 0 is uniform play; λ → ∞ is Nash.
+- **Logit QRE**: ε is i.i.d. Gumbel with scale 1/λ, which gives σ_i(a) ∝ exp(λ u_i). λ = 0 is uniform play; λ → ∞ is Nash.
 
 **Depth.**
 
@@ -18,290 +18,220 @@ Companion to `Presentation/main.tex` (17 slides + 1 appendix). One section per s
 
 ## Slide 3: two test games
 
-- **Stag hunt** (Skyrms 2004): stag pays 4 if the partner plays stag, 0 otherwise; hare pays 3. Stag is better iff P(partner plays stag) > ¾. Nash: all stag, all hare, mix ¾.
-- **⅔-beauty contest** (Nagel 1995): pick 0..100; the winner is closest to ⅔ of the average. Nash is 0. Each step of reasoning multiplies by ⅔.
-
-Population view (used for SLE): a large population is matched at random, x = share playing stag, u(stag) = 4x, u(hare) = 3.
+- **Stag hunt** (Skyrms 2004): stag pays 4 if the partner hunts stag, 0 otherwise; hare pays 3. Stag is better iff P(partner hunts stag) > ¾. Nash: all stag, all hare, mix ¾.
+- **⅔-beauty contest** (Keynes 1936 for the idea; Nagel 1995 for the experiments): pick 0..100; the winner is closest to ⅔ of the average. Nash is 0. Each step of reasoning multiplies by ⅔.
 
 ## Slide 4: logit QRE in the stag hunt
 
-**What is computed.** The symmetric logit QRE solves
+Symmetric logit QRE (everyone plays stag with probability p) solve p = 1/(1 + e^{−λ(4p−3)}). For each λ, a path follower finds every solution.
 
-    p = 1 / (1 + exp(−λ (4p − 3))),   p = P(stag)
+- **Blue**: starts at p = ½ for λ = 0 and falls towards 0 (hare). It exists for every λ.
+- **Red**: appears at the fold λ\* ≈ 3.59, p ≈ 0.925 (black dot). The upper part rises to p ≈ 1 (stable: cooperation). The lower part falls towards ¾ (unstable: the tipping point).
+- **Dashed**: the mixed Nash equilibrium ¾.
 
-For each λ we find every solution p. Equivalently, h(p, λ) = log(p/(1−p)) − λ(4p − 3) = 0. The solutions are traced as curves in λ with a path follower, which can go around turning points.
+Below λ\* cooperation is not an equilibrium. Starting from uniform play and raising λ, players stay on the blue branch, so QRE selects hare.
 
-**Reading the graph.** The x-axis is precision λ; the y-axis is P(stag) in equilibrium.
+## Slides 5–6: level-k and CH in the beauty contest (τ = 1.5)
 
-- **Blue, "branch from uniform play".** At λ = 0 everyone mixes 50:50 (p = ½). As λ grows, p falls smoothly towards 0 (all hare). This curve exists for every λ. If players start noisy and become more precise, this is the equilibrium they follow.
-- **Red, "cooperative branch".** This curve does not exist for small λ. It appears at the **fold** (black dot), λ\* = 3.589, p = 0.925. From there it splits in two:
-  - an **upper part** rising to p ≈ 1 (stable: the cooperative equilibrium);
-  - a **lower part** falling towards ¾ (unstable: the tipping point between the two basins).
-  At λ = 8 the lower part is at 0.79 and the upper part at 0.9996.
-- **Dashed line at ¾.** The mixed Nash equilibrium, which the lower red part approaches as λ → ∞.
+Level shares are Poisson(1.5): level 0 is 22%, level 1 is 33%, level 2 is 25%, level 3 is 13%, and so on. Level 0 picks uniformly from 0..100 (average 50).
 
-**Meaning.**
+- **Level-k (slide 5):** level k expects everyone at level k−1, so each level multiplies by ⅔.
+  - Choices 33, 22, 15, 10, 7, … → 0. Population average 30.2.
+- **CH (slide 6):** level k expects a mix of levels 0..k−1, weighted by their shares.
+  - Level 2 expects (0.22·50 + 0.33·33)/(0.22 + 0.33) ≈ 40, so it picks 27.
+  - Choices 33, 27, 24, 23, 22: they settle near 22.
+  - Population average 33.5. With larger τ the average falls: 29.7 at τ = 2, 23.8 at τ = 3.
 
-1. Below λ\* = 3.59 there is **only one** equilibrium, and it is mostly hare: noisy players cannot sustain cooperation.
-2. Above λ\* there are three equilibria (hare-ish, unstable middle, cooperative).
-3. Starting from uniform play and raising λ, players stay on the blue branch. So QRE **selects hare**.
+**Graphs.** The x-axis is the chosen number (0–100); the y-axis is the share of the population choosing it.
 
-λ\* is the benchmark for the rest of the talk: *how much precision does cooperation need?*
+- Each spike is one level, and its height is that level's share.
+- Level 0's 22% is spread evenly over 101 numbers (0.0022 each), visible only as a thin floor.
+- The dashed line is the population average.
 
----
+## Slide 7: two questions
 
-## Slide 5: how sharp is λ\*? (rigorous enclosure)
-
-**Context.** The preliminary talk gave λ\* ≈ 3.59 only as a number from a solver, and listed a rigorous enclosure as an open point. This slide closes it.
-
-**Fold equations.** Symmetric QRE solve h(p, λ) = log(p/(1−p)) − λ(4p − 3) = 0. The cooperative branch is born where h = ∂h/∂p = 0. From ∂h/∂p = 1/(p(1−p)) − 4λ = 0 we get λ = 1/(4p(1−p)). Substituting into h:
-
-    g(p) = log(p/(1−p)) − (4p − 3)/(4p(1−p)) = 0.
-
-**Uniqueness.** Direct differentiation gives g'(p) = −(4p−3)(2p−1)/(4p²(1−p)²). This is negative on (¾, 1), so g has at most one root there. On (½, ¾], g is increasing from g(½) = 1 > 0, so there is no root.
-
-**Enclosure.**
-
-- Bisection on g over [49/64, 63/64].
-- All arithmetic is exact rational (`Fraction`).
-- log r is bounded by the series 2·atanh((r−1)/(r+1)), after scaling r by powers of 2 into [⅔, 4/3]. The tail is bounded by a geometric series and the bounds are rounded outward on a 2⁻⁹⁶ grid.
-- A step is accepted only when the sign of g is proved, i.e. the whole interval for g lies on one side of 0.
-- λ = 1/(4p(1−p)) is increasing for p > ½, so enclosing p\* encloses λ\*.
-
-**Result (proved).** p\* ∈ [0.924667635828, 0.924667635829] and λ\* ∈ [3.588994181565, 3.588994181566]. This matches the path follower's 3.5890.
-
-Code: `models/enclosure.py` (`RationalLogarithm`, `StagHuntFoldEnclosure`, `FoldCertificate`); experiment `StagHuntFoldCertificate`.
+1. QRE assumes players know exactly how others play. What if they see only a few? → SLE.
+2. When can stag-hunt cooperation survive, across models? → the comparison table.
 
 ---
 
-## Slide 6: CH in the beauty contest (τ = 1.5)
+## Slide 8: Sampling logit equilibrium, and a reproduction of the paper's Figure 1
 
-**What is computed.** Levels k = 0, 1, 2, … have Poisson(τ) shares f(k) = e^{−τ} τ^k / k!, here with τ = 1.5. The shares are f(0) = 0.22, f(1) = 0.33, f(2) = 0.25, f(3) = 0.13, f(4) = 0.05, …
+**Model** (Osawa 2026, arXiv 2603.09539). The setting is a population game with state x (action shares) and payoffs F(x). A revising agent:
 
-- **Level 0** picks uniformly from 0..100, so its average is 50.
-- **Level k** believes opponents are levels 0..k−1, in proportion to f, and picks the number closest to ⅔ × (the average it expects).
-  - Level 1: expects 50 → 33.
-  - Level 2: expects (0.22·50 + 0.33·33)/(0.22 + 0.33) ≈ 40 → 27.
-  - Level 3 → 24, level 4 → 23, … converging near 22.
-  - For comparison, level-k (everyone is exactly one level below) gives 33, 22, 15, 10, … → 0.
+1. samples k others; their action counts are z ~ Multinomial(k, x), and w = z/k;
+2. chooses by logit with noise η on the estimated payoffs F(w).
 
-**Reading the graph.** The x-axis is the chosen number; the y-axis is the share of the population choosing it.
+The population response is L^{k,η}(x) = E[logit_η F(w)], an average over all possible samples. An **SLE** is x = L^{k,η}(x).
 
-- **Spikes**: one per level, with height equal to that level's share. 33 (0.34), 27 (0.25), 24 (0.13), 23 (0.05), 22 (0.02).
-- **Flat floor**: level 0 spreads its 22% evenly over 101 numbers (0.0022 each). It is too low to see except as a thin base.
-- **Dashed line**: the population average, 33.5. This is close to typical lab averages for the ⅔ game and far from Nash (0).
+**Reproduced figure.** The game is the coordination game diag(2, 1): action 1 pays 2 against action 1, action 2 pays 1 against action 2, and 0 otherwise. x is the share playing action 1; L(x) is the share that chooses action 1 after revising.
 
-**Stag hunt under CH (text on the slide).** Level 0 plays stag with probability ½. Level 1 sees ½ < ¾ and plays hare. Every higher level expects a mix of level 0 and hare players, so it never sees stag above ½ and plays hare. Hence P(stag) = ½·f(0) = ½e^{−τ}: **no cooperation**.
+- **Left (k = 5, η = 0.05, 0.25, 1):** as the noise η falls, L approaches the step-shaped "best reply to a sample of 5". With η = 1, L is a gentle S-curve.
+- **Right (η = 0.25, k = 1, 3, 10):** as the sample grows, L approaches plain logit (black). k = 1 is exactly a straight line: with one observation, L(x) = x·P(choose 1 | saw 1) + (1−x)·P(choose 1 | saw 2).
 
----
+This is the paper's Example 1 / Figure 1, computed exactly by summing over all samples.
 
-## Slide 7: CH for other τ
+## Slide 9: adapting SLE to the stag hunt
 
-The paper's typical value is τ = 1.5. We also ran τ = 2 and τ = 3.
+Random matching turns the stag hunt into a population game: x = stag share, u(stag) = 4x, u(hare) = 3. Each agent:
 
-| τ | level-0 share | CH choices, levels 1–5 | CH average | level-k average |
-|---|---|---|---|---|
-| 1.5 | 0.22 | 33, 27, 24, 23, 22 | 33.5 | 30.2 |
-| 2 | 0.14 | 33, 26, 22, 21, 20 | 29.7 | 25.6 |
-| 3 | 0.05 | 33, 25, 21, 18, 17 | 23.8 | 18.5 |
+1. samples k members and counts z stag hunters, z ~ Binomial(k, x);
+2. uses z/k as the estimate, so stag is worth 4z/k and hare 3;
+3. chooses stag with logit probability P(stag | z) = e^{λ·4z/k}/(e^{λ·4z/k} + e^{3λ}) = 1/(1 + e^{−λ(4z/k − 3)}), where λ = 1/η is the precision.
 
-- Larger τ means fewer level-0 players. Each CH level therefore expects a lower average and picks lower.
-- Level-k choices are always 33, 22, 15, 10, 7, whatever τ is. τ only changes how many players sit at each level.
-- **Graph:** CH predicted distributions for the three τ, as spikes slightly offset so they don't overlap. Mass moves to lower numbers as τ grows.
+Then L(x) = Σ_z C(k,z) x^z (1−x)^{k−z} P(stag | z), and an SLE is x = L(x).
 
-Experiment: `HierarchyAcrossTau` (tables `tau_levels`, `tau_dist`, `tau_wins`).
+## Slide 10: Proposition 5 and the stag hunt transformation
 
----
+**Proposition 5 (Osawa 2026).** For diag(s, t) with s > t > 0, the SLE is unique for every noise level iff s ≥ (k−1)t; then everyone ends up on the first action.
 
-## Slide 8: two questions
+**Intuition.** The smallest non-zero sample share is 1/k. If one first-action player in the sample is already enough to make the first action at least as good, the population can never settle on the second action.
 
-- QRE assumes exact knowledge of the population state; only choices are noisy.
-- CH is a large-population prediction; a session has ~20 players.
+**Transformation.** In a population game, adding the same constant to every action's payoff against a given partner action changes nothing: logit depends only on payoff differences.
 
-This motivates the two parts of the talk.
+- Stag hunt, rows = my action (stag, hare), columns = partner's action (stag, hare): [[4, 0], [3, 3]].
+- Subtract 3 in the "partner hunts stag" column: [[1, 0], [0, 3]].
+- List hare first: [[3, 0], [0, 1]] = diag(3, 1). So hare is the first action, with s = 3 and t = 1.
+- Uniqueness holds iff 3 ≥ k − 1, i.e. **k ≤ 4**. The unique SLE then goes to all-hare.
+- Check at k = 4: one hare among 4 makes stag worth 4·¾ = 3, equal to hare, so stag is never strictly better.
 
 ---
 
-## Slide 9: Sampling logit equilibrium (Osawa 2026)
+## Slide 11: simulation, samples of k ≤ 4 (explained in detail)
 
-Paper: M. Osawa, *Sampling logit equilibrium and endogenous payoff distortion*, arXiv 2603.09539 (2026).
+The slide has two panels, both at precision λ = 10 (η = 0.1).
 
-**Model.** Each agent:
+**Left panel: response curves.**
 
-(Logit step written out: P(stag | z) = e^{λ·4z/k} / (e^{λ·4z/k} + e^{3λ}) = 1/(1 + e^{−λ(4z/k − 3)}).)
+- **What is plotted.** L(x), the share that would choose stag next if the current stag share is x, for k = 2, 3, 4, plus the diagonal L(x) = x.
+- **How it is computed.** Exactly, by summing over z = 0..k as in slide 9. No randomness.
+- **How to read it.**
+  - Where the curve is below the diagonal, the stag share shrinks: fewer people choose stag than currently play it.
+  - Where it is above, the share grows.
+  - Equilibria are crossings with the diagonal.
+- **What it shows.** For k = 2, 3, 4 the curves lie below the diagonal everywhere except at x ≈ 0, so the only equilibrium is (almost) all hare. Even at x = 0.9, the curves give a stag share well below 0.9.
+- **Why.** Stag requires 4z/k > 3, i.e. z/k > ¾.
+  - k = 2 needs both sampled players on stag (probability x²).
+  - k = 3 needs all three (x³).
+  - k = 4 needs all four (x⁴), since 3 of 4 gives a tie.
+  - Each of these is below x for x < 1, so the stag share keeps falling.
+- **The uniqueness count.** We also counted the equilibria at every precision from 0.5 to 20, for k = 1..8. It was always 1 for k ≤ 4 and 3 for k ≥ 5 (at high precision). This is Proposition 5's prediction. Above λ = 20, floating point rounds logit probabilities to exactly 0 or 1 and creates a fake equilibrium at x = 1, so we stop there.
 
+**Right panel: agents.**
 
-1. samples k random members of the population and counts the stag hunters z. With an infinite population, z ~ Binomial(k, x);
-2. treats z/k as the state, so stag is worth 4z/k and hare 3;
-3. chooses by logit with precision λ.
+- **Setup.** 2000 agents, 95% of them starting on stag. Each period, each agent revises with probability 10%: it samples k random agents (with replacement), counts the stag hunters, and draws stag or hare from the logit probabilities above.
+- **What is plotted.** The stag share over 100 periods for k = 2, 3, 4.
+- **What it shows.** All three collapse to hare (final share 0.00), even from 95% stag. The finite population follows the response curves: every period the stag share moves down, as the curve says it should.
+- **Conclusion.** Consistent with Proposition 5: with samples of 4 or fewer, cooperation never survives, whatever the precision and however cooperative the start.
 
-The population response averages over samples:
+## Slide 12: simulation, larger samples
 
-    L(x) = Σ_{z=0..k} C(k,z) x^z (1−x)^{k−z} · logit_λ(4z/k vs 3)
+Same two panels, with k = 4, 5, 10.
 
-An **SLE** is x with L(x) = x.
+- **Response curves.** For k = 5 and 10 the curve rises steeply near x = 1 and crosses the diagonal three times: near 0 (hare, stable), in the middle (tipping point, unstable), and near 1 (cooperation, stable). For k = 5 at λ = 10 the middle crossing is at 0.939.
+- **Agents.**
+  - k = 5 from 95% stays at stag, since it starts above the tipping point.
+  - k = 5 from 90% collapses, since it starts below.
+  - k = 10 from 95% stays.
+- **Reading.** Larger samples make cooperation possible, but only if the population already starts close to it.
 
-- k → ∞ (perfect sample): logit QRE.
-- λ → ∞ (no choice noise): best reply to the sample (Osborne–Rubinstein sampling equilibrium).
+## Slide 13: how much precision cooperation needs (explained in detail)
 
-**Response-curve graphs (slides 11–12).** L(x) for k = 2, 3, 4 (slide 11) and k = 4, 5, 10 (slide 12) at λ = 10, with the diagonal L(x) = x.
+**Question.** For a given sample size k, how precise must agents be before a cooperative equilibrium exists at all?
 
-- Equilibria are where a curve crosses the diagonal.
-- Below the diagonal, the stag share falls next period; above it, the share rises.
-- **k = 3, 4**: the curve stays below the diagonal everywhere except at x ≈ 0. Only one equilibrium (all hare).
-- **k = 5, 10**: the curve rises steeply near x = 1 and crosses the diagonal twice more. That gives an unstable middle crossing (the tipping point) and a stable crossing near 1 (cooperation).
+**How it is computed.** For each k and each λ on a grid from 0.2 to 12 (step 0.1):
 
-Computation: L(x) is evaluated exactly by summing over z, with no Monte Carlo. Fixed points come from sign changes of L(x) − x on a fine grid, refined by bisection.
+1. Find all SLE, i.e. all crossings of L(x) with the diagonal.
+2. Keep the stable ones: those where the slope of L at the crossing is below 1, so small deviations die out.
+3. Plot the most cooperative stable one.
 
----
+The threshold λ\* is located precisely with a bisection on "number of equilibria ≥ 3".
 
-## Slide 10: when is the equilibrium unique? (Proposition 5)
+**Graph.** The y-axis is the stag share of the most cooperative stable equilibrium.
 
-**Statement (Osawa 2026, Prop. 5).** Coordination game diag(s, t), s > t > 0. The SLE is unique for every precision **iff s ≥ (k−1)t**; it then tends to all-action-1 as noise vanishes. Otherwise there are exactly three SLE for small noise.
+- Each curve sits near 0 (only hare is stable) until its threshold, then jumps to about 1 (a cooperative equilibrium now exists).
+- The QRE curve (black) jumps at 3.59.
+- k = 50 jumps at 3.77, k = 10 at 4.72 and k = 5 at 7.63.
+- k = 4 (dashed) never jumps.
 
-**Intuition.** The smallest non-zero sample share is 1/k. If seeing one action-1 player in a sample of k already makes action 1 at least as good, the population can never settle on action 2.
+**Reading.**
 
-**Applied to the stag hunt.** Adding a constant to a column (the payoff when the partner plays a given action) does not change behaviour. Subtract 3 from the "partner plays stag" column:
+- The smaller the sample, the more precision cooperation needs, and below k = 5 no precision is enough.
+- As k grows the thresholds approach the QRE value, as expected, because with a perfect sample SLE is logit QRE.
 
-- partner plays stag: stag pays 1, hare pays 0;
-- partner plays hare: stag pays 0, hare pays 3.
+## Slide 14: stag hunt, when does cooperation exist?
 
-That is diag(hare = 3, stag = 1), so s = 3 (hare), t = 1 (stag). The condition is 3 ≥ k − 1 ⟺ **k ≤ 4**.
-
-Check at k = 4: with one hare in the sample, stag is worth 4·¾ = 3 = hare. Stag is never strictly better, so hare takes over.
-
-**Our check (table on the slide).** For k = 1..8 we counted the SLE at each precision λ ∈ [0.5, 20] and took the maximum.
-
-- k = 1–4: always 1. k = 5–8: 3 at high precision. This agrees with the theorem for every k.
-- Why stop at λ = 20: beyond that, logit probabilities round to exactly 0 or 1 in floating point. That creates a fake fixed point at x = 1, which is never an SLE (every SLE is strictly interior).
-
----
-
-## Slides 11–12: simulations, k ≤ 4 and larger samples
-
-Slide 11 shows k = 2, 3, 4 (response curves and agents from 95% stag: all collapse to hare, final shares 0.00). Slide 12 shows k = 4, 5, 10 (response curves and agents).
-
-**High-level reading.** Larger samples make cooperation possible, but only from a start already close to it. For k = 5 at λ = 10 the tipping point is 0.939.
-
-**Simulation.** 2000 agents, λ = 10. Each period every agent revises with probability 10%. A reviser samples k agents from the current population (with replacement), counts the stag hunters, and draws an action from the logit probabilities. The initial actions are drawn from the start share (seed fixed).
-
-**Graph.** Share hunting stag over 150 periods.
-
-| run | start | final share (mean of last 50 periods) |
+| model | bounded part | cooperation |
 |---|---|---|
-| k = 4 | 95% stag | 0.00 |
-| k = 5 | 95% stag | 1.00 |
-| k = 5 | 90% stag | 0.00 |
-| k = 10 | 95% stag | 1.00 |
+| logit QRE | noisy choice | λ > 3.59 |
+| SLE, k ≤ 4 | few observations | never |
+| SLE, k = 5, 10, 50 | observations | λ > 7.63, 4.72, 3.77 |
+| CH | beliefs | never: P(stag) = ½e^{−τ} |
 
-**Meaning.**
+**CH.** Level 0 plays stag with probability ½, so level 1 sees ½ < ¾ and plays hare. Every higher level expects a mix of level 0 and hare players, so it never sees enough stag.
 
-- k = 4: even a nearly fully cooperative population collapses, as Proposition 5 predicts.
-- k = 5: whether cooperation survives depends on the start. The unstable SLE is at 0.939, so a 95% start goes up and a 90% start goes down.
-- The finite agent population follows the mean-field equilibrium picture.
+## Slide 15: takeaways
 
 ---
 
-## Slide 13: how much precision cooperation needs
+## Appendix 1: how sharp is λ\*?
 
-**What is computed.** For each k and λ we take the most cooperative **stable** SLE (slope of L below 1 at the fixed point). The threshold λ\* is where a cooperative SLE first exists.
+λ\* ≈ 3.59 comes from a numerical solver; this slide pins it down rigorously.
 
-| k | λ\* |
-|---|---|
-| ≤ 4 | none (Prop. 5) |
-| 5 | 7.63 |
-| 10 | 4.72 |
-| 50 | 3.77 |
-| ∞ (logit QRE) | 3.59 |
+- **Fold equations.** The fold satisfies h = ∂h/∂p = 0 for h(p, λ) = log(p/(1−p)) − λ(4p − 3). This gives λ = 1/(4p(1−p)) and g(p) = log(p/(1−p)) − (4p − 3)/(4p(1−p)) = 0.
+- **Uniqueness.** g'(p) = −(4p−3)(2p−1)/(4p²(1−p)²) < 0 on (¾, 1), so there is exactly one root there.
+- **Enclosure.**
+  - Bisection on g in exact rational arithmetic.
+  - log r is bounded by the series 2·atanh((r−1)/(r+1)), with r first scaled by powers of 2 into [⅔, 4/3]; the tail is bounded by a geometric series and the bounds are rounded outward.
+  - A step is taken only when the sign of g is proved.
+- **Result.** p\* ∈ [0.924667635828, 0.924667635829] and λ\* ∈ [3.588994181565, 3.588994181566].
 
-**Graph.** Each curve jumps from ≈0 to ≈1 at its threshold. The k = 4 line stays at 0.
+## Appendix 2: can data tell QRE and CH apart? (explained in detail)
 
-**Reading.** We report these as results only. Smaller samples need more precision, and the thresholds approach the QRE value as k grows.
+**Question.** If we only see players' choices, can we tell whether the behaviour comes from noise (QRE) or from limited depth (CH)?
 
----
+**Left: stag hunt.**
 
-## Slide 14: CH in a group of 20
+- **What is plotted.**
+  - Blue: the QRE stag probability on the branch from uniform play, as a function of λ.
+  - Red dashed: the CH stag probability ½e^{−τ}, as a function of τ.
+- **Reading.**
+  - In a 2-action symmetric game the data are a single number, the stag frequency.
+  - Both curves start at ½ and fall continuously to 0, so every frequency in (0, ½) is produced exactly by one λ and by one τ.
+  - Whatever the data, both models fit them perfectly. **They cannot be told apart.**
 
-**Simulation.** 2000 sessions of 20 players. Each player draws a level from Poisson(1.5), truncated at level 8.
+**Right: beauty contest.**
 
-- Level 0 picks uniformly from 0..100.
-- Level k ≥ 1 plays its CH choice (33, 27, 24, 23, …).
-- Target = ⅔ × the actual session average; the closest player wins, and ties split the prize.
-
-**Left graph.** Pooled choices from all sessions (bars) against the large-population CH prediction (circles). They match: 33 (0.341 vs 0.337), 27 (0.254 vs 0.253), 24 (0.126 vs 0.128), …
-
-**Right graph.** Average guess per session against τ (line), with the 5%–95% range across sessions (dashed).
-
-| τ | average | middle 90% of sessions |
-|---|---|---|
-| 0.5 | 43.1 | 34.5–52.2 |
-| 1.0 | 37.8 | 31.1–45.5 |
-| 1.5 | 33.4 | 28.0–40.0 |
-| 2.0 | 29.7 | 25.3–35.4 |
-| 3.0 | 23.8 | 20.8–28.3 |
-
-**Meaning.** The CH prediction is right on average (33.4 vs 33.5 at τ = 1.5), but a single session of 20 varies by about ±6. So one lab session pins down τ only roughly: the band for τ = 1.5 overlaps the averages for τ = 1 and τ = 2.
-
----
-
-## Slide 15: who wins, CH vs level-k
-
-**What is computed.** The same sessions, run once with CH players and once with level-k players. For each level we compute the chance that a player of that level wins: total prize share won by the level, divided by the average number of players of that level.
-
-| level | CH | level-k |
-|---|---|---|
-| 1 | 0.001 | 0.001 |
-| 2 | 0.02 | **0.12** |
-| 3 | 0.12 | 0.09 |
-| 4 | 0.29 | 0.001 |
-| 5 | **0.47** | 0 |
-
-**Meaning.**
-
-- **CH**: deeper reasoning always pays. CH levels expect a realistic mix of lower levels, so their guesses converge near the actual target (≈22 = ⅔ × 33.4).
-- **Level-k**: level 2 (guess 22) is best. Level 4 guesses 10, far below the target, because it assumes everyone is level 3. Thinking further overshoots.
-- **Level 1** (33) almost never wins: it ignores that others also reason.
-
-So level-k's belief ("everyone is exactly one step behind me") makes extra reasoning harmful, while CH's belief does not.
-
-**Across τ.**
-
-| | τ = 1.5 | τ = 2 | τ = 3 |
-|---|---|---|---|
-| best level, CH | deepest present | deepest present | deepest present |
-| best level, level-k | 2 | 3 | 4 |
-
-Under level-k, the best level is about one step above the average player (τ). Under CH, deeper is always better.
-
----
-
-## Slide 16: stag hunt, when does cooperation exist?
-
-| model | what is bounded | cooperation |
-|---|---|---|
-| logit QRE | choice noise | needs λ > 3.59 |
-| SLE, k ≤ 4 | small sample | never (Prop. 5) |
-| SLE, k = 5, 10, 50 | sample | needs λ > 7.63, 4.72, 3.77 |
-| CH (uniform level 0) | beliefs | never: P(stag) = ½e^{−τ} |
-
----
-
-## Slide 17: takeaways
-
-## Appendix: can data tell QRE and CH apart?
-
-**Context.** From the preliminary talk: are noise (QRE) and depth (CH) distinguishable from observed choices?
-
-- **Stag hunt: no.** The data are a single stag frequency. QRE produces every frequency in (0, ½) for some λ, and CH (½e^{−τ}) for some τ, so both fit any data exactly.
-- **Beauty contest: yes.** CH predicts spikes, QRE a smooth hump. We simulate n choices from one model, fit both by maximum likelihood, and count how often the true model fits better. From about 20 choices the right model wins 95% of the time.
+- **Setup.**
+  - Choices on the grid 0, 5, …, 100.
+  - Two data-generating models with the same average (33.5):
+    - CH with τ = 1.5, with a little logit noise (precision 0.05) so that every choice has positive probability. Its distribution has peaks at the level choices.
+    - Logit QRE with λ chosen to match the same average. Its distribution is one smooth hump.
+  - For each sample size n = 10, 20, 40, 80, 160, 320 and each true model, 200 times:
+    1. draw n choices from the true model;
+    2. fit both models by maximum likelihood;
+    3. record which fits better.
+- **What is plotted.** The share of the 200 data sets where the true model wins, against n, with one curve per true model.
+- **Numbers.** At n = 10 the right model wins 96% (data from CH) and 91% (data from QRE). At n = 20, 99.5% and 97.5%. From n = 40 on, 100%.
+- **Reading.**
+  - With 101 possible numbers, the *shape* of the distribution separates the models even when their averages are equal.
+  - From about 20 choices the right model wins at least 95% of the time.
+- **Conclusion.** Whether noise and depth can be told apart depends on the game, not only on the models.
 
 ---
 
 ## Where the numbers come from
 
-- **QRE, CH baselines, the λ\* enclosure and CH sessions:** `rationality.experiments` (experiments `StagHuntCorrespondence`, `StagHuntFoldCertificate`, `BeautyContestPredictions`, `BeautyContestSessions`, `HierarchyAcrossTau`), written to `Report/data/`.
-- **SLE:** `rationality.replications` (experiments `SamplingLogitReplication`, `SamplingStagHunt`, `SamplingStagHuntAgents`), written to `Report/data/replications/`.
+- **Experiments (`rationality.experiments`, written to `Report/data/`):**
+  - `StagHuntCorrespondence` (slide 4)
+  - `HierarchyAcrossTau` (slides 5–6)
+  - `StagHuntFoldCertificate` (appendix 1)
+  - `ModelRecovery` (appendix 2)
+- **Replications (`rationality.replications`, written to `Report/data/replications/`):**
+  - `SamplingLogitReplication` (slide 8, Figure 1)
+  - `SamplingStagHuntAgents` (slides 11–12)
+  - `SamplingStagHunt` (slide 13)
 - **Model classes:**
-  - `models/enclosure.py`: `StagHuntFoldEnclosure`, `RationalLogarithm`, `FoldCertificate`.
-  - `models/population.py`: `BeautyContestSession`, `SessionSimulator`, `SessionStatistics`.
-  - `replications/sampling_logit.py`: `SamplingLogitRule`, `SamplingAgents`, `TwoActionFixedPoints`.
+  - `models/enclosure.py`
+  - `models/hierarchy.py`
+  - `replications/sampling_logit.py` (`SamplingLogitRule`, `SamplingAgents`, `TwoActionFixedPoints`)

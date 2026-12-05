@@ -23,7 +23,7 @@
 \input{\datadir/replications/facts.tex}
 
 \pgfplotsset{
-    every axis/.append style={width=0.48\textwidth, height=0.42\textwidth, tick label style={font=\scriptsize}, label style={font=\footnotesize}, legend style={font=\scriptsize, draw=none, fill=white, fill opacity=0.8, text opacity=1}},
+  every axis/.append style={width=0.48\textwidth, height=0.42\textwidth, tick label style={font=\scriptsize}, label style={font=\footnotesize}, legend style={font=\scriptsize, draw=none, fill=white, fill opacity=0.8, text opacity=1}},
 }
 
 \title{Mathematical Models of Bounded Rationality}
@@ -34,381 +34,536 @@
 \begin{document}
 
 \begin{frame}
-    \titlepage
+  \titlepage
 \end{frame}
 
 % ---------------------------------------------------------------------
 \begin{frame}{Two ways to bound rationality}
-    \begin{columns}[T]
-        \column{0.49\textwidth}
-        \begin{block}{Noise: logit QRE}
-            Each player plays a logit response to the others,
-            \[\sigma_i=\softmax\bigl(\lambda\,u_i(\sigma_{-i})\bigr).\]
-            $\lambda=0$: uniform; $\lambda\to\infty$: Nash.\\
-            Optimal under a precision cost $\tfrac1\lambda\KL(\sigma_i\,\|\,\text{unif})$.
-        \end{block}
+  \begin{columns}[T]
+    \column{0.49\textwidth}
+    \begin{block}{Noise: logit QRE}
+      Players know what others do, but respond with noise:
+      \[\sigma_i=\softmax\bigl(\lambda\,u_i(\sigma_{-i})\bigr).\]
+      $\lambda=0$: uniform play; $\lambda\to\infty$: Nash.
+    \end{block}
 
-        \column{0.49\textwidth}
-        \begin{block}{Depth: level-$k$ and cognitive hierarchy}
-            Level $0$ plays a fixed rule; level $k$ best-responds to
-            \begin{itemize}\small
-                \item level-$k$: level $k-1$ only;
-                \item CH: levels $0,\dots,k-1$ in proportions $f(h)\propto\tau^h/h!$.
-            \end{itemize}
-            Beliefs are wrong: others are assumed to reason less.
-        \end{block}
-    \end{columns}
+    \column{0.49\textwidth}
+    \begin{block}{Depth: cognitive hierarchy (CH)}
+      Players respond without noise, but think others reason less:
+      level $k$ best-responds to a mix of levels $0,\dots,k-1$.
+    \end{block}
+  \end{columns}
 
-    \medskip
-    An agent is a triple $(\Pi_i, C_i, B_i)$ (feasible set, cost, beliefs) and plays
-    $R_i(\beta_i)=\argmax_{\pi_i\in\Pi_i}U_i(\pi_i,\beta_i)-C_i(\pi_i)$.
-    \textbf{QRE changes the cost $C$; CH changes the beliefs $B$.}
+  \medskip
+  One template: an agent picks $\pi_i$ to maximise $U_i(\pi_i,\beta_i)-C_i(\pi_i)$.
+  \begin{itemize}
+    \item QRE bounds the \textbf{cost} $C_i$ of being precise.
+    \item CH bounds the \textbf{beliefs} $\beta_i$ about others.
+  \end{itemize}
+
+  \medskip
+  Recent work changes each ingredient. This talk: one recent paper on each side, tested on the same games.
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{Outline}
-    \textbf{Core papers}
-    \begin{itemize}
-        \item McKelvey and Palfrey (1995), \emph{Quantal Response Equilibria for Normal Form Games}
-        \item Camerer, Ho and Chong (2004), \emph{A Cognitive Hierarchy Model of Games}
+\begin{frame}{Two test games}
+  \begin{columns}[T]
+    \column{0.47\textwidth}
+    \textbf{Stag hunt}\quad two hunters, choose at the same time.
+    \begin{center}
+      \begin{tabular}{c|cc}
+        & Stag & Hare \\ \hline
+        Stag & $4,4$ & $0,3$ \\
+        Hare & $3,0$ & $3,3$
+      \end{tabular}
+    \end{center}
+    \begin{itemize}\small
+      \item Stag pays only if the partner also hunts stag; hare is safe.
+      \item Two pure Nash equilibria: (Stag, Stag) is better for both, (Hare, Hare) is safer.
+      \item Mixed Nash: $P(\text{stag})=\tfrac34$.
     \end{itemize}
-    Implemented and replicated: definitions, limits, equilibrium branches, the own-payoff effect, CH predictions in the beauty contest.
+    \textbf{Question:} when do boundedly rational players cooperate?
 
-    \bigskip
-    \textbf{Extensions}
-    \begin{enumerate}
-        \item \textbf{Telling noise from depth}: for which games, and how much data, separates QRE from CH?
-        \item \textbf{Learning foundations}: QRE is where softmax learning rests. What learning process produces level-$k$ and CH?
-        \item \textbf{The kind of noise}: what changes if the shocks behind logit are not Gumbel?
+    \column{0.5\textwidth}
+    \textbf{$p$-beauty contest}\quad a population game.
+    \begin{itemize}\small
+      \item $N$ players each choose a number in $0,\dots,100$.
+      \item Winner: closest to $\tfrac23$ of the average.
+      \item Nash: everyone plays $0$. Lab subjects average around $35$.
+    \end{itemize}
+    \begin{tikzpicture}
+      \draw[->] (0,0) -- (6.2,0) node[right]{\scriptsize choice};
+      \foreach \x/\l in {0/0, 3/50, 6/100} \draw (\x,0.1)--(\x,-0.1) node[below]{\scriptsize \l};
+      \foreach \x/\l in {3/0, 2/1, 1.33/2, 0.89/3} {
+        \fill[blue] (\x,0) circle (2pt);
+        \node[above, font=\scriptsize, blue] at (\x,0.08) {L\l};
+      }
+      \node[font=\scriptsize, align=left] at (3.4,-0.9) {each step of reasoning multiplies by $\tfrac23$:\\ $50 \to 33 \to 22 \to 15 \to \dots \to 0$};
+    \end{tikzpicture}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Classical baseline 1: logit QRE}
+  \framesubtitle{McKelvey and Palfrey (1995)}
+  \begin{columns}[c]
+    \column{0.45\textwidth}
+    Each player's payoffs carry i.i.d.\ Gumbel noise of scale $1/\lambda$, so choices are logit; a QRE is the fixed point.
+
+    \medskip
+    \textbf{Highlight in the stag hunt.}
+    \begin{itemize}\small
+      \item Low precision: one equilibrium, mostly hare.
+      \item Cooperation becomes an equilibrium only once $\lambda>\lambda^*=\FoldLambda$ (a fold).
+      \item Starting from uniform play and raising $\lambda$, players stay on the hare branch.
+    \end{itemize}
+    $\lambda^*$ is our benchmark: \textbf{how much precision does cooperation need?}
+
+    \column{0.52\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[xlabel={precision $\lambda$}, ylabel={$P(\text{stag})$}, xmin=0, xmax=8, ymin=-0.02, ymax=1.02, legend pos=south east, width=\linewidth, height=0.8\linewidth]
+        \addplot[blue, thick] table[x=lambda, y=pstag] {\datadir/stag_principal.dat}; \addlegendentry{branch from uniform play}
+        \addplot[red, thick] table[x=lambda, y=pstag] {\datadir/stag_brancha.dat}; \addlegendentry{cooperative branch}
+        \addplot[black, dashed, domain=0:8] {0.75}; \addlegendentry{mixed Nash}
+        \addplot[only marks, mark=*, mark size=2pt] coordinates {(\FoldLambda, \FoldStag)};
+        \node[font=\scriptsize, anchor=west] at (axis cs:\FoldLambda,0.83) {$\lambda^*$};
+      \end{axis}
+    \end{tikzpicture}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Classical baseline 2: cognitive hierarchy}
+  \framesubtitle{Camerer, Ho and Chong (2004)}
+  \begin{columns}[c]
+    \column{0.45\textwidth}
+    The population is a mix of levels, with Poisson($\tau$) shares. Level $0$ picks at random; level $k$ best-responds to the levels below it.
+
+    \medskip
+    \textbf{Highlight in the beauty contest} ($\tau=\BcTau$):
+    \begin{itemize}\small
+      \item level choices $\BcChLevelChoices$ (level-$k$ would give $\BcLevelModes$);
+      \item predicted average $\BcChMean$, close to lab data, far from Nash $0$.
+    \end{itemize}
+
+    \textbf{In the stag hunt} CH never cooperates: level $0$ plays stag half the time, so every higher level plays hare; $P(\text{stag})=\tfrac12e^{-\tau}$.
+
+    \column{0.52\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[xlabel={choice}, ylabel={share of population}, xmin=0, xmax=60, ymin=0, ymax=0.4, width=\linewidth, height=0.78\linewidth, legend pos=north east]
+        \addplot[blue, ycomb, very thick] table[x=x, y=ch] {\datadir/bc_dist.dat}; \addlegendentry{CH prediction}
+        \addplot[black, dashed] coordinates {(\BcChMean,0) (\BcChMean,0.4)}; \addlegendentry{mean}
+      \end{axis}
+    \end{tikzpicture}
+    {\scriptsize Level $0$ spreads thinly over $0..100$; the spikes are levels $1,2,3,\dots$}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{The problem}
+  Both classical models fix one ingredient by assumption:
+  \begin{itemize}
+    \item \textbf{QRE}: noise is Gumbel, and players know exactly how others play.
+    \item \textbf{CH}: noise-free, with one specific wrong belief.
+  \end{itemize}
+
+  \medskip
+  \textbf{Two recent papers relax these.}
+  \begin{center}
+    \begin{tabular}{@{}lll@{}}
+      \toprule
+      paper & what changes & special case \\
+      \midrule
+      Gui and Ta\c{s}kesen (2026), SE-OB & \textbf{shape} of the noise & logit QRE \\
+      Osawa (2026), SLE & what players \textbf{know about others} & logit QRE \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+
+  \medskip
+  \textbf{What I did:} implemented both, replicated their main results, then put both into the stag hunt next to QRE and CH.
+
+  \medskip
+  \textbf{Challenge:} the equilibria have no closed form, and there can be one or three of them, so every branch must be found and followed in the precision.
+\end{frame}
+
+% ---------------------------------------------------------------------
+\section{Paper 1: optimistic beliefs}
+
+\begin{frame}{Paper 1: statistical equilibrium of optimistic beliefs}
+  \framesubtitle{Gui and Ta\c{s}kesen (2026)}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \textbf{Setup.} Payoffs carry random shocks, $u_i(a)+\varepsilon_{ia}$. Only the distribution of each shock is known, not how they are correlated.
+    Players are \textbf{optimistic}: they assume the correlation that is best for them.
+
+    \medskip
+    \textbf{Result.} Equilibrium = Nash of a \textbf{regularised} game; the regulariser comes from the shock distribution:
+    \begin{itemize}\small
+      \item Gumbel shocks $\to$ logit, i.e.\ QRE;
+      \item uniform shocks $\to$ sparsemax: actions can get probability exactly $0$;
+      \item Pareto shocks $\to$ in between.
+    \end{itemize}
+
+    \column{0.47\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[xlabel={payoff advantage of action 1}, ylabel={$P(\text{action }1)$}, xmin=-3, xmax=3, ymin=-0.02, ymax=1.02, legend pos=south east, width=\linewidth, height=0.8\linewidth]
+        \addplot[green!50!black, thick, domain=-3:3, samples=100] {1/(1+exp(-2*x))}; \addlegendentry{logit}
+        \addplot[blue, thick, domain=-3:3, samples=200] {max(0,min(1,(1+x)/2))}; \addlegendentry{sparsemax}
+      \end{axis}
+    \end{tikzpicture}
+    {\scriptsize Two-action response curves. Sparsemax drops an action completely once it is far enough behind.}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Paper 1 replication: one train, many buses}
+  \begin{columns}[c]
+    \column{0.45\textwidth}
+    A traveller chooses between a train and $K$ identical buses; the train is slightly better.
+
+    \medskip
+    \textbf{Logit} treats every bus as a new option, so the train's share collapses: $\SeobTrainLogitK$ at $K=1000$.
+
+    \medskip
+    \textbf{Uniform shocks} keep the train's share above $0.1$ ($\SeobTrainUniformK$ at $K=1000$), matching the paper's closed form to $10^{-14}$.
+
+    \medskip
+    So SE-OB escapes the "independence of irrelevant alternatives" built into logit.
+
+    \medskip
+    {\small Also found: in one of the paper's examples the stated equilibrium ($q^*=\tfrac14$) does not match the printed payoffs, which give $q^*=\tfrac13$.}
+
+    \column{0.52\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[xmode=log, xlabel={number of buses $K$}, ylabel={$P(\text{train})$}, ymin=0, ymax=0.6, legend pos=north east, width=\linewidth, height=0.8\linewidth]
+        \addplot[green!50!black, thick] table[x=K, y=logit] {\datadir/replications/seob_clones.dat}; \addlegendentry{logit}
+        \addplot[orange, thick] table[x=K, y=pareto] {\datadir/replications/seob_clones.dat}; \addlegendentry{Pareto}
+        \addplot[blue, thick] table[x=K, y=uniform] {\datadir/replications/seob_clones.dat}; \addlegendentry{uniform}
+        \addplot[black, dashed, domain=1:1000] {0.1}; \addlegendentry{uniform limit}
+      \end{axis}
+    \end{tikzpicture}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Paper 1 in the stag hunt}
+  \begin{columns}[c]
+    \column{0.45\textwidth}
+    Same stag hunt, same precision $\lambda=1/\text{(noise scale)}$, only the shape of the noise changes.
+
+    \medskip
+    Cooperation becomes an equilibrium at
+    \begin{center}
+      \begin{tabular}{lc}
+        \toprule
+        noise & $\lambda^*$ \\
+        \midrule
+        Gumbel (logit QRE) & $\SeobStagFoldLogit$ \\
+        Pareto & $\SeobStagFoldPareto$ \\
+        uniform & $1$ \\
+        \bottomrule
+      \end{tabular}
+    \end{center}
+    With uniform noise, for $\tfrac13\le\lambda<1$ nobody plays stag at all.
+
+    \medskip
+    \textbf{Lighter tails make cooperation easier to sustain.}
+
+    \column{0.52\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[xlabel={precision $\lambda$}, ylabel={$P(\text{stag})$}, xmin=0, xmax=6, ymin=-0.03, ymax=1.03, legend pos=south east, width=\linewidth, height=0.8\linewidth]
+        \addplot[only marks, mark=*, mark size=0.5pt, green!50!black] table[x=lambda, y=pstag] {\datadir/replications/seob_stag_logit.dat}; \addlegendentry{logit}
+        \addplot[only marks, mark=*, mark size=0.5pt, orange] table[x=lambda, y=pstag] {\datadir/replications/seob_stag_pareto.dat}; \addlegendentry{Pareto}
+        \addplot[only marks, mark=*, mark size=0.5pt, blue] table[x=lambda, y=pstag] {\datadir/replications/seob_stag_uniform.dat}; \addlegendentry{uniform}
+      \end{axis}
+    \end{tikzpicture}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\section{Paper 2: sampling logit equilibrium}
+
+\begin{frame}{Paper 2: sampling logit equilibrium}
+  \framesubtitle{Osawa (2026)}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \textbf{Setup} (a population game). Each agent
+    \begin{enumerate}\small
+      \item meets $k$ random members of the population,
+      \item treats their actions as the whole population,
+      \item chooses by logit with noise $\eta$ against that sample.
     \end{enumerate}
-\end{frame}
-
-% ---------------------------------------------------------------------
-\section{Logit QRE}
-
-\begin{frame}{Logit QRE}
-    \framesubtitle{McKelvey and Palfrey (1995)}
-    \begin{columns}[T]
-        \column{0.52\textwidth}
-        \textbf{Setup.} Finite game, players $i$, mixed strategies $\sigma_i$. Payoffs are observed with i.i.d.\ Gumbel noise of scale $1/\lambda$, so choice probabilities are logit:
-        \[
-            \sigma_i(a)=\frac{e^{\lambda u_i(a,\sigma_{-i})}}{\sum_b e^{\lambda u_i(b,\sigma_{-i})}}.
-        \]
-        A \textbf{logit QRE} is a fixed point of this map for all players.
-
-        \column{0.45\textwidth}
-        \textbf{Their main results}
-        \begin{itemize}\small
-            \item a QRE exists for every $\lambda\ge0$ (Brouwer);
-            \item $\lambda=0$: uniform play; limit points as $\lambda\to\infty$ are Nash equilibria;
-            \item generically a unique branch starts at uniform play and \emph{selects} one Nash equilibrium;
-            \item choices respond to a player's \emph{own} payoffs, which Nash rules out.
-        \end{itemize}
-    \end{columns}
+    An SLE is a population state $x$ that reproduces itself: $x=\E_{z\sim\text{Mult}(k,x)}\bigl[\softmax(u(z/k)/\eta)\bigr]$.
 
     \medskip
-    \textbf{Replicated:} a Newton solver and a pseudo-arclength path follower that trace the whole QRE correspondence and detect folds; checked against closed forms and the limits above.
+    \textbf{Two sources of error}: small samples (beliefs) and logit noise (cost).
+    $k\to\infty$ gives logit QRE; $\eta\to0$ gives sampling best response.
+
+    \column{0.47\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[xlabel={population share $x$ of action 1}, ylabel={share choosing action 1}, xmin=0, xmax=1, ymin=0, ymax=1, legend pos=south east, width=\linewidth, height=0.8\linewidth]
+        \addplot[black, thick] table[x=x, y=logit] {\datadir/replications/sle_rule_eta.dat}; \addlegendentry{logit ($k=\infty$)}
+        \addplot[red, thick] table[x=x, y=k1] {\datadir/replications/sle_rule_eta.dat}; \addlegendentry{$k=1$}
+        \addplot[orange, thick] table[x=x, y=k3] {\datadir/replications/sle_rule_eta.dat}; \addlegendentry{$k=3$}
+        \addplot[blue, thick] table[x=x, y=k10] {\datadir/replications/sle_rule_eta.dat}; \addlegendentry{$k=10$}
+        \addplot[gray, dashed, domain=0:1] {x};
+      \end{axis}
+    \end{tikzpicture}
+    {\scriptsize Response in the coordination game $\mathrm{diag}(2,1)$; equilibria are crossings with the diagonal. Small samples flatten the curve.}
+  \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{QRE replication: the own-payoff effect}
-    \framesubtitle{Asymmetric matching pennies}
-    \begin{columns}[c]
-        \column{0.45\textwidth}
-        Row payoffs $
-        \begin{pmatrix}9&0\\0&1
-        \end{pmatrix}$, column payoffs as in matching pennies.
-
-        \medskip
-        \textbf{Nash:} the row player mixes $50{:}50$, whatever the $9$ is, because mixing is pinned down by the \emph{column} player's indifference.
-
-        \medskip
-        \textbf{QRE:} the row player chooses the high-payoff action far more often: $\AmpRowAtOne$ at $\lambda=1$, still $\AmpRowAtTen$ at $\lambda=10$; the column player approaches its Nash $0.1$ ($\AmpColAtTen$).
-
-        \medskip
-        This is the effect seen in experiments (Goeree and Holt 2001) that Nash cannot explain.
-
-        \column{0.52\textwidth}
-        \begin{tikzpicture}
-            \begin{axis}[xlabel={precision $\lambda$}, ylabel={probability of first action}, xmin=0, xmax=10, ymin=0, ymax=1, legend pos=north east, width=\linewidth, height=0.8\linewidth]
-                \addplot[blue, thick] table[x=lambda, y=row] {\datadir/amp_qre.dat}; \addlegendentry{row, QRE}
-                \addplot[red, thick] table[x=lambda, y=col] {\datadir/amp_qre.dat}; \addlegendentry{column, QRE}
-                \addplot[blue, dashed, domain=0:10] {0.5}; \addlegendentry{row, Nash}
-                \addplot[red, dashed, domain=0:10] {0.1}; \addlegendentry{column, Nash}
-            \end{axis}
-        \end{tikzpicture}
-    \end{columns}
-\end{frame}
-
-% ---------------------------------------------------------------------
-\begin{frame}{QRE replication: the stag hunt correspondence}
-    \begin{columns}[c]
-        \column{0.47\textwidth}
-        $u(S,S)=4$, $u(S,H)=0$, $u(H,\cdot)=3$; Nash: $(S,S)$, $(H,H)$, mixed $P(S)=\tfrac34$.
-
-        \medskip
-        Symmetric QRE: $h(p,\lambda)=\log\tfrac{p}{1-p}-\lambda(4p-3)=0$.
-
-        \medskip
-        \textbf{Result.} One root for $\lambda<\lambda^*$, three for $\lambda>\lambda^*$; the fold solves $h=\partial_ph=0$.
-
-        \medskip
-        Path following on the full $2\times2$ game: $\lambda^*=\FoldLambda$, $p^*=\FoldStag$; \StagBranches{} branches, no asymmetric QRE found.
-
-        \medskip
-        \textbf{Selection}: the branch from uniform play goes to $(H,H)$; cooperation exists only for precise players.
-
-        \column{0.5\textwidth}
-        \begin{tikzpicture}
-            \begin{axis}[xlabel={precision $\lambda$}, ylabel={$P(\text{stag})$}, xmin=0, xmax=8, ymin=-0.02, ymax=1.02, legend pos=south east, width=\linewidth, height=0.8\linewidth]
-                \addplot[blue, thick] table[x=lambda, y=pstag] {\datadir/stag_principal.dat}; \addlegendentry{principal branch}
-                \addplot[red, thick] table[x=lambda, y=pstag] {\datadir/stag_brancha.dat}; \addlegendentry{second branch}
-                \addplot[black, dashed, domain=0:8] {0.75}; \addlegendentry{mixed Nash}
-                \addplot[only marks, mark=*, mark size=2pt] coordinates {(\FoldLambda, \FoldStag)};
-            \end{axis}
-        \end{tikzpicture}
-    \end{columns}
-\end{frame}
-
-% ---------------------------------------------------------------------
-\section{Cognitive hierarchy}
-
-\begin{frame}{Cognitive hierarchy}
-    \framesubtitle{Camerer, Ho and Chong (2004)}
-    \begin{columns}[T]
-        \column{0.5\textwidth}
-        \textbf{Setup.} Levels $k=0,1,2,\dots$ with Poisson($\tau$) shares $f(k)$. Level $0$ randomises uniformly; level $k$ best-responds to the normalised mix of levels $0,\dots,k-1$.
-
-        \medskip
-        One parameter $\tau$, the mean depth; estimates across games are around $1.5$.
-
-        \medskip
-        \textbf{Replicated} in the $\tfrac23$-beauty contest (choices $0..100$):
-        \begin{itemize}\small
-            \item level-$k$ choices: $\BcLevelModes$
-            \item CH levels at $\tau=\BcTau$: $\BcChLevelChoices$
-            \item predicted mean $\BcChMean$, far from Nash $0$
-        \end{itemize}
-        CH levels fall more slowly than level-$k$, because each level expects a mix of lower levels.
-
-        \column{0.47\textwidth}
-        \begin{tikzpicture}
-            \begin{axis}[xlabel={$\tau$}, ylabel={predicted mean choice}, xmin=0, xmax=4, ymin=0, ymax=55, legend pos=north east, width=\linewidth, height=0.7\linewidth]
-                \addplot[blue, thick] table[x=tau, y=ch] {\datadir/bc_ch_mean.dat}; \addlegendentry{CH}
-                \addplot[red, thick, dashed] table[x=tau, y=qch] {\datadir/bc_ch_mean.dat}; \addlegendentry{quantal CH}
-            \end{axis}
-        \end{tikzpicture}
-    \end{columns}
-\end{frame}
-
-% ---------------------------------------------------------------------
-\section{Extension 1: telling noise from depth}
-
-\begin{frame}{Stag hunt: noise and depth are not identified}
-    \begin{columns}[c]
-        \column{0.5\textwidth}
-        \textbf{Proposition.} Every stag frequency $\hat p\in(0,\tfrac12)$ is produced \emph{exactly} by one QRE ($\lambda$) and by one CH ($\tau$).
-
-        \medskip
-        \textbf{Proof idea.}
-        \begin{itemize}\small
-            \item CH: level $0$ plays stag w.p.\ $\tfrac12$; any belief with $P(S)\le\tfrac12$ makes hare best, so all levels $\ge1$ play hare: $P(S)=\tfrac12e^{-\tau}$, onto $(0,\tfrac12)$.
-            \item QRE: the principal branch is continuous and strictly decreasing from $\tfrac12$ to $0$.
-        \end{itemize}
-
-        \medskip
-        Both predict a Bernoulli distribution, so both reach the maximum likelihood on \emph{any} aggregate data: \textbf{a cost and a belief explanation are observationally equivalent here.}
-
-        \column{0.47\textwidth}
-        \begin{tikzpicture}
-            \begin{axis}[xlabel={parameter ($\lambda$ or $\tau$)}, ylabel={$P(\text{stag})$}, xmin=0, xmax=4, ymin=0, ymax=0.55, legend pos=north east, width=\linewidth, height=0.85\linewidth]
-                \addplot[blue, thick] table[x=lambda, y=pstag] {\datadir/stag_principal.dat}; \addlegendentry{QRE, $\lambda$}
-                \addplot[red, thick, dashed, domain=0:4, samples=80] {0.5*exp(-x)}; \addlegendentry{CH, $\tau$}
-            \end{axis}
-        \end{tikzpicture}
-    \end{columns}
-\end{frame}
-
-% ---------------------------------------------------------------------
-\begin{frame}{Beauty contest: noise and depth are identified}
-    \begin{columns}[T]
-        \column{0.49\textwidth}
-        \textbf{Same mean, different shapes.} CH ($\tau=\BcTau$), quantal CH and QRE all have mean $\BcChMean$:
-        \begin{tikzpicture}
-            \begin{axis}[xlabel={choice $x$}, ylabel={probability}, xmin=0, xmax=60, ymin=0, ymax=0.2, legend pos=north east, width=\linewidth, height=0.56\linewidth]
-                \addplot[blue, ycomb, thin] table[x=x, y=ch] {\datadir/bc_dist.dat}; \addlegendentry{CH}
-                \addplot[red, thick] table[x=x, y=qch] {\datadir/bc_dist.dat}; \addlegendentry{quantal CH}
-                \addplot[green!50!black, thick, dashed] table[x=x, y=qre] {\datadir/bc_dist.dat}; \addlegendentry{QRE}
-            \end{axis}
-        \end{tikzpicture}
-        {\small CH: spikes at the level choices; QRE: one smooth hump.}
-
-        \column{0.49\textwidth}
-        \textbf{How much data?} Simulate $n$ choices from quantal CH or QRE; fit both by maximum likelihood; $\RecReps$ replications.
-        \begin{tikzpicture}
-            \begin{axis}[xmode=log, log basis x=2, xlabel={sample size $n$}, ylabel={recovery rate}, ymin=0.5, ymax=1.01, legend pos=south east, width=\linewidth, height=0.56\linewidth, xtick={10,20,40,80,160,320}, xticklabels={10,20,40,80,160,320}]
-                \addplot[blue, thick, mark=*] table[x=n, y=ch] {\datadir/recovery.dat}; \addlegendentry{true model CH}
-                \addplot[red, thick, mark=square*] table[x=n, y=qre] {\datadir/recovery.dat}; \addlegendentry{true model QRE}
-            \end{axis}
-        \end{tikzpicture}
-        {\small From $n=\RecReliableN$ the true model wins in more than $95\%$ of data sets.}
-    \end{columns}
+\begin{frame}{Paper 2 replication: when is the equilibrium unique?}
+  \begin{columns}[c]
+    \column{0.45\textwidth}
+    Coordination game $\mathrm{diag}(2,1)$.
 
     \medskip
-    \centering
-    \textbf{Identifiability depends on the game, not only on the models.}
+    \textbf{Paper:} a unique equilibrium for every $\eta$ if and only if $k\le3$. \textbf{Replicated}: one equilibrium for $k=1,2,3$; three at small $\eta$ for $k=5,20,50$.
+
+    \medskip
+    Multiplicity starts at
+    $\eta=\SleFoldKFive$ ($k=5$), $\SleFoldKTwenty$ ($k=20$), $\SleFoldKFifty$ ($k=50$), approaching the logit value $\SleFoldLogit$.
+
+    \medskip
+    {\small Also found: the paper quotes $0.321$ as the SLE threshold; it is the logit one.}
+
+    \medskip
+    The paper's approximation error falls like $k^{-2}$: fitted slope $\SleSlopeDelta$ (plain logit: $\SleSlopeLogit$).
+
+    \column{0.52\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[xlabel={noise $\eta$}, ylabel={equilibrium share $x$}, xmin=0.05, xmax=0.6, ymin=-0.02, ymax=1.02, legend style={at={(0.97,0.5)}, anchor=east}, width=\linewidth, height=0.8\linewidth, unbounded coords=discard]
+        \addplot[only marks, mark=*, mark size=0.6pt, black, x filter/.expression={\thisrow{k}==0 ? x : nan}] table[x=eta, y=x] {\datadir/replications/sle_branches.dat}; \addlegendentry{logit}
+        \addplot[only marks, mark=*, mark size=0.6pt, red, x filter/.expression={\thisrow{k}==3 ? x : nan}] table[x=eta, y=x] {\datadir/replications/sle_branches.dat}; \addlegendentry{$k=3$}
+        \addplot[only marks, mark=*, mark size=0.6pt, blue, x filter/.expression={\thisrow{k}==5 ? x : nan}] table[x=eta, y=x] {\datadir/replications/sle_branches.dat}; \addlegendentry{$k=5$}
+      \end{axis}
+    \end{tikzpicture}
+  \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------------
-\section{Extension 2: learning foundations}
+\begin{frame}{Paper 2 in the stag hunt}
+  \begin{columns}[c]
+    \column{0.45\textwidth}
+    Each hunter sees $k$ others before choosing. Stag is worth it only if at least $\tfrac34$ of the sample hunts stag.
+
+    \medskip
+    Stable cooperation first exists at
+    \begin{center}
+      \begin{tabular}{lc}
+        \toprule
+        sample size & $\lambda^*$ \\
+        \midrule
+        $k\le4$ & never \\
+        $k=5$ & $\SleStagFoldFive$ \\
+        $k=10$ & $\SleStagFoldTen$ \\
+        $k=50$ & $\SleStagFoldFifty$ \\
+        $k=\infty$ (QRE) & $\SleStagFoldLogit$ \\
+        \bottomrule
+      \end{tabular}
+    \end{center}
+    \textbf{Small samples make cooperation harder}: one hare in a short sample is enough to scare a hunter off.
+
+    \column{0.52\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[xlabel={precision $\lambda$}, ylabel={most cooperative stable $P(\text{stag})$}, xmin=0, xmax=12, ymin=-0.03, ymax=1.03, legend pos=south east, width=\linewidth, height=0.8\linewidth, unbounded coords=jump]
+        \addplot[black, thick, x filter/.expression={\thisrow{k}==0 ? x : nan}] table[x=lambda, y=pstag] {\datadir/replications/sle_stag.dat}; \addlegendentry{QRE}
+        \addplot[blue, thick, x filter/.expression={\thisrow{k}==50 ? x : nan}] table[x=lambda, y=pstag] {\datadir/replications/sle_stag.dat}; \addlegendentry{$k=50$}
+        \addplot[orange, thick, x filter/.expression={\thisrow{k}==10 ? x : nan}] table[x=lambda, y=pstag] {\datadir/replications/sle_stag.dat}; \addlegendentry{$k=10$}
+        \addplot[red, thick, x filter/.expression={\thisrow{k}==5 ? x : nan}] table[x=lambda, y=pstag] {\datadir/replications/sle_stag.dat}; \addlegendentry{$k=5$}
+        \addplot[gray, thick, dashed, x filter/.expression={\thisrow{k}==4 ? x : nan}] table[x=lambda, y=pstag] {\datadir/replications/sle_stag.dat}; \addlegendentry{$k=4$}
+      \end{axis}
+    \end{tikzpicture}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\section{Comparison}
+
+\begin{frame}{All models in one game}
+  \framesubtitle{How much precision does stag-hunt cooperation need?}
+  \begin{columns}[c]
+    \column{0.52\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[xbar, width=0.95\linewidth, height=0.8\linewidth, xmin=0, xmax=9.5, xlabel={cooperation threshold $\lambda^*$},
+          symbolic y coords={SE-OB uniform,SE-OB Pareto,QRE,SLE k=50,SLE k=10,SLE k=5,CH}, ytick=data, y dir=reverse, y tick label style={font=\scriptsize},
+          nodes near coords, nodes near coords style={font=\scriptsize}, bar width=6pt, enlarge y limits=0.08]
+        \addplot[fill=blue!40] coordinates {(1,SE-OB uniform) (\SeobStagFoldPareto,SE-OB Pareto) (\SeobStagFoldLogit,QRE) (\SleStagFoldFifty,SLE k=50) (\SleStagFoldTen,SLE k=10) (\SleStagFoldFive,SLE k=5) };
+      \end{axis}
+    \end{tikzpicture}
+    {\scriptsize CH: never (every level above $0$ plays hare). SLE with $k\le4$: never.}
+
+    \column{0.45\textwidth}
+    \begin{itemize}
+      \item \textbf{Cost side} (SE-OB): lighter-tailed noise \emph{lowers} the threshold, from $3.59$ to $1$.
+      \item \textbf{Belief side} (SLE): small samples \emph{raise} it; for $k\le4$ cooperation never appears.
+      \item \textbf{Depth} (CH): no cooperation at all.
+    \end{itemize}
+    \medskip
+    Same game, same precision scale: \textbf{which ingredient is bounded decides whether cooperation survives.}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Can data tell noise from depth?}
+  \begin{columns}[T]
+    \column{0.49\textwidth}
+    \textbf{Stag hunt: no.} Every stag frequency in $(0,\tfrac12)$ is fit exactly by one QRE and by one CH.
+    \begin{tikzpicture}
+      \begin{axis}[xlabel={parameter ($\lambda$ or $\tau$)}, ylabel={$P(\text{stag})$}, xmin=0, xmax=4, ymin=0, ymax=0.55, legend pos=north east, width=\linewidth, height=0.6\linewidth]
+        \addplot[blue, thick] table[x=lambda, y=pstag] {\datadir/stag_principal.dat}; \addlegendentry{QRE, $\lambda$}
+        \addplot[red, thick, dashed, domain=0:4, samples=80] {0.5*exp(-x)}; \addlegendentry{CH, $\tau$}
+      \end{axis}
+    \end{tikzpicture}
+
+    \column{0.49\textwidth}
+    \textbf{Beauty contest: yes.} Simulate $n$ choices from one model, fit both, count how often the true one wins.
+    \begin{tikzpicture}
+      \begin{axis}[xmode=log, log basis x=2, xlabel={sample size $n$}, ylabel={recovery rate}, ymin=0.5, ymax=1.01, legend pos=south east, width=\linewidth, height=0.6\linewidth, xtick={10,20,40,80,160,320}, xticklabels={10,20,40,80,160,320}]
+        \addplot[blue, thick, mark=*] table[x=n, y=ch] {\datadir/recovery.dat}; \addlegendentry{true model CH}
+        \addplot[red, thick, mark=square*] table[x=n, y=qre] {\datadir/recovery.dat}; \addlegendentry{true model QRE}
+      \end{axis}
+    \end{tikzpicture}
+  \end{columns}
+  \centering
+  From about $\RecReliableN$ choices the right model wins $95\%$ of the time: \textbf{whether noise and depth can be told apart depends on the game.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Takeaways}
+  \begin{enumerate}
+    \item \textbf{Classical baselines}: QRE needs precision $\lambda>\FoldLambda$ for stag-hunt cooperation; CH predicts a beauty-contest average of $\BcChMean$ and never cooperates in the stag hunt.
+    \item \textbf{SE-OB}: replicated (train vs buses, closed forms; one inconsistency in a paper example). The shape of the noise alone moves the cooperation threshold from $3.59$ to $1$.
+    \item \textbf{SLE}: replicated (uniqueness iff $k\le3$, thresholds, $k^{-2}$ accuracy; a misattributed threshold in the paper). Small samples make cooperation harder, impossible for $k\le4$.
+    \item \textbf{Noise vs depth}: not identifiable in the stag hunt, identifiable from about $\RecReliableN$ observations in the beauty contest.
+  \end{enumerate}
+
+  \medskip
+  \textbf{Next}: estimate SE-OB and SLE on lab data from both games.
+
+  \medskip
+  \centering Thank you. Questions?
+\end{frame}
+
+% =====================================================================
+\appendix
+\begin{frame}{Learning foundations}
+  \framesubtitle{Where QRE and CH come from}
+  \begin{itemize}
+    \item Softmax ($Q$-)learning rests exactly at logit QRE.
+    \item A population that best-replies to a weighted memory of past play passes through level-$k$ (memory of last period only) or CH (memory weighted by level shares), exactly.
+    \item If agents stop after a random number of steps with the CH distribution, the population plays CH.
+  \end{itemize}
+  \centering
+  \textbf{Noise is where learning ends up; depth is when it stops.}
+\end{frame}
 
 \begin{frame}{Noise from learning: QRE is a rest point}
-    \begin{columns}[T]
-        \column{0.49\textwidth}
-        \textbf{Proposition.} Boltzmann $Q$-learning, $Q\leftarrow Q+\alpha(u(\sigma)-Q)$ with $\sigma=\softmax(\beta Q)$, rests exactly at the logit QRE with $\lambda=\beta$.
+  \begin{columns}[T]
+    \column{0.49\textwidth}
+    \textbf{Proposition.} Boltzmann $Q$-learning, $Q\leftarrow Q+\alpha(u(\sigma)-Q)$ with $\sigma=\softmax(\beta Q)$, rests exactly at the logit QRE with $\lambda=\beta$.
 
-        \medskip
-        \textbf{Simulation} (asymmetric matching pennies, $\beta=\LearnPrecision$): smooth fictitious play and $Q$-learning converge to the QRE ($P=\LearnQreRow$, $\LearnQreCol$).
+    \medskip
+    \textbf{Simulation} (asymmetric matching pennies, $\beta=\LearnPrecision$): smooth fictitious play and $Q$-learning converge to the QRE ($P=\LearnQreRow$, $\LearnQreCol$).
 
-        \medskip
-        Stag hunt, $\beta=\LearnStagPrecision>\lambda^*$: $Q$-learning ends at $P(S)=\LearnStagFromUniform$ from uniform play and $\LearnStagFromStag$ from a stag-leaning start; both are QRE.
+    \medskip
+    Stag hunt, $\beta=\LearnStagPrecision>\lambda^*$: $Q$-learning ends at $P(S)=\LearnStagFromUniform$ from uniform play and $\LearnStagFromStag$ from a stag-leaning start; both are QRE.
 
-        \column{0.49\textwidth}
-        \begin{tikzpicture}
-            \begin{axis}[xmode=log, ymode=log, xlabel={period $t$}, ylabel={distance to QRE}, legend pos=north east, width=\linewidth, height=0.75\linewidth, ymin=1e-17]
-                \addplot[blue, thick] table[x=t, y=sfp] {\datadir/learning_conv.dat}; \addlegendentry{smooth fictitious play}
-                \addplot[red, thick, dashed] table[x=t, y=q] {\datadir/learning_conv.dat}; \addlegendentry{Boltzmann $Q$-learning}
-            \end{axis}
-        \end{tikzpicture}
-    \end{columns}
+    \column{0.49\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[xmode=log, ymode=log, xlabel={period $t$}, ylabel={distance to QRE}, legend pos=north east, width=\linewidth, height=0.75\linewidth, ymin=1e-17]
+        \addplot[blue, thick] table[x=t, y=sfp] {\datadir/learning_conv.dat}; \addlegendentry{smooth fictitious play}
+        \addplot[red, thick, dashed] table[x=t, y=q] {\datadir/learning_conv.dat}; \addlegendentry{Boltzmann $Q$-learning}
+      \end{axis}
+    \end{tikzpicture}
+  \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------------
 \begin{frame}{Depth from learning: level-$k$ and CH as truncated learning}
-    A population starts at level-$0$ play; in period $t$ everyone responds to a \textbf{weighted memory} of past play,
-    \[
-        \beta^t=\sum_{h<t} w^t_h\,\sigma^h,\qquad \sigma^t=R\bigl(u(\beta^t)\bigr).
-    \]
-    \begin{center}
-        \begin{tabular}{@{}lll@{}}
-            \toprule
-            memory weights $w^t_h$ & learning rule & period $t$ play equals \\
-            \midrule
-            last period only & Cournot best reply & level $t$ of \textbf{level-$k$} \\
-            $\propto f(h)$, $h<t$ & level-share weighted fictitious play & level $t$ of \textbf{CH} \\
-            equal & fictitious play & level $t$ of CH with uniform shares \\
-            \bottomrule
-        \end{tabular}
-    \end{center}
+  A population starts at level-$0$ play; in period $t$ everyone responds to a \textbf{weighted memory} of past play,
+  \[
+    \beta^t=\sum_{h<t} w^t_h\,\sigma^h,\qquad \sigma^t=R\bigl(u(\beta^t)\bigr).
+  \]
+  \begin{center}
+    \begin{tabular}{@{}lll@{}}
+      \toprule
+      memory weights $w^t_h$ & learning rule & period $t$ play equals \\
+      \midrule
+      last period only & Cournot best reply & level $t$ of \textbf{level-$k$} \\
+      $\propto f(h)$, $h<t$ & level-share weighted fictitious play & level $t$ of \textbf{CH} \\
+      equal & fictitious play & level $t$ of CH with uniform shares \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
 
-    \textbf{Proposition} (induction on $t$). If agents stop learning after $K\sim f$ steps, the population plays the \textbf{CH distribution}.
-    In the beauty contest ($\tau=\DlTau$) the computed paths coincide with level-$k$ and CH exactly (total-variation gap $\DlGapLevel$).
+  \textbf{Proposition} (induction on $t$). If agents stop learning after $K\sim f$ steps, the population plays the \textbf{CH distribution}.
+  In the beauty contest ($\tau=\DlTau$) the computed paths coincide with level-$k$ and CH exactly (total-variation gap $\DlGapLevel$).
 
-    \medskip
-    \centering
-    \textbf{Depth = when learning stops.\quad Noise = where learning ends up.}
+  \medskip
+  \centering
+  \textbf{Depth = when learning stops.\quad Noise = where learning ends up.}
 \end{frame}
 
 % ---------------------------------------------------------------------
 \begin{frame}{Where learning ends up}
-    \begin{columns}[c]
-        \column{0.57\textwidth}
-        \begin{tikzpicture}
-            \begin{axis}[xlabel={period $t$ (= depth of reasoning)}, ylabel={mean choice}, xmin=0, xmax=40, ymin=0, ymax=70, legend pos=north east, width=\linewidth, height=0.72\linewidth, legend columns=2]
-                \addplot[blue, thick] table[x=t, y=cournot] {\datadir/depth_learning.dat}; \addlegendentry{Cournot}
-                \addplot[blue, dashed] table[x=t, y=cournotlogit] {\datadir/depth_learning.dat}; \addlegendentry{+ logit}
-                \addplot[green!50!black, thick] table[x=t, y=fp] {\datadir/depth_learning.dat}; \addlegendentry{FP}
-                \addplot[green!50!black, dashed] table[x=t, y=fplogit] {\datadir/depth_learning.dat}; \addlegendentry{+ logit}
-                \addplot[red, thick] table[x=t, y=primacy] {\datadir/depth_learning.dat}; \addlegendentry{CH-weighted}
-                \addplot[red, dashed] table[x=t, y=primacylogit] {\datadir/depth_learning.dat}; \addlegendentry{+ logit}
-            \end{axis}
-        \end{tikzpicture}
+  \begin{columns}[c]
+    \column{0.57\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[xlabel={period $t$ (= depth of reasoning)}, ylabel={mean choice}, xmin=0, xmax=40, ymin=0, ymax=70, legend pos=north east, width=\linewidth, height=0.72\linewidth, legend columns=2]
+        \addplot[blue, thick] table[x=t, y=cournot] {\datadir/depth_learning.dat}; \addlegendentry{Cournot}
+        \addplot[blue, dashed] table[x=t, y=cournotlogit] {\datadir/depth_learning.dat}; \addlegendentry{+ logit}
+        \addplot[green!50!black, thick] table[x=t, y=fp] {\datadir/depth_learning.dat}; \addlegendentry{FP}
+        \addplot[green!50!black, dashed] table[x=t, y=fplogit] {\datadir/depth_learning.dat}; \addlegendentry{+ logit}
+        \addplot[red, thick] table[x=t, y=primacy] {\datadir/depth_learning.dat}; \addlegendentry{CH-weighted}
+        \addplot[red, dashed] table[x=t, y=primacylogit] {\datadir/depth_learning.dat}; \addlegendentry{+ logit}
+      \end{axis}
+    \end{tikzpicture}
 
-        \column{0.4\textwidth}
-        Beauty contest; the first steps are level-$k$ ($50, 33, 22, 15$) or CH ($50, 33, 27, 24$).
-        \begin{itemize}\small
-            \item \textbf{Cournot}: rests at Nash; with logit ($\lambda=\DlPrecision$) at the \textbf{QRE}, mean $\DlCournotLogitRest$.
-            \item \textbf{Fictitious play}: slowly to Nash ($\DlFpAtSixty$ at $t=60$, $\DlFpAtTwoThousand$ at $t=2000$).
-            \item \textbf{CH-weighted memory}: \textbf{never reaches Nash}; rests at $\DlPrimacyRest$, the limit of the CH levels.
-        \end{itemize}
-        A learning rule with a CH-like rest point: overweight early observations.
-    \end{columns}
+    \column{0.4\textwidth}
+    Beauty contest; the first steps are level-$k$ ($50, 33, 22, 15$) or CH ($50, 33, 27, 24$).
+    \begin{itemize}\small
+      \item \textbf{Cournot}: rests at Nash; with logit ($\lambda=\DlPrecision$) at the \textbf{QRE}, mean $\DlCournotLogitRest$.
+      \item \textbf{Fictitious play}: slowly to Nash ($\DlFpAtSixty$ at $t=60$, $\DlFpAtTwoThousand$ at $t=2000$).
+      \item \textbf{CH-weighted memory}: \textbf{never reaches Nash}; rests at $\DlPrimacyRest$, the limit of the CH levels.
+    \end{itemize}
+    A learning rule with a CH-like rest point: overweight early observations.
+  \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------------
 \section{Extension 3: the kind of noise}
 
-\begin{frame}{Does the kind of noise matter?}
-    \framesubtitle{Optimistic beliefs about payoff shocks (Gui and Ta\c{s}kesen 2026)}
-    \begin{columns}[c]
-        \column{0.47\textwidth}
-        Logit comes from Gumbel shocks. If players are optimistic about how shocks correlate, equilibrium is a regularised game:
-        \begin{itemize}\small
-            \item Gumbel shocks $\to$ logit (QRE);
-            \item uniform shocks $\to$ $\operatorname{sparsemax}(u/\gamma)$, which can be exactly zero;
-            \item Pareto shocks in between.
-        \end{itemize}
-        Same stag hunt, precision $\lambda=1/\gamma$. Cooperation appears at
-        $\lambda^*=\SeobStagFoldLogit$ (logit), $\SeobStagFoldPareto$ (Pareto), $\SeobStagFoldUniform$ (uniform, exactly $1$).
-        With uniform shocks stag is dropped \emph{entirely} for $\tfrac13\le\lambda<1$.
-
-        \medskip
-        \textbf{The shape of the noise moves the threshold as much as its size.}
-
-        \column{0.5\textwidth}
-        \begin{tikzpicture}
-            \begin{axis}[xlabel={precision $\lambda$}, ylabel={$P(\text{stag})$}, xmin=0, xmax=6, ymin=-0.03, ymax=1.03, legend pos=south east, width=\linewidth, height=0.8\linewidth]
-                \addplot[only marks, mark=*, mark size=0.5pt, green!50!black] table[x=lambda, y=pstag] {\datadir/replications/seob_stag_logit.dat}; \addlegendentry{logit}
-                \addplot[only marks, mark=*, mark size=0.5pt, orange] table[x=lambda, y=pstag] {\datadir/replications/seob_stag_pareto.dat}; \addlegendentry{Pareto}
-                \addplot[only marks, mark=*, mark size=0.5pt, blue] table[x=lambda, y=pstag] {\datadir/replications/seob_stag_uniform.dat}; \addlegendentry{uniform}
-            \end{axis}
-        \end{tikzpicture}
-    \end{columns}
-\end{frame}
-
-% ---------------------------------------------------------------------
-\begin{frame}{Takeaways}
-    \begin{enumerate}
-        \item \textbf{QRE and CH replicated}: QRE responds to own payoffs and selects equilibria through its principal branch (hare in the stag hunt, $\lambda^*=\FoldLambda$); CH with $\tau=\BcTau$ predicts a beauty-contest mean of $\BcChMean$.
-        \item \textbf{Noise vs depth is a property of the game}: observationally equivalent in the stag hunt (proof), separated by $\approx\RecReliableN$ observations in the beauty contest.
-        \item \textbf{Noise is where learning goes; depth is when it stops}: softmax learning rests at QRE; Cournot and level-share weighted fictitious play pass exactly through level-$k$ and CH; truncated learners play the CH distribution; overweighting early observations gives a CH-like rest point.
-        \item \textbf{The kind of noise matters}: the stag-hunt cooperation threshold is $3.59$, $2.76$ or $1$ by the shape of the shocks alone.
-    \end{enumerate}
-
-    \medskip
-    \textbf{Next:} repeated beauty-contest data to test one-level-per-round learning; individual-level data to separate noise from depth.
-
-    \medskip
-    \centering Thank you. Questions?
-\end{frame}
-
-% =====================================================================
-\appendix
 
 \begin{frame}{Proofs}
-    \small
-    \textbf{Stag-hunt fold.} $\partial_p^2h=(2p-1)/(p^2(1-p)^2)$: concave on $(0,\tfrac12]$, convex on $[\tfrac12,1)$. One up-crossing below $\tfrac12$; none on $(\tfrac12,\tfrac34)$; on $[\tfrac34,1)$ zero, one or two roots by the sign of $m(\lambda)=\min h$, strictly decreasing in $\lambda$ since $\partial_\lambda h=3-4p<0$.
+  \small
+  \textbf{Stag-hunt fold.} $\partial_p^2h=(2p-1)/(p^2(1-p)^2)$: concave on $(0,\tfrac12]$, convex on $[\tfrac12,1)$. One up-crossing below $\tfrac12$; none on $(\tfrac12,\tfrac34)$; on $[\tfrac34,1)$ zero, one or two roots by the sign of $m(\lambda)=\min h$, strictly decreasing in $\lambda$ since $\partial_\lambda h=3-4p<0$.
 
-    \medskip
-    \textbf{Q-learning rest points.} At a rest point $Q_p=u_p(\sigma)$, so $\sigma_p=\softmax(\beta u_p(\sigma))$; conversely set $Q_p=u_p(\sigma)$ at a QRE.
+  \medskip
+  \textbf{Q-learning rest points.} At a rest point $Q_p=u_p(\sigma)$, so $\sigma_p=\softmax(\beta u_p(\sigma))$; conversely set $Q_p=u_p(\sigma)$ at a QRE.
 
-    \medskip
-    \textbf{Truncated learning = CH.} Induction: $\sigma^0$ is level $0$. If $\sigma^h$ is level $h$ for $h<t$, the primacy belief $\sum_{h<t}f(h)\sigma^h/\sum_{h<t}f(h)$ is exactly the CH belief of level $t$, so $\sigma^t=R(u(\cdot))$ is level $t$. A population with stopping times $K\sim f$ plays $\sum_k f(k)\sigma^k$, the CH aggregate. With last-period weights the belief is $\sigma^{t-1}$: level-$k$.
+  \medskip
+  \textbf{Truncated learning = CH.} Induction: $\sigma^0$ is level $0$. If $\sigma^h$ is level $h$ for $h<t$, the primacy belief $\sum_{h<t}f(h)\sigma^h/\sum_{h<t}f(h)$ is exactly the CH belief of level $t$, so $\sigma^t=R(u(\cdot))$ is level $t$. A population with stopping times $K\sim f$ plays $\sum_k f(k)\sigma^k$, the CH aggregate. With last-period weights the belief is $\sigma^{t-1}$: level-$k$.
 
-    \medskip
-    \textbf{Sparsemax stag hunt.} $p=\operatorname{clip}\bigl(\tfrac12+\tfrac\lambda2(4p-3)\bigr)$: interior root for $\lambda<\tfrac13$; only $p=0$ for $\tfrac13\le\lambda<1$; $\{0,\tfrac{3\lambda-1}{4\lambda-2},1\}$ for $\lambda\ge1$.
+  \medskip
+  \textbf{Sparsemax stag hunt.} $p=\operatorname{clip}\bigl(\tfrac12+\tfrac\lambda2(4p-3)\bigr)$: interior root for $\lambda<\tfrac13$; only $p=0$ for $\tfrac13\le\lambda<1$; $\{0,\tfrac{3\lambda-1}{4\lambda-2},1\}$ for $\lambda\ge1$.
 \end{frame}
 
 \begin{frame}{Other experiments}
-    \small
-    \begin{itemize}
-        \item \textbf{Rational inattention vs logit}: safe option used all-or-nothing at $\mu^*=\RiThreshold$; logit always gives it $\approx\LogitSafeAtThreshold$.
-        \item \textbf{Fictitious play}: converges in matching pennies; in Shapley's game beliefs stay $\ge\FpShapleyMinLate$ from Nash, runs grow $\times\FpShapleyRatio$.
-        \item \textbf{Automata} (repeated PD, $\le3$ states): state costs cut equilibria $\AutThreeEqFree\to\AutThreeEqCostly$; grim trigger fails; one cooperative ``handshake'' equilibrium survives.
-        \item \textbf{Search}: satisficing at $r^*=1-\sqrt{2c}=\SearchReservation$ is optimal (simulation $\SearchSimValue$).
-        \item \textbf{Berk--Nash}: a linear model of $\sqrt a$ returns makes a learner settle at $a=\BnAction$ instead of $\BnOptimum$ ($-\BnLossPct\%$).
-        \item \textbf{Six recent models replicated}: optimistic beliefs, limit QRE, satisficing equilibrium, sampling logit, robust inattention, correlated QRE.
-    \end{itemize}
+  \small
+  \begin{itemize}
+    \item \textbf{Rational inattention vs logit}: safe option used all-or-nothing at $\mu^*=\RiThreshold$; logit always gives it $\approx\LogitSafeAtThreshold$.
+    \item \textbf{Fictitious play}: converges in matching pennies; in Shapley's game beliefs stay $\ge\FpShapleyMinLate$ from Nash, runs grow $\times\FpShapleyRatio$.
+    \item \textbf{Automata} (repeated PD, $\le3$ states): state costs cut equilibria $\AutThreeEqFree\to\AutThreeEqCostly$; grim trigger fails; one cooperative ``handshake'' equilibrium survives.
+    \item \textbf{Search}: satisficing at $r^*=1-\sqrt{2c}=\SearchReservation$ is optimal (simulation $\SearchSimValue$).
+    \item \textbf{Berk--Nash}: a linear model of $\sqrt a$ returns makes a learner settle at $a=\BnAction$ instead of $\BnOptimum$ ($-\BnLossPct\%$).
+    \item \textbf{Six recent models replicated}: optimistic beliefs, limit QRE, satisficing equilibrium, sampling logit, robust inattention, correlated QRE.
+  \end{itemize}
 \end{frame}
+
+
 
 \end{document}

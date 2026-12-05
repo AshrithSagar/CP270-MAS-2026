@@ -41,6 +41,7 @@ from .robust_inattention import (
 from .sampling_logit import (
     CoordinationGame,
     DeltaApproximation,
+    LinearPopulationGame,
     LogitRule,
     SamplingBestResponse,
     SamplingLogitRule,
@@ -556,6 +557,76 @@ class SamplingLogitReplication(Experiment):
 
 
 # ---------------------------------------------------------------------------------------------
+class SamplingStagHunt(Experiment):
+    """Extension of Osawa (2026) to the stag hunt: how sample size k moves the cooperation threshold."""
+
+    STAG: ClassVar[np.ndarray] = np.array([[4.0, 0.0], [3.0, 3.0]])
+    SAMPLES: ClassVar[dict[int, str]] = {
+        2: "Two",
+        4: "Four",
+        5: "Five",
+        10: "Ten",
+        20: "Twenty",
+        50: "Fifty",
+    }
+
+    def __init__(self, max_precision: float = 12.0, step: float = 0.1) -> None:
+        self.max_precision = max_precision
+        self.step = step
+
+    @property
+    @override
+    def title(self) -> str:
+        return "SLE in the stag hunt: sample size and the cooperation threshold"
+
+    def _rule(self, k: int, precision: float) -> SamplingLogitRule | LogitRule:
+        game = LinearPopulationGame(self.STAG)
+        return (
+            LogitRule(game, 1.0 / precision)
+            if k == 0
+            else SamplingLogitRule(game, k, 1.0 / precision)
+        )
+
+    @override
+    def run(self) -> ExperimentResult:
+        finder = TwoActionFixedPoints(2001)
+        grid = np.arange(0.2, self.max_precision + 1e-9, self.step)
+        rows: list[tuple[float, float, float]] = []
+        facts: list[Fact] = []
+        for k in (0, *self.SAMPLES):
+            for lam in grid:
+                stable = self._stable(k, float(lam), finder)
+                rows.append((float(k), float(lam), stable))
+            label = "Logit" if k == 0 else self.SAMPLES[k]
+            count = lambda lam, k=k: len(finder.find(self._rule(k, lam)))
+            if count(40.0) >= 3:
+                facts.append(
+                    Fact(
+                        f"SleStagFold{label}",
+                        MultiplicityThreshold.locate(count, 0.5, 40.0),
+                        2,
+                    )
+                )
+            else:
+                facts.append(Fact(f"SleStagFold{label}", "never"))
+        return ExperimentResult(
+            tables=[DataTable("sle_stag", ("k", "lambda", "pstag"), tuple(rows))],
+            facts=facts,
+        )
+
+    def _stable(self, k: int, precision: float, finder: TwoActionFixedPoints) -> float:
+        """Highest fixed point whose map has slope below one (a stable rest point)."""
+        rule = self._rule(k, precision)
+        shift = lambda s: float(rule(np.array([s, 1.0 - s]))[0])
+        for root in sorted(finder.find(rule), reverse=True):
+            h = 1e-6
+            low, high = max(root - h, 0.0), min(root + h, 1.0)
+            if (shift(high) - shift(low)) / (high - low) < 1.0:
+                return root
+        return float("nan")
+
+
+# ---------------------------------------------------------------------------------------------
 class RobustInattentionReplication(Experiment):
     """Hansen, Miao and Xing (2025): Section 5 figures, plus robustness in our safe-option problem."""
 
@@ -836,6 +907,7 @@ class ReplicationCatalogue:
             LimitQREReplication(),
             SatisficingReplication(),
             SamplingLogitReplication(),
+            SamplingStagHunt(),
             RobustInattentionReplication(),
             CorrelatedQREReplication(),
         ]

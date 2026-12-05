@@ -27,6 +27,14 @@ from .automata import (
     PlayPath,
     RepeatedGame,
 )
+from .depth_learning import (
+    DepthLearning,
+    EqualMemory,
+    LastPeriod,
+    LevelShareMemory,
+    MemoryKernel,
+    TruncatedLearners,
+)
 from .estimation import (
     CHChoiceModel,
     ChoiceData,
@@ -88,6 +96,8 @@ __all__ = [
     "ChoiceData",
     "ChoiceModel",
     "CognitiveHierarchy",
+    "DepthLearning",
+    "EqualMemory",
     "ExplicitLevels",
     "FictitiousPlay",
     "Game",
@@ -95,9 +105,11 @@ __all__ = [
     "Generator",
     "GoldenSection",
     "GridRoots",
+    "LastPeriod",
     "LearningDynamic",
     "LeastSquaresLearner",
     "LevelK",
+    "LevelShareMemory",
     "LinearInParameterFamily",
     "LinearModel",
     "LogitBenchmark",
@@ -110,6 +122,7 @@ __all__ = [
     "MachineSpace",
     "MatrixPopulationGame",
     "MaximumLikelihoodEstimator",
+    "MemoryKernel",
     "MisspecifiedDecisionProblem",
     "ModelRecoveryStudy",
     "MooreMachine",
@@ -136,5 +149,6 @@ __all__ = [
     "StoppingRule",
     "SymmetricGame",
     "TabulatedChoiceModel",
+    "TruncatedLearners",
     "UniformOffers",
 ]

@@ -46,7 +46,7 @@ Models of bounded rationality relax these assumptions in a controlled way.
 We survey the main families of such models: satisficing and search, probabilistic choice and quantal response equilibrium (QRE), rational inattention, finite-depth reasoning (level-$k$ and cognitive hierarchy), misspecified beliefs, and limits on memory and computation, together with the learning dynamics that connect them to multi-agent systems.
 We write every model as a triple, a feasible set, a cost and a belief operator, each relaxing one assumption behind Nash equilibrium, combined with a fixed-point, recursive or dynamic solution concept, and we show that an entropy-regularised choice problem links logit choice, QRE, rational inattention and the rest points of standard learning rules.
 The experiments locate the fold of the stag-hunt QRE correspondence, compare QRE with cognitive hierarchy in the beauty contest, show how rational inattention differs from logit choice, check that learning dynamics converge to QRE, and measure how much data is needed to tell QRE from cognitive hierarchy.
-We also reimplement six models published between 2025 and 2026 and identify patterns across them: the shape of the cost, not only its size, decides which options are excluded and which equilibrium is selected, and new models are mostly compositions of existing ingredients.
+We show that level-$k$ and CH are exactly the transients of Cournot and level-share-weighted fictitious play, so that depth is a stopping time of learning and noise its rest point. We also reimplement six models published between 2025 and 2026 and identify patterns across them: the shape of the cost, not only its size, decides which options are excluded and which equilibrium is selected, and new models are mostly compositions of existing ingredients.
 The experiments also show that satisficing is optimal under a search cost, that a cost on automaton states removes grim trigger and leaves a single cooperative equilibrium among three-state machines in the repeated prisoner's dilemma, that a learner with a misspecified model converges to a Berk--Nash equilibrium away from the optimum, and that classical fictitious play cycles in Shapley's game.
 \end{abstract}
 
@@ -525,6 +525,37 @@ Play goes round six of the nine cells in a fixed order, in runs whose lengths gr
 \caption{Classical fictitious play. Left: total-variation distance of the beliefs to the Nash equilibrium. Right: lengths of successive runs of constant play in Shapley's game.}\label{fig:fp}
 \end{figure}
 
+\subsection{Learning foundations for finite depth}\label{sec:depthlearning}
+
+QRE is the rest point of softmax learning (\cref{prop:qlearning}). The preliminary report asked whether some learning process produces level-$k$ or CH behaviour. Let a population start at level-$0$ play $\sigma^0$ and in each period respond to a weighted memory of past play,
+\[
+  \beta^t=\sum_{h<t}w^t_h\,\sigma^h,\qquad \sigma^t=R\bigl(u(\beta^t)\bigr).
+\]
+
+\begin{proposition}\label{prop:depthlearning}
+With last-period weights ($w^t_{t-1}=1$, Cournot best reply), $\sigma^t$ is the level-$t$ strategy of the level-$k$ model. With weights $w^t_h\propto f(h)$ for $h<t$, $\sigma^t$ is the level-$t$ strategy of CH with level shares $f$; with equal weights (fictitious play) it is that of CH with uniform shares. A population in which each member stops learning after $K\sim f$ steps plays the CH aggregate $\sum_k f(k)\sigma^k$.
+\end{proposition}
+\begin{proof}
+By induction on $t$: $\sigma^0$ is level $0$; if $\sigma^h$ is level $h$ for all $h<t$, the belief $\beta^t$ is exactly the belief of a level-$t$ player in the respective model, so $\sigma^t$ is its response.
+\end{proof}
+
+The proof is elementary; the point is the interpretation. In the beauty contest with $\tau=\DlTau$, the computed trajectories coincide with the level-$k$ and CH strategies (total-variation gaps $\DlGapLevel$, $\DlGapCh$ and $\DlGapPopulation$). Reasoning depth is a \emph{stopping time} of learning, while noise changes where learning \emph{ends}: Cournot dynamics reach Nash (mean $\DlCournotRest$ on the integer grid), and with logit responses ($\lambda=\DlPrecision$) they rest at the QRE (mean $\DlCournotLogitRest$, fixed-point residual $\DlQreResidual$); fictitious play approaches Nash slowly (mean $\DlFpAtSixty$ after $60$ periods, $\DlFpAtTwoThousand$ after $2000$). The CH-weighted memory, which overweights early observations, never reaches Nash: it rests at $\DlPrimacyRest$, the limit of the CH level choices ($\DlChLimitLevel$). So a learning rule with a CH-like rest point exists, and it is one with primacy-weighted memory (\cref{fig:depthlearning}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xlabel={period $t$ (depth of reasoning)}, ylabel={mean choice}, xmin=0, xmax=40, ymin=0, ymax=70, legend pos=north east, legend columns=2, width=0.62\textwidth, height=0.38\textwidth]
+  \addplot[blue, thick] table[x=t, y=cournot] {data/depth_learning.dat}; \addlegendentry{Cournot}
+  \addplot[blue, dashed] table[x=t, y=cournotlogit] {data/depth_learning.dat}; \addlegendentry{+ logit}
+  \addplot[green!50!black, thick] table[x=t, y=fp] {data/depth_learning.dat}; \addlegendentry{fictitious play}
+  \addplot[green!50!black, dashed] table[x=t, y=fplogit] {data/depth_learning.dat}; \addlegendentry{+ logit}
+  \addplot[red, thick] table[x=t, y=primacy] {data/depth_learning.dat}; \addlegendentry{CH-weighted}
+  \addplot[red, dashed] table[x=t, y=primacylogit] {data/depth_learning.dat}; \addlegendentry{+ logit}
+\end{axis}
+\end{tikzpicture}
+\caption{Mean choice in the beauty contest under three memory kernels, with best responses (solid) and logit responses (dashed). Period $t$ of the Cournot and CH-weighted paths is exactly level $t$ of level-$k$ and CH.}\label{fig:depthlearning}
+\end{figure}
+
 %======================================================================
 \section{Recent models: replications and patterns}\label{sec:recent}
 %======================================================================
@@ -635,7 +666,7 @@ These are open directions suggested; we have not checked each against the most r
 \begin{enumerate}[nosep]
   \item \emph{Identifiability across games.} \Cref{prop:identification} and \cref{sec:recovery} give two extremes. A systematic study over classes of games (dominance-solvable, coordination, zero-sum) of when QRE, CH and noisy introspection \cite{GoereeHolt2004} can be separated would extend \cite{Haile2008, Melo2019}.
   \item \emph{Depth and noise together.} Quantal CH has two parameters $(\tau,\lambda)$. Mapping where its predictions coincide with QRE or with CH, and where its correspondence has folds, would connect \cref{sec:stag,sec:beauty}; heterogeneous QRE \cite{RogersPalfreyCamerer2009} is the closest existing framework.
-  \item \emph{Learning foundations for finite depth.} QRE is the rest point of standard learning rules (\cref{prop:qlearning}); level-$k$ and CH lack comparable foundations. Agents with a bounded look-ahead or opponent-modelling depth \cite{Wen2020} could be analysed for which behaviour they converge to.
+  \item \emph{Learning foundations for finite depth.} \Cref{prop:depthlearning} realises level-$k$ and CH as truncated learning and gives a CH-like rest point; open is which memory kernels people actually use, which repeated beauty-contest data (choices moving one level per round) could test, and agents with bounded look-ahead \cite{Wen2020}.
   \item \emph{Endogenous effort in multi-agent systems.} Giving agents a budget for computation or information and letting them choose depth \cite{AlaouiPenta2016} or attention \cite{Sims2003} strategically, for example in coordination games, where cheap thinking may help or hurt coordination.
   \item \emph{Other information costs.} Replacing the KL cost of \cref{prop:gibbs} by $\ell_1$ (sparsity), Wasserstein or Tsallis costs changes the response rule; existence, uniqueness and folds of the resulting equilibria are less studied \cite{Fosgerau2020, Gabaix2014}. The quantile regularisers of \cite{GuiTaskesen2026} are one such family; \cref{sec:recent} shows that they move the stag-hunt fold, and a general account of how the cost's shape moves folds is open.
   \item \emph{Bounded memory through learning.} Training finite-state policies in the repeated prisoner's dilemma with a penalty on states, and checking whether learning reaches the equilibria enumerated in \cref{sec:automata}; finitely repeated games \cite{Neyman1985} and machines with more states are the next cases.

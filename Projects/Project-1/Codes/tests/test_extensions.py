@@ -8,10 +8,16 @@ import numpy as np
 import pytest
 
 from rationality.models import (
+    BeautyContest,
     BestResponse,
+    CognitiveHierarchy,
+    DepthLearning,
     FictitiousPlay,
     GameLibrary,
+    LastPeriod,
     LeastSquaresLearner,
+    LevelK,
+    LevelShareMemory,
     LinearModel,
     LogitResponse,
     MachineGame,
@@ -20,6 +26,7 @@ from rationality.models import (
     MachineSpace,
     MisspecifiedDecisionProblem,
     MooreMachine,
+    PoissonLevels,
     PowerReturns,
     ProfileOps,
     RepeatedGame,
@@ -29,6 +36,7 @@ from rationality.models import (
     SearchSimulator,
     Simplex,
     SmoothFictitiousPlay,
+    TruncatedLearners,
     UniformOffers,
 )
 
@@ -167,3 +175,32 @@ class TestFictitiousPlay:
         assert min(trajectory.distances_to(nash)[25_000:]) > 0.1
         runs = trajectory.run_lengths()[1:-1]
         assert all(b > a for a, b in pairwise(runs[3:]))
+
+
+class TestDepthLearning:
+    GAME = BeautyContest(p=2.0 / 3.0, grid=np.arange(0.0, 101.0))
+    LEVELS = PoissonLevels(1.5)
+
+    def test_cournot_path_is_level_k(self) -> None:
+        levels = LevelK(self.GAME, self.LEVELS, max_level=8).level_strategies()
+        path = DepthLearning(self.GAME, LastPeriod()).trajectory(8)
+        assert all(np.allclose(a, b) for a, b in zip(levels, path, strict=True))
+
+    def test_level_share_memory_path_is_ch(self) -> None:
+        model = CognitiveHierarchy(self.GAME, self.LEVELS, max_level=8)
+        path = DepthLearning(self.GAME, LevelShareMemory(self.LEVELS)).trajectory(8)
+        assert all(
+            np.allclose(a, b)
+            for a, b in zip(model.level_strategies(), path, strict=True)
+        )
+        population = TruncatedLearners(
+            DepthLearning(self.GAME, LevelShareMemory(self.LEVELS)), self.LEVELS, 8
+        )
+        assert np.allclose(population.aggregate(), model.aggregate())
+
+    def test_noisy_cournot_rests_at_qre(self) -> None:
+        rule = LogitResponse(0.05)
+        end = DepthLearning(self.GAME, LastPeriod(), rule).trajectory(300)[-1]
+        assert np.allclose(
+            end, rule.respond(self.GAME.payoffs_against(end)), atol=1e-12
+        )

@@ -14,11 +14,15 @@ from ..models import (
     BoltzmannQLearning,
     CHChoiceModel,
     CognitiveHierarchy,
+    DepthLearning,
+    EqualMemory,
     FictitiousPlay,
     GameLibrary,
     Generator,
+    LastPeriod,
     LeastSquaresLearner,
     LevelK,
+    LevelShareMemory,
     LinearModel,
     LogitBenchmark,
     LogitQRESolver,
@@ -43,6 +47,7 @@ from ..models import (
     Simplex,
     SmoothFictitiousPlay,
     TabulatedChoiceModel,
+    TruncatedLearners,
     UniformOffers,
 )
 from ..models.simplex import Vector
@@ -566,6 +571,91 @@ class FictitiousPlayCycles(Experiment):
         )
 
 
+class DepthLearningFoundations(Experiment):
+    """Level-k and CH as truncated learning; QRE as the rest point of noisy learning (beauty contest)."""
+
+    def __init__(
+        self, tau: float = 1.5, precision: float = 0.05, periods: int = 60
+    ) -> None:
+        self.tau, self.precision, self.periods = tau, precision, periods
+
+    @property
+    @override
+    def title(self) -> str:
+        return "Learning foundations for finite depth"
+
+    @override
+    def run(self) -> ExperimentResult:
+        game = BeautyContest(p=2.0 / 3.0, grid=np.arange(0.0, 101.0))
+        levels = PoissonLevels(self.tau)
+        kernels = {
+            "cournot": LastPeriod(),
+            "fp": EqualMemory(),
+            "primacy": LevelShareMemory(levels),
+        }
+        paths = {}
+        for key, kernel in kernels.items():
+            paths[key] = DepthLearning(game, kernel).trajectory(self.periods)
+            paths[key + "logit"] = DepthLearning(
+                game, kernel, LogitResponse(self.precision)
+            ).trajectory(self.periods)
+        rows = tuple(
+            (float(t), *(game.mean(paths[k][t]) for k in paths))
+            for t in range(self.periods + 1)
+        )
+        depth = 10
+        level_k = LevelK(game, levels, max_level=depth).level_strategies()
+        hierarchy = CognitiveHierarchy(game, levels, max_level=depth)
+        gap_level = max(
+            Simplex.total_variation(a, b)
+            for a, b in zip(level_k, paths["cournot"], strict=False)
+        )
+        gap_ch = max(
+            Simplex.total_variation(a, b)
+            for a, b in zip(
+                hierarchy.level_strategies(), paths["primacy"], strict=False
+            )
+        )
+        population = TruncatedLearners(
+            DepthLearning(game, LevelShareMemory(levels)), levels, depth
+        ).aggregate()
+        gap_population = Simplex.total_variation(population, hierarchy.aggregate())
+        long_run = DepthLearning(
+            game, LastPeriod(), LogitResponse(self.precision)
+        ).trajectory(400)[-1]
+        residual = Simplex.total_variation(
+            long_run,
+            LogitResponse(self.precision).respond(game.payoffs_against(long_run)),
+        )
+        fp_long = DepthLearning(game, EqualMemory()).trajectory(2000)[-1]
+        return ExperimentResult(
+            tables=[DataTable("depth_learning", ("t", *paths.keys()), rows)],
+            facts=[
+                Fact("DlTau", self.tau, 1),
+                Fact("DlPrecision", self.precision, 2),
+                Fact("DlGapLevel", "0")
+                if gap_level == 0.0
+                else Fact.scientific("DlGapLevel", gap_level, 0),
+                Fact("DlGapCh", "0")
+                if gap_ch == 0.0
+                else Fact.scientific("DlGapCh", gap_ch, 0),
+                Fact("DlGapPopulation", "0")
+                if gap_population == 0.0
+                else Fact.scientific("DlGapPopulation", gap_population, 0),
+                Fact("DlPrimacyRest", game.mean(paths["primacy"][-1]), 1),
+                Fact("DlPrimacyLogitRest", game.mean(paths["primacylogit"][-1]), 1),
+                Fact("DlCournotRest", game.mean(paths["cournot"][-1]), 1),
+                Fact("DlCournotLogitRest", game.mean(long_run), 2),
+                Fact("DlQreResidual", "0")
+                if residual == 0.0
+                else Fact.scientific("DlQreResidual", residual, 0),
+                Fact("DlFpAtSixty", game.mean(paths["fp"][-1]), 1),
+                Fact("DlFpAtTwoThousand", game.mean(fp_long), 1),
+                Fact("DlChLimitLevel", game.mean(hierarchy.level_strategies()[-1]), 1),
+            ],
+        )
+
+
 class Catalogue:
     @staticmethod
     def all() -> list[Experiment]:
@@ -579,4 +669,5 @@ class Catalogue:
             AutomataPrisonersDilemma(),
             MisspecifiedLearning(),
             FictitiousPlayCycles(),
+            DepthLearningFoundations(),
         ]

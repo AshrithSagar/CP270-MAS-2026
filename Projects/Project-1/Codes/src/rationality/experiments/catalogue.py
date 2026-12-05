@@ -656,6 +656,42 @@ class DepthLearningFoundations(Experiment):
         )
 
 
+class OwnPayoffEffect(Experiment):
+    """McKelvey and Palfrey (1995) / Goeree and Holt (2001): in asymmetric matching pennies the
+    Nash row strategy ignores the row player's own payoffs, while QRE does not."""
+
+    def __init__(self, max_precision: float = 10.0, step: float = 0.05) -> None:
+        self.max_precision, self.step = max_precision, step
+
+    @property
+    @override
+    def title(self) -> str:
+        return "QRE: own-payoff effect in asymmetric matching pennies"
+
+    @override
+    def run(self) -> ExperimentResult:
+        game = GameLibrary.asymmetric_pennies()
+        solver = LogitQRESolver(game)
+        profile = None
+        rows = []
+        for lam in np.arange(0.0, self.max_precision + 1e-9, self.step):
+            solved = solver.solve(float(lam), profile)
+            if solved is None:
+                raise RuntimeError(f"QRE continuation failed at λ = {lam:g}")
+            profile = solved.profile
+            rows.append((float(lam), float(profile[0][0]), float(profile[1][0])))
+        at = {round(r[0], 2): r for r in rows}
+        return ExperimentResult(
+            tables=[DataTable("amp_qre", ("lambda", "row", "col"), tuple(rows))],
+            facts=[
+                Fact("AmpRowAtOne", at[1.0][1], 3),
+                Fact("AmpRowAtTen", at[10.0][1], 3),
+                Fact("AmpColAtTen", at[10.0][2], 3),
+                Fact("AmpRowMax", max(r[1] for r in rows), 3),
+            ],
+        )
+
+
 class Catalogue:
     @staticmethod
     def all() -> list[Experiment]:
@@ -670,4 +706,5 @@ class Catalogue:
             MisspecifiedLearning(),
             FictitiousPlayCycles(),
             DepthLearningFoundations(),
+            OwnPayoffEffect(),
         ]

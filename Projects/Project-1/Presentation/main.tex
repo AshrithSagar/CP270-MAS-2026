@@ -315,7 +315,6 @@
 \end{frame}
 
 \begin{frame}{Simulation: samples of $k\le4$}
-    \framesubtitle{Simulations match Proposition 5}
     \begin{columns}[T]
         \column{0.48\textwidth}
         \textbf{Response curves} ($\lambda=\SleAgentPrecision$). Equilibria are where a curve meets the diagonal.
@@ -363,7 +362,7 @@
             \item At $\lambda=\BasinPrecision$ it is $\BasinTipFive$ ($k=5$), $\BasinTipEight$ ($k=8$), $\BasinTipTen$ ($k=10$), $\BasinTipTwenty$ ($k=20$).
             \item Agents land on the side theory predicts in $\BasinAgree$ of $\BasinTotal$ runs (starts within $0.01$ of the tipping point excluded).
         \end{itemize}
-        \textbf{Reading:} larger samples need a smaller cooperative majority to start with, but always a large one.
+        Larger samples need a smaller cooperative majority to start with, but always a large one.
     \end{columns}
 \end{frame}
 
@@ -388,7 +387,7 @@
             \item QRE falls towards the mixed Nash $\tfrac34$ (dashed): $\BasinTipLogitAtTwenty$ at $\lambda=20$.
             \item Small samples stay high: $k=5$ is still at $\BasinTipFiveAtTwenty$ at $\lambda=20$.
         \end{itemize}
-        \textbf{Reading:} precision fixes the noise in \emph{choices}, not the noise in \emph{observations}. With few observations, cooperation needs a much larger head start than QRE suggests.
+        Precision fixes the noise in \emph{choices}, not the noise in \emph{observations}. With few observations, cooperation needs a much larger head start than QRE suggests.
     \end{columns}
 \end{frame}
 
@@ -422,10 +421,7 @@
             \end{axis}
         \end{tikzpicture}
     \end{columns}
-    \begin{block}{What it means}
-        \small
-        Observing few others is a second kind of error. More precision overcomes noisy choices, but not small samples: for $k\le4$ nothing helps, and for larger $k$ cooperation needs more precision and a bigger head start than QRE.
-    \end{block}
+    For larger $k$ cooperation needs more precision and a bigger head start than QRE.
 \end{frame}
 
 % ---------------------------------------------------------------------

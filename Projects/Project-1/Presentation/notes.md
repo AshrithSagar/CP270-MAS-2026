@@ -1,30 +1,29 @@
 # Talk notes: Mathematical Models of Bounded Rationality
 
-15 minutes + 5 minutes Q&A. 16 main slides (≈55 s each). Spare slides after Takeaways: learning foundations (4), proofs, other experiments.
+15 minutes + 5 minutes Q&A. 14 main slides. Spare slides after Takeaways. Detailed explanations of every graph: `Notes/final-presentation.md`.
 
 | # | Slide | Time | Say |
 |---|-------|------|-----|
 | 1 | Title | 0:10 | |
-| 2 | Two ways to bound rationality | 0:50 | QRE: know others, respond noisily (cost). CH: respond exactly, wrong beliefs (beliefs). Recent work changes each; one paper per side, same games. |
-| 3 | Two test games | 1:00 | Stag hunt: stag pays 4 only with a stag partner, hare safe 3; two pure Nash; question is when cooperation survives. Beauty contest: population of N picks 0–100, win = closest to 2/3 average; Nash 0; each reasoning step ×2/3. |
-| 4 | Logit QRE baseline | 0:50 | Cooperation exists only for λ > 3.589; branch from uniform play goes to hare. λ* is the benchmark. |
-| 5 | CH baseline | 0:50 | Population of levels, Poisson(τ). Beauty contest: spikes at 33, 27, 24, 23; mean 33.5 ≈ lab. Stag hunt: all levels ≥ 1 play hare. |
-| 6 | The problem | 0:50 | QRE fixes Gumbel noise + exact knowledge of others; CH fixes one wrong belief. Two 2026 papers relax each. Challenge: multiple equilibria, no closed form → follow all branches. |
-| 7 | SE-OB setup | 1:00 | Shocks with known marginals, unknown correlation; optimistic players → Nash of a regularised game. Gumbel = logit; uniform = sparsemax (exact zeros). |
-| 8 | SE-OB replication | 1:00 | Train vs K buses: logit train share → 0 (IIA), uniform stays ≥ 0.1, matches closed form. Found an inconsistency in one paper example (q* = 1/3 not 1/4). |
-| 9 | SE-OB in stag hunt | 0:50 | Threshold 3.59 → 2.76 → 1 by noise shape alone. Uniform: stag vanishes for 1/3 ≤ λ < 1. |
-| 10 | SLE setup | 1:00 | Population game: sample k others, logit against the sample. k → ∞ QRE, η → 0 sampling best response. Small samples flatten the response curve. |
-| 11 | SLE replication | 1:00 | Unique iff k ≤ 3 confirmed; folds 0.211, 0.293, 0.310 → logit 0.321; the 0.321 in the paper is the logit fold. Approximation error ∝ k⁻². |
-| 12 | SLE in stag hunt | 0:50 | New: k ≤ 4 never cooperates; k = 5: 7.63, 10: 4.72, 50: 3.77 → 3.59. One hare in a short sample scares a hunter. |
-| 13 | All models in one game | 1:00 | Cost side lowers threshold, belief side raises it, depth removes cooperation. Which ingredient is bounded decides. |
-| 14 | Can data tell noise from depth? | 1:00 | Stag hunt: no (exact fits for both). Beauty contest: yes from ≈ 20 observations. |
-| 15 | Takeaways | 0:50 | |
+| 2 | Two ways to bound rationality | 0:50 | QRE: noisy choice. CH: wrong beliefs (others reason less). |
+| 3 | Two test games | 1:00 | Stag hunt: stag needs > ¾ partners on stag. Beauty contest: ⅔ of the average, Nash 0. |
+| 4 | Logit QRE baseline | 1:15 | Blue: from uniform play down to hare. Red appears at the fold λ* = 3.59: upper part cooperative (stable), lower part the tipping point. Below 3.59, no cooperation. |
+| 5 | CH baseline | 1:00 | Spikes = levels (33, 27, 24, 23), heights = Poisson shares; floor = level 0. Mean 33.5. Stag hunt: ½e^(−τ), never cooperates. |
+| 6 | What the classical models leave out | 0:40 | QRE knows the state exactly; CH is an infinite-population prediction. |
+| 7 | SLE | 1:15 | Sample k, count stag, logit on the estimate. L(x) formula; equilibria = diagonal crossings. k = 3, 4 cross once; k = 5, 10 three times. |
+| 8 | Proposition 5 | 1:15 | Unique iff s ≥ (k−1)t. Stag hunt = diag(3, 1), so k ≤ 4. One hare in four makes stag no better. Computation consistent for k = 1..8. |
+| 9 | Simulated agents | 1:00 | 2000 agents. k = 4 collapses from 95% stag; k = 5 stays from 95%, collapses from 90% (tipping point 0.939); k = 10 stays. |
+| 10 | Larger samples | 0:45 | Thresholds 7.63, 4.72, 3.77 → QRE 3.59. Report only. |
+| 11 | Beauty-contest sessions | 1:15 | 20 players, 2000 sessions. Pooled = prediction; a single session spans 28–40 at τ = 1.5. |
+| 12 | Who wins? | 1:15 | CH: deeper is better (level 5: 0.47). Level-k: level 2 best, level 4 ~0. Level 1 never wins. |
+| 13 | Stag hunt: all three models | 0:45 | Table. Small samples are worse than noise alone; CH fails because of level 0. |
+| 14 | Takeaways | 0:40 | |
 
-Total ≈ 13:50.
+Total ≈ 13:45.
 
 ## Likely questions
 
-- **Why does k ≤ 4 never cooperate in SLE?** Stag needs ≥ 3/4 of the sample to hunt stag. With k = 2, 3 that means the whole sample, which happens with probability xᵏ < x, so play drifts to hare. With k = 4 the only cooperative point is an unstable knife edge at x = 1.
-- **Why does uniform noise help cooperation?** Uniform noise is bounded, so once stag's payoff advantage exceeds the noise range players choose stag with certainty; Gumbel tails always leave some hare. The cooperative fixed point therefore appears at lower precision (closed form λ* = 1).
-- **Is precision comparable across models?** All use λ = 1/(noise scale) on the same payoffs; for SLE the logit precision is the same λ, the sample size is the extra parameter.
-- **Why does the stag hunt not identify QRE vs CH?** Both give a single Bernoulli frequency and both cover (0, ½) continuously.
+- **Why does k ≤ 4 kill cooperation?** Stag needs at least ¾ of the sample on stag. With k ≤ 4, a single hare in the sample already makes hare at least as good, so the hare share can only grow (Prop. 5).
+- **Why is the k = 5 tipping point 0.939?** It is the middle crossing of L(x) with the diagonal at λ = 10. Above it the stag share grows, below it the share shrinks.
+- **Why does level-k punish deep reasoning?** Level 4 assumes everyone is level 3 (guessing 15), so it guesses 10. The real target is about 22.
+- **Is the simulation needed if CH has a formula?** The formula is for an infinite population. The simulation shows the spread of one session and who actually wins, which the formula does not give.

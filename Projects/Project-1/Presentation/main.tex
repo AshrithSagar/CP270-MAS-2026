@@ -160,214 +160,144 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{The problem}
-  Both classical models fix one ingredient by assumption:
+% ---------------------------------------------------------------------
+\begin{frame}{What the classical models leave out}
   \begin{itemize}
-    \item \textbf{QRE}: noise is Gumbel, and players know exactly how others play.
-    \item \textbf{CH}: noise-free, with one specific wrong belief.
+    \item \textbf{QRE} assumes players know \emph{exactly} how the population plays; only their choice is noisy.
+    \item \textbf{CH} is a prediction for an infinitely large population; a real session has a handful of players.
   \end{itemize}
 
-  \medskip
-  \textbf{Two recent papers relax these.}
-  \begin{center}
-    \begin{tabular}{@{}lll@{}}
-      \toprule
-      paper & what changes & special case \\
-      \midrule
-      Gui and Ta\c{s}kesen (2026), SE-OB & \textbf{shape} of the noise & logit QRE \\
-      Osawa (2026), SLE & what players \textbf{know about others} & logit QRE \\
-      \bottomrule
-    \end{tabular}
-  \end{center}
-
-  \medskip
-  \textbf{What I did:} implemented both, replicated their main results, then put both into the stag hunt next to QRE and CH.
-
-  \medskip
-  \textbf{Challenge:} the equilibria have no closed form, and there can be one or three of them, so every branch must be found and followed in the precision.
+  \bigskip
+  \textbf{This talk}
+  \begin{enumerate}
+    \item \textbf{Sampling logit equilibrium} (Osawa 2026): players only see a \emph{sample} of what others do.
+      \begin{itemize}\small
+        \item a uniqueness theorem, checked in the stag hunt by computation and by simulated agents;
+        \item how large a sample cooperation needs.
+      \end{itemize}
+    \item \textbf{CH in finite groups}: simulated beauty-contest sessions.
+      \begin{itemize}\small
+        \item how far one session can be from the prediction;
+        \item which reasoning levels actually win, under CH and under level-$k$.
+      \end{itemize}
+  \end{enumerate}
 \end{frame}
 
 % ---------------------------------------------------------------------
-\section{Paper 1: optimistic beliefs}
+\section{Sampling logit equilibrium}
 
-\begin{frame}{Paper 1: statistical equilibrium of optimistic beliefs}
-  \framesubtitle{Gui and Ta\c{s}kesen (2026)}
-  \begin{columns}[T]
-    \column{0.5\textwidth}
-    \textbf{Setup.} Payoffs carry random shocks, $u_i(a)+\varepsilon_{ia}$. Only the distribution of each shock is known, not how they are correlated.
-    Players are \textbf{optimistic}: they assume the correlation that is best for them.
-
-    \medskip
-    \textbf{Result.} Equilibrium = Nash of a \textbf{regularised} game; the regulariser comes from the shock distribution:
-    \begin{itemize}\small
-      \item Gumbel shocks $\to$ logit, i.e.\ QRE;
-      \item uniform shocks $\to$ sparsemax: actions can get probability exactly $0$;
-      \item Pareto shocks $\to$ in between.
-    \end{itemize}
-
-    \column{0.47\textwidth}
-    \begin{tikzpicture}
-      \begin{axis}[xlabel={payoff advantage of action 1}, ylabel={$P(\text{action }1)$}, xmin=-3, xmax=3, ymin=-0.02, ymax=1.02, legend pos=south east, width=\linewidth, height=0.8\linewidth]
-        \addplot[green!50!black, thick, domain=-3:3, samples=100] {1/(1+exp(-2*x))}; \addlegendentry{logit}
-        \addplot[blue, thick, domain=-3:3, samples=200] {max(0,min(1,(1+x)/2))}; \addlegendentry{sparsemax}
-      \end{axis}
-    \end{tikzpicture}
-    {\scriptsize Two-action response curves. Sparsemax drops an action completely once it is far enough behind.}
-  \end{columns}
-\end{frame}
-
-% ---------------------------------------------------------------------
-\begin{frame}{Paper 1 replication: one train, many buses}
-  \begin{columns}[c]
-    \column{0.45\textwidth}
-    A traveller chooses between a train and $K$ identical buses; the train is slightly better.
-
-    \medskip
-    \textbf{Logit} treats every bus as a new option, so the train's share collapses: $\SeobTrainLogitK$ at $K=1000$.
-
-    \medskip
-    \textbf{Uniform shocks} keep the train's share above $0.1$ ($\SeobTrainUniformK$ at $K=1000$), matching the paper's closed form to $10^{-14}$.
-
-    \medskip
-    So SE-OB escapes the "independence of irrelevant alternatives" built into logit.
-
-    \medskip
-    {\small Also found: in one of the paper's examples the stated equilibrium ($q^*=\tfrac14$) does not match the printed payoffs, which give $q^*=\tfrac13$.}
-
-    \column{0.52\textwidth}
-    \begin{tikzpicture}
-      \begin{axis}[xmode=log, xlabel={number of buses $K$}, ylabel={$P(\text{train})$}, ymin=0, ymax=0.6, legend pos=north east, width=\linewidth, height=0.8\linewidth]
-        \addplot[green!50!black, thick] table[x=K, y=logit] {\datadir/replications/seob_clones.dat}; \addlegendentry{logit}
-        \addplot[orange, thick] table[x=K, y=pareto] {\datadir/replications/seob_clones.dat}; \addlegendentry{Pareto}
-        \addplot[blue, thick] table[x=K, y=uniform] {\datadir/replications/seob_clones.dat}; \addlegendentry{uniform}
-        \addplot[black, dashed, domain=1:1000] {0.1}; \addlegendentry{uniform limit}
-      \end{axis}
-    \end{tikzpicture}
-  \end{columns}
-\end{frame}
-
-% ---------------------------------------------------------------------
-\begin{frame}{Paper 1 in the stag hunt}
-  \begin{columns}[c]
-    \column{0.45\textwidth}
-    Same stag hunt, same precision $\lambda=1/\text{(noise scale)}$, only the shape of the noise changes.
-
-    \medskip
-    Cooperation becomes an equilibrium at
-    \begin{center}
-      \begin{tabular}{lc}
-        \toprule
-        noise & $\lambda^*$ \\
-        \midrule
-        Gumbel (logit QRE) & $\SeobStagFoldLogit$ \\
-        Pareto & $\SeobStagFoldPareto$ \\
-        uniform & $1$ \\
-        \bottomrule
-      \end{tabular}
-    \end{center}
-    With uniform noise, for $\tfrac13\le\lambda<1$ nobody plays stag at all.
-
-    \medskip
-    \textbf{Lighter tails make cooperation easier to sustain.}
-
-    \column{0.52\textwidth}
-    \begin{tikzpicture}
-      \begin{axis}[xlabel={precision $\lambda$}, ylabel={$P(\text{stag})$}, xmin=0, xmax=6, ymin=-0.03, ymax=1.03, legend pos=south east, width=\linewidth, height=0.8\linewidth]
-        \addplot[only marks, mark=*, mark size=0.5pt, green!50!black] table[x=lambda, y=pstag] {\datadir/replications/seob_stag_logit.dat}; \addlegendentry{logit}
-        \addplot[only marks, mark=*, mark size=0.5pt, orange] table[x=lambda, y=pstag] {\datadir/replications/seob_stag_pareto.dat}; \addlegendentry{Pareto}
-        \addplot[only marks, mark=*, mark size=0.5pt, blue] table[x=lambda, y=pstag] {\datadir/replications/seob_stag_uniform.dat}; \addlegendentry{uniform}
-      \end{axis}
-    \end{tikzpicture}
-  \end{columns}
-\end{frame}
-
-% ---------------------------------------------------------------------
-\section{Paper 2: sampling logit equilibrium}
-
-\begin{frame}{Paper 2: sampling logit equilibrium}
+\begin{frame}{Sampling logit equilibrium}
   \framesubtitle{Osawa (2026)}
   \begin{columns}[T]
     \column{0.5\textwidth}
-    \textbf{Setup} (a population game). Each agent
-    \begin{enumerate}\small
-      \item meets $k$ random members of the population,
-      \item treats their actions as the whole population,
-      \item chooses by logit with noise $\eta$ against that sample.
+    \small A large population; $x$ = share playing stag. Each agent
+    \begin{enumerate}
+      \item looks at $k$ random members and counts $z$ stag hunters, $z\sim\mathrm{Bin}(k,x)$;
+      \item estimates the state as $z/k$: stag is worth $4z/k$, hare $3$;
+      \item chooses by logit with precision $\lambda$.
     \end{enumerate}
-    An SLE is a population state $x$ that reproduces itself: $x=\E_{z\sim\text{Mult}(k,x)}\bigl[\softmax(u(z/k)/\eta)\bigr]$.
-
-    \medskip
-    \textbf{Two sources of error}: small samples (beliefs) and logit noise (cost).
-    $k\to\infty$ gives logit QRE; $\eta\to0$ gives sampling best response.
+    Averaging over samples, the population response is
+    \[
+      L(x)=\sum_{z=0}^{k}\tbinom{k}{z}x^z(1-x)^{k-z}\,\mathrm{logit}_\lambda\!\bigl(\tfrac{4z}{k}\text{ vs }3\bigr).
+    \]
+    \textbf{SLE}: a state that reproduces itself, $x=L(x)$.
 
     \column{0.47\textwidth}
     \begin{tikzpicture}
-      \begin{axis}[xlabel={population share $x$ of action 1}, ylabel={share choosing action 1}, xmin=0, xmax=1, ymin=0, ymax=1, legend pos=south east, width=\linewidth, height=0.8\linewidth]
-        \addplot[black, thick] table[x=x, y=logit] {\datadir/replications/sle_rule_eta.dat}; \addlegendentry{logit ($k=\infty$)}
-        \addplot[red, thick] table[x=x, y=k1] {\datadir/replications/sle_rule_eta.dat}; \addlegendentry{$k=1$}
-        \addplot[orange, thick] table[x=x, y=k3] {\datadir/replications/sle_rule_eta.dat}; \addlegendentry{$k=3$}
-        \addplot[blue, thick] table[x=x, y=k10] {\datadir/replications/sle_rule_eta.dat}; \addlegendentry{$k=10$}
-        \addplot[gray, dashed, domain=0:1] {x};
+      \begin{axis}[xlabel={stag share $x$}, ylabel={stag share after revising, $L(x)$}, xmin=0, xmax=1, ymin=0, ymax=1, legend pos=north west, width=\linewidth, height=0.72\linewidth]
+        \addplot[gray, dashed, domain=0:1] {x}; \addlegendentry{$L(x)=x$}
+        \addplot[red, thick] table[x=x, y=k3] {\datadir/replications/sle_stag_response.dat}; \addlegendentry{$k=3$}
+        \addplot[orange, thick] table[x=x, y=k4] {\datadir/replications/sle_stag_response.dat}; \addlegendentry{$k=4$}
+        \addplot[blue, thick] table[x=x, y=k5] {\datadir/replications/sle_stag_response.dat}; \addlegendentry{$k=5$}
+        \addplot[black, thick] table[x=x, y=k10] {\datadir/replications/sle_stag_response.dat}; \addlegendentry{$k=10$}
       \end{axis}
     \end{tikzpicture}
-    {\scriptsize Response in the coordination game $\mathrm{diag}(2,1)$; equilibria are crossings with the diagonal. Small samples flatten the curve.}
+    {\scriptsize Stag hunt, $\lambda=\SleAgentPrecision$. Equilibria are where a curve crosses the diagonal.}
+
+    \medskip
+    {\small $k\to\infty$: logit QRE.\quad $\lambda\to\infty$: best reply to the sample.}
   \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{Paper 2 replication: when is the equilibrium unique?}
-  \begin{columns}[c]
-    \column{0.45\textwidth}
-    Coordination game $\mathrm{diag}(2,1)$.
+\begin{frame}{When is the equilibrium unique?}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+    \begin{block}{Proposition 5 (Osawa 2026)}
+      Coordination game $\mathrm{diag}(s,t)$, $s>t>0$. The SLE is unique for \emph{every} precision if and only if
+      \[ s\ \ge\ (k-1)\,t, \]
+      and it then tends to the all-action-1 state.
+    \end{block}
+    {\small Intuition: if a \emph{single} action-1 player in a sample of $k$ already makes action 1 a best reply, the population cannot settle on action 2.}
 
-    \medskip
-    \textbf{Paper:} a unique equilibrium for every $\eta$ if and only if $k\le3$. \textbf{Replicated}: one equilibrium for $k=1,2,3$; three at small $\eta$ for $k=5,20,50$.
+    \textbf{Stag hunt.} Subtracting $3$ in the ``partner plays stag'' column gives $\mathrm{diag}(\text{hare}=3,\ \text{stag}=1)$:
+    $3\ge k-1 \iff k\le 4$: with samples of at most $4$, no cooperative equilibrium at any precision.
 
-    \medskip
-    Multiplicity starts at
-    $\eta=\SleFoldKFive$ ($k=5$), $\SleFoldKTwenty$ ($k=20$), $\SleFoldKFifty$ ($k=50$), approaching the logit value $\SleFoldLogit$.
-
-    \medskip
-    {\small Also found: the paper quotes $0.321$ as the SLE threshold; it is the logit one.}
-
-    \medskip
-    The paper's approximation error falls like $k^{-2}$: fitted slope $\SleSlopeDelta$ (plain logit: $\SleSlopeLogit$).
-
-    \column{0.52\textwidth}
-    \begin{tikzpicture}
-      \begin{axis}[xlabel={noise $\eta$}, ylabel={equilibrium share $x$}, xmin=0.05, xmax=0.6, ymin=-0.02, ymax=1.02, legend style={at={(0.97,0.5)}, anchor=east}, width=\linewidth, height=0.8\linewidth, unbounded coords=discard]
-        \addplot[only marks, mark=*, mark size=0.6pt, black, x filter/.expression={\thisrow{k}==0 ? x : nan}] table[x=eta, y=x] {\datadir/replications/sle_branches.dat}; \addlegendentry{logit}
-        \addplot[only marks, mark=*, mark size=0.6pt, red, x filter/.expression={\thisrow{k}==3 ? x : nan}] table[x=eta, y=x] {\datadir/replications/sle_branches.dat}; \addlegendentry{$k=3$}
-        \addplot[only marks, mark=*, mark size=0.6pt, blue, x filter/.expression={\thisrow{k}==5 ? x : nan}] table[x=eta, y=x] {\datadir/replications/sle_branches.dat}; \addlegendentry{$k=5$}
-      \end{axis}
-    \end{tikzpicture}
-  \end{columns}
-\end{frame}
-
-% ---------------------------------------------------------------------
-\begin{frame}{Paper 2 in the stag hunt}
-  \begin{columns}[c]
-    \column{0.45\textwidth}
-    Each hunter sees $k$ others before choosing. Stag is worth it only if at least $\tfrac34$ of the sample hunts stag.
-
-    \medskip
-    Stable cooperation first exists at
+    \column{0.4\textwidth}
+    \textbf{Computed}: number of SLE, maximised over precisions $\lambda\le20$.
     \begin{center}
-      \begin{tabular}{lc}
+      \small
+      \begin{tabular}{ccc}
         \toprule
-        sample size & $\lambda^*$ \\
+        $k$ & theorem & computed \\
         \midrule
-        $k\le4$ & never \\
-        $k=5$ & $\SleStagFoldFive$ \\
-        $k=10$ & $\SleStagFoldTen$ \\
-        $k=50$ & $\SleStagFoldFifty$ \\
-        $k=\infty$ (QRE) & $\SleStagFoldLogit$ \\
+        1--4 & unique & 1 \\
+        5--8 & three & 3 \\
         \bottomrule
       \end{tabular}
     \end{center}
-    \textbf{Small samples make cooperation harder}: one hare in a short sample is enough to scare a hunter off.
+    Consistent with the theorem for every $k$ checked.
+  \end{columns}
+\end{frame}
 
-    \column{0.52\textwidth}
+% ---------------------------------------------------------------------
+\begin{frame}{Simulated agents}
+  \begin{columns}[c]
+    \column{0.42\textwidth}
+    $2000$ agents, precision $\lambda=\SleAgentPrecision$. Each period $10\%$ revise: sample $k$ others, count stag hunters, choose by logit. Every run starts close to all-stag.
+
+    \medskip
+    \begin{itemize}\small
+      \item $k=4$: cooperation collapses (final share $\SleAgentEndFour$), as the theorem says.
+      \item $k=5$ from $95\%$: stays ($\SleAgentEndFive$).
+      \item $k=5$ from $90\%$: collapses ($\SleAgentEndFiveLow$); the tipping point is $\SleAgentMiddleFive$.
+      \item $k=10$: stays ($\SleAgentEndTen$).
+    \end{itemize}
+    The agent population follows the equilibrium picture of the previous slides.
+
+    \column{0.55\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[xlabel={period}, ylabel={share hunting stag}, xmin=0, xmax=150, ymin=-0.02, ymax=1.02, legend style={at={(0.97,0.5)}, anchor=east}, width=\linewidth, height=0.8\linewidth]
+        \addplot[orange, thick] table[x=t, y=kfour] {\datadir/replications/sle_stag_agents.dat}; \addlegendentry{$k=4$, start $95\%$}
+        \addplot[blue, thick] table[x=t, y=kfive] {\datadir/replications/sle_stag_agents.dat}; \addlegendentry{$k=5$, start $95\%$}
+        \addplot[blue, dashed, thick] table[x=t, y=kfivelow] {\datadir/replications/sle_stag_agents.dat}; \addlegendentry{$k=5$, start $90\%$}
+        \addplot[black, thick] table[x=t, y=kten] {\datadir/replications/sle_stag_agents.dat}; \addlegendentry{$k=10$, start $95\%$}
+      \end{axis}
+    \end{tikzpicture}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Larger samples: how much precision cooperation needs}
+  \begin{columns}[c]
+    \column{0.42\textwidth}
+    For $k\ge5$ a cooperative equilibrium appears once precision passes a threshold:
+    \begin{center}
+      \begin{tabular}{lc}
+        \toprule
+        sample size & threshold $\lambda^*$ \\
+        \midrule
+        $k\le4$ & none \\
+        $k=5$ & $\SleStagFoldFive$ \\
+        $k=10$ & $\SleStagFoldTen$ \\
+        $k=50$ & $\SleStagFoldFifty$ \\
+        logit QRE ($k=\infty$) & $\SleStagFoldLogit$ \\
+        \bottomrule
+      \end{tabular}
+    \end{center}
+    The thresholds decrease towards the QRE value as the sample grows.
+
+    \column{0.55\textwidth}
     \begin{tikzpicture}
       \begin{axis}[xlabel={precision $\lambda$}, ylabel={most cooperative stable $P(\text{stag})$}, xmin=0, xmax=12, ymin=-0.03, ymax=1.03, legend pos=south east, width=\linewidth, height=0.8\linewidth, unbounded coords=jump]
         \addplot[black, thick, x filter/.expression={\thisrow{k}==0 ? x : nan}] table[x=lambda, y=pstag] {\datadir/replications/sle_stag.dat}; \addlegendentry{QRE}
@@ -381,33 +311,92 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
-\section{Comparison}
+\section{Cognitive hierarchy in finite groups}
 
-\begin{frame}{All models in one game}
-  \framesubtitle{How much precision does stag-hunt cooperation need?}
-  \begin{columns}[c]
-    \column{0.52\textwidth}
+\begin{frame}{Beauty-contest sessions}
+  \begin{columns}[T]
+    \column{0.49\textwidth}
+    $\SessCount$ sessions of $\SessPlayers$ players. Each player draws a level from Poisson($\SessTau$) and plays that level's CH choice; level $0$ picks uniformly.
     \begin{tikzpicture}
-      \begin{axis}[xbar, width=0.95\linewidth, height=0.8\linewidth, xmin=0, xmax=9.5, xlabel={cooperation threshold $\lambda^*$},
-          symbolic y coords={SE-OB uniform,SE-OB Pareto,QRE,SLE k=50,SLE k=10,SLE k=5,CH}, ytick=data, y dir=reverse, y tick label style={font=\scriptsize},
-          nodes near coords, nodes near coords style={font=\scriptsize}, bar width=6pt, enlarge y limits=0.08]
-        \addplot[fill=blue!40] coordinates {(1,SE-OB uniform) (\SeobStagFoldPareto,SE-OB Pareto) (\SeobStagFoldLogit,QRE) (\SleStagFoldFifty,SLE k=50) (\SleStagFoldTen,SLE k=10) (\SleStagFoldFive,SLE k=5) };
+      \begin{axis}[xlabel={choice}, ylabel={share of choices}, xmin=0, xmax=60, ymin=0, ymax=0.35, width=\linewidth, height=0.62\linewidth, legend pos=north east]
+        \addplot[blue!50, ycomb, very thick] table[x=x, y=sim] {\datadir/sessions_hist.dat}; \addlegendentry{simulated}
+        \addplot[only marks, mark=o, mark size=1.5pt, red, each nth point=1, filter discard warning=false, unbounded coords=discard, y filter/.expression={y>0.01 ? y : nan}] table[x=x, y=pred] {\datadir/sessions_hist.dat}; \addlegendentry{CH prediction}
       \end{axis}
     \end{tikzpicture}
-    {\scriptsize CH: never (every level above $0$ plays hare). SLE with $k\le4$: never.}
+    {\scriptsize Pooled choices match the large-population prediction.}
 
-    \column{0.45\textwidth}
-    \begin{itemize}
-      \item \textbf{Cost side} (SE-OB): lighter-tailed noise \emph{lowers} the threshold, from $3.59$ to $1$.
-      \item \textbf{Belief side} (SLE): small samples \emph{raise} it; for $k\le4$ cooperation never appears.
-      \item \textbf{Depth} (CH): no cooperation at all.
-    \end{itemize}
-    \medskip
-    Same game, same precision scale: \textbf{which ingredient is bounded decides whether cooperation survives.}
+    \column{0.49\textwidth}
+    \textbf{One session is noisy.} Average guess per session (line) and the middle $90\%$ of sessions (dashed):
+    \begin{tikzpicture}
+      \begin{axis}[xlabel={$\tau$}, ylabel={session average}, xmin=0.5, xmax=3, ymin=15, ymax=55, width=\linewidth, height=0.62\linewidth]
+        \addplot[blue, thick, mark=*] table[x=tau, y=mean] {\datadir/sessions_tau.dat};
+        \addplot[blue, dashed] table[x=tau, y=low] {\datadir/sessions_tau.dat};
+        \addplot[blue, dashed] table[x=tau, y=high] {\datadir/sessions_tau.dat};
+      \end{axis}
+    \end{tikzpicture}
+    {\scriptsize At $\tau=\SessTau$: average $\SessChMean$ (prediction $\BcChMean$), but one session lies anywhere in $[\SessChLow, \SessChHigh]$.}
   \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------------
+\begin{frame}{Who wins?}
+  \begin{columns}[c]
+    \column{0.52\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[ybar, bar width=8pt, xlabel={reasoning level}, ylabel={chance a player of this level wins}, xtick={1,2,3,4,5}, ymin=0, ymax=0.55, width=\linewidth, height=0.85\linewidth, legend pos=north west]
+        \addplot[fill=blue!50] table[x=level, y=ch] {\datadir/sessions_win.dat}; \addlegendentry{CH population}
+        \addplot[fill=red!50] table[x=level, y=lk] {\datadir/sessions_win.dat}; \addlegendentry{level-$k$ population}
+      \end{axis}
+    \end{tikzpicture}
+
+    \column{0.45\textwidth}
+    Same sessions, winner = closest to $\tfrac23$ of the session average.
+    \begin{itemize}
+      \item \textbf{CH}: deeper reasoning always pays; level $5$ wins with probability $\SessChWinFive$. CH players expect a realistic mix of lower levels, so their guesses settle near the actual target.
+      \item \textbf{Level-$k$}: level $\SessLkBestLevel$ is best ($\SessLkWinTwo$); level $4$ almost never wins ($\SessLkWinFour$). Each level assumes everyone is one step behind, so thinking further overshoots.
+      \item Level $1$ almost never wins in either: it ignores that others also reason.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Stag hunt: all three models}
+  \framesubtitle{How much precision does cooperation need?}
+  \begin{center}
+    \begin{tabular}{lll}
+      \toprule
+      model & what is bounded & cooperation \\
+      \midrule
+      logit QRE & choice is noisy & needs $\lambda>\FoldLambda$ \\
+      SLE, $k\le4$ & small sample of others & never (Proposition 5) \\
+      SLE, $k=5,10,50$ & sample of others & needs $\lambda>\SleStagFoldFive,\ \SleStagFoldTen,\ \SleStagFoldFifty$ \\
+      CH (uniform level $0$) & beliefs about others & never: $P(\text{stag})=\tfrac12e^{-\tau}$ \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+
+  \medskip
+  \begin{itemize}
+    \item Seeing only a few others makes cooperation harder than noisy choice alone.
+    \item CH fails for a different reason: level $0$ plays stag only half the time, and every higher level reacts to that.
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Takeaways}
+  \begin{enumerate}
+    \item \textbf{Classical baselines}: QRE needs precision above $\FoldLambda$ for stag-hunt cooperation; CH predicts a beauty-contest average of $\BcChMean$.
+    \item \textbf{Sampling logit equilibrium}: Proposition 5 gives no cooperation for samples of $k\le4$; our computation and simulated agents are consistent with it. Larger samples need precision $\SleStagFoldFive$ ($k=5$) down to $\SleStagFoldFifty$ ($k=50$).
+    \item \textbf{CH in finite groups}: the prediction holds on average, but one session of $\SessPlayers$ spans $\SessChLow$--$\SessChHigh$. Under CH deeper reasoning wins more; under level-$k$ level $2$ wins most.
+  \end{enumerate}
+
+  \bigskip
+  \centering Thank you. Questions?
+\end{frame}
+
+% =====================================================================
+\appendix
+
 \begin{frame}{Can data tell noise from depth?}
   \begin{columns}[T]
     \column{0.49\textwidth}
@@ -433,23 +422,6 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{Takeaways}
-  \begin{enumerate}
-    \item \textbf{Classical baselines}: QRE needs precision $\lambda>\FoldLambda$ for stag-hunt cooperation; CH predicts a beauty-contest average of $\BcChMean$ and never cooperates in the stag hunt.
-    \item \textbf{SE-OB}: replicated (train vs buses, closed forms; one inconsistency in a paper example). The shape of the noise alone moves the cooperation threshold from $3.59$ to $1$.
-    \item \textbf{SLE}: replicated (uniqueness iff $k\le3$, thresholds, $k^{-2}$ accuracy; a misattributed threshold in the paper). Small samples make cooperation harder, impossible for $k\le4$.
-    \item \textbf{Noise vs depth}: not identifiable in the stag hunt, identifiable from about $\RecReliableN$ observations in the beauty contest.
-  \end{enumerate}
-
-  \medskip
-  \textbf{Next}: estimate SE-OB and SLE on lab data from both games.
-
-  \medskip
-  \centering Thank you. Questions?
-\end{frame}
-
-% =====================================================================
-\appendix
 \begin{frame}{Learning foundations}
   \framesubtitle{Where QRE and CH come from}
   \begin{itemize}
@@ -535,7 +507,6 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
-\section{Extension 3: the kind of noise}
 
 
 \begin{frame}{Proofs}

@@ -62,7 +62,7 @@ from .misspecification import (
     PowerReturns,
     ScaledPowerModel,
 )
-from .numerics import Bisection, GoldenSection
+from .numerics import Bisection, GoldenSection, GridRoots
 from .qre import LogitQRESolver, QRECorrespondenceTracer, QREPathFollower
 from .responses import BestResponse, LogitResponse, ResponseRule
 from .search import (
@@ -92,6 +92,7 @@ __all__ = [
     "GameLibrary",
     "Generator",
     "GoldenSection",
+    "GridRoots",
     "LearningDynamic",
     "LeastSquaresLearner",
     "LevelK",

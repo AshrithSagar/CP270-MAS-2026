@@ -1,0 +1,134 @@
+# Replications of recent papers (December 2026)
+
+Code: `Codes/src/rationality/replications/`, one module per paper. Experiments: `experiments.py`; run `python -m rationality.replications` (writes `Report/data/replications/`). Tests: `Codes/tests/test_replications.py`.
+
+Every number below comes from `Report/data/replications/facts.tex`. "Paper" values are the authors' reported numbers.
+
+| Module                    | Paper                                                                                         | Triple ingredient                    |
+| ------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `optimistic_beliefs`      | Gui & Taşkesen (2026), _Statistical Equilibrium of Optimistic Beliefs_, arXiv 2502.09569 v3   | C (regulariser from shock marginals) |
+| `limit_qre`               | Compte (2025), _Endogenous Barriers to Learning_, arXiv 2306.16904 v2                         | C, with precision fixed by stability |
+| `satisficing_equilibrium` | Pradelski & Tarbush (2026), _Satisficing Equilibrium_, arXiv 2409.00832 v4                    | Π (top-k actions)                    |
+| `sampling_logit`          | Osawa (2026), _Sampling Logit Equilibrium and Endogenous Payoff Distortion_, arXiv 2603.09539 | B (sampling) + C (logit)             |
+
+---
+
+## 1. SE-OB (Gui & Taşkesen)
+
+**Implemented**
+
+- Responses for three shock families as `ResponseRule`s:
+  - exponential → weighted softmax;
+  - uniform → sparsemax;
+  - Pareto(q) → solved from its KKT conditions by bisection.
+- A 2×2 equilibrium solver (all roots of R₁(R₂(p)) − p).
+- A branch follower in the shock scale γ.
+- The symmetric-game correspondence.
+
+**Replicated**
+
+| Item                                                  | Paper                                                  | Ours                                                         |
+| ----------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------ |
+| Train vs K buses, logit, K = 1000                     | → 0                                                    | 0.0011                                                       |
+| Train vs K buses, uniform, K = 1000                   | → (u_T − u_B)/γ = 0.1; closed form (1 + K·0.1)/(K + 1) | 0.1009; matches the closed form to 1.5e-14                   |
+| Train vs K buses, Pareto q = 1.5 (our choice of q)    | "intermediate"                                         | 0.0042                                                       |
+| Game 1 Nash equilibrium                               | (16/31, **1/4**)                                       | (0.5161, **0.3333**)                                         |
+| Game 2 Nash equilibria                                | (1,0), (0,1), (15/17, 15/23)                           | all three found                                              |
+| Game 2: uniform path reaches the boundary at finite γ | yes (qualitative)                                      | first at γ = 0.778; all three families select (0,1) as γ → 0 |
+| Game 1: logit path stays interior                     | yes                                                    | yes; uniform also stays interior on this game                |
+
+**Discrepancy found.** The printed matrices of Game 1 give q* = 1/3, not the stated 1/4; p* = 16/31 does match. The stated value would need U₁(B,B) = 1/3 instead of 1/2. There is a test for this.
+
+**Extension: the stag hunt (A = [[4,0],[3,3]]), precision λ = 1/γ**
+
+| Family              | Fold (cooperation becomes an equilibrium) | Notes                                                       |
+| ------------------- | ----------------------------------------- | ----------------------------------------------------------- |
+| logit               | λ\* = 3.589                               | same as the report's QRE fold                               |
+| Pareto q = 1.5      | λ\* = 2.764                               |                                                             |
+| uniform (sparsemax) | λ* = 1.001; closed form λ* = 1            | for 1/3 ≤ λ < 1 the only equilibrium is p(stag) = 0 exactly |
+
+So in the stag hunt, uniform shocks make stag drop out of play entirely at λ = 1/3, which is the rational-inattention "consideration set" effect, but produced by a cost and not by information. Heavier-tailed shocks (logit) need more precision before cooperation is available.
+
+## 2. Limit QRE (Compte)
+
+**Implemented**
+
+- The symmetric logit map φ_β(p) = softmax(βAp) with its exact Jacobian.
+- Newton continuation of the branch from β = 0.
+- A stability test (spectral radius < 1, equivalent for the two-player simultaneous map on the symmetric branch) and bisection for β\*.
+
+**Replicated**
+
+| Game                                    | Paper β\*      | Ours β\* | Paper mode | Our mode              | Other                                  |
+| --------------------------------------- | -------------- | -------- | ---------- | --------------------- | -------------------------------------- |
+| Centipede, linear pie, a = 0.7, T = 100 | 0.30           | 0.307    | 42         | 42                    | mean exit 51.7                         |
+| Traveler's dilemma 80..200, Δ = 10      | 0.31           | 0.318    | 160        | 165 (166 at β = 0.31) |                                        |
+| Traveler's dilemma, Δ = 25              | 0.12           | 0.127    | —          | 112                   |                                        |
+| Traveler's dilemma, Δ = 80              | 0.04           | 0.041    | —          | 80                    | paper: optimal claim 80 for Δ > 40     |
+| 11–20 game                              | (not reported) | 0.400    | 18         | 18                    | mass on 17–19: paper ≈ 0.70, ours 0.66 |
+
+The β\* values agree to within one step of Compte's grid. The traveler's-dilemma mode (165 vs 160) does not match. Possible causes: an unstated detail of his payoff specification or step size, or his iteration-based rather than eigenvalue-based stopping rule. The paper gives no code.
+
+**Extension: stag hunt.** The branch that starts at uniform play (heading to hare) stays stable up to β = 20; the spectral radius peaks at 0.412. **No barrier.** The QRE fold at λ\* = 3.59 lies on the other branch, so a learner that raises its precision from zero never reaches cooperation.
+
+## 3. Satisficing equilibrium (Pradelski & Tarbush)
+
+**Implemented**
+
+- n-player normal-form games, rank tables, k-SE masks, precision (Definition 1).
+- Random games: i.i.d. normal payoffs, which give uniform orderings.
+- The top-k response dynamic.
+- The paper's four example games.
+
+**Replicated exactly (all tested)**
+
+- 11–20 game: (2,2)-SE = {(20,20), (19,20), (20,19)}; no pure Nash equilibrium.
+- Traveler's dilemma (2..11, ±2): pure Nash equilibrium (2,2); (2,2)-SE = all 10 symmetric profiles plus (2,3), (3,2), (2,4), (4,2).
+- Double or Dozen: (2,2)-SE = {(10,10)}.
+- Halving: (2,2) = {(10,10)}; (3,3) adds (10,9), (9,10), (9,9); (4,4) adds (10,8), (8,10), (9,8), (8,9), (8,8).
+
+**Random games**
+
+| Quantity                                                    | Theory                                   | Ours             |
+| ----------------------------------------------------------- | ---------------------------------------- | ---------------- |
+| P(pure Nash exists), m = 2, n = 10                          | → 1 − 1/e = 0.632                        | 0.650            |
+| P(agent 1 2-satisficed, others best respond), m = 2, n = 10 | → 1 − e⁻² = 0.865                        | 0.879            |
+| Same, some agent                                            | → 1                                      | 1.000            |
+| (2,…,2)-SE exists, m = 3, n = 2..7                          | → 1                                      | 1.000 at every n |
+| Precision of (2,…,2), m = 3, n = 7                          | 1 − (2/3)⁷ = 0.941 (expected count Π kᵢ) | 0.942            |
+
+**Finding about the dynamic**
+
+| Window rule                                                    | Convergence to a (2,…,2)-SE, m = 3     |
+| -------------------------------------------------------------- | -------------------------------------- |
+| Literal wording: agent last active at t′ looks at a(t′)…a(t−1) | 0.785 (n = 2) falling to 0.135 (n = 7) |
+| Window also includes a(t′−1)                                   | 1.000 for every n                      |
+
+Under the literal wording, agents who move in the same period never respond to each other's moves. Play can then freeze at a profile that is not a satisficing equilibrium, and this gets more likely as n grows. That is the opposite of Theorem 4, so the theorem must rely on the inclusive reading.
+
+## 4. Sampling logit equilibrium (Osawa)
+
+**Implemented**
+
+- The exact rule L^{k,η} (multinomial enumeration in log space).
+- The sampling best response BR^k.
+- The delta approximation L̃ with variance and curvature premia (Theorem 1).
+- Fixed points of all three rules.
+
+**Replicated (coordination game A = diag(2,1))**
+
+| Item                                                     | Paper     | Ours                                                                                                                |
+| -------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------- |
+| Prop. 5: unique SLE for all η iff s ≥ (k−1)t, i.e. k ≤ 3 | yes       | holds on the η grid for k = 1, 2, 3; k = 5, 20, 50 give three SLE at small η                                        |
+| Saddle-node "near η ≈ 0.321" (footnote 16)               | 0.321     | 0.321 is the **logit** fold; SLE folds are 0.211 (k = 5), 0.293 (k = 20), 0.310 (k = 50) and approach it as k grows |
+| Theorem 1 approximation error O(k⁻²) at η = 0.5          | O(k⁻²η⁻⁴) | fitted slope −1.90; plain logit error slope −0.95 (O(k⁻¹))                                                          |
+| Large k → logit; small η → sampling best response        | yes       | tested                                                                                                              |
+
+---
+
+## What the replications add to the project
+
+1. A new **cost** in the response-rule interface (sparsemax/Pareto). It changes the stag-hunt fold from 3.59 to 1, and gives exact zeros without rational inattention.
+2. **Endogenous precision** (Compte) predicts _no_ cooperation in the stag hunt for a learner that starts imprecise: the hare branch never destabilises.
+3. A **feasible-set** concept (top-k) whose existence results we reproduce, plus a caveat on its dynamic.
+4. A **composed** sampling-plus-logit agent whose equilibrium multiplicity interpolates between sampling and logit QRE as k grows.

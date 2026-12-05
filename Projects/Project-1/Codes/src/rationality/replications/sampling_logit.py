@@ -1,0 +1,190 @@
+"""Osawa (2026), *Sampling Logit Equilibrium and Endogenous Payoff Distortion* (arXiv 2603.09539).
+
+A single population plays a game F(x) (here F(x) = A x). A revising agent samples k opponents with
+replacement, forms the empirical state w = z/k (z ~ Multinomial(k, x)), and chooses by logit,
+P^η_i(w) ∝ exp(F_i(w)/η). The sampling logit rule is L^{k,η}(x) = E[P^η(w)] and a sampling logit
+equilibrium (SLE) is a fixed point x = L^{k,η}(x).
+
+Two noise channels in one agent: sampling (a belief operator B) and logit (a cost C).
+k → ∞ gives logit QRE; η → 0 gives Osborne–Rubinstein sampling equilibrium.
+
+For large k (their Theorem 1), L ≈ L̃ with L̃_i = (1 + v̂_i + q̂_i) P^η_i, where, with
+Σ(x) = diag(x) − x xᵀ and ŷ_i = y_i − Σ_l P_l y_l the logit-weighted deviation,
+    v_i = ‖F̂'_i‖²_Σ / (2kη²)   (variance premium),   q_i = ⟨F''_i, Σ⟩ / (2kη)   (curvature premium).
+"""
+# src/rationality/replications/sampling_logit.py
+
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from functools import cached_property
+from itertools import combinations_with_replacement
+from math import lgamma
+from typing import override
+
+import numpy as np
+
+from ..models import GridRoots, Simplex
+from ..models.simplex import Matrix, Vector
+
+
+@dataclass(frozen=True)
+class SampleSpace:
+    """All count vectors z with Σz = k over n actions, for multinomial expectations."""
+
+    actions: int
+    size: int
+
+    @cached_property
+    def counts(self) -> np.ndarray:
+        rows = []
+        for combo in combinations_with_replacement(range(self.actions), self.size):
+            rows.append(np.bincount(combo, minlength=self.actions))
+        return np.array(rows, dtype=float)
+
+    @cached_property
+    def log_coefficients(self) -> Vector:
+        """log of the multinomial coefficients k! / Π z_i!."""
+        k = self.size
+        return np.array(
+            [lgamma(k + 1) - sum(lgamma(c + 1) for c in z) for z in self.counts]
+        )
+
+    def probabilities(self, x: Vector) -> Vector:
+        logs = self.counts @ np.log(np.clip(x, 1e-300, None))
+        return np.exp(self.log_coefficients + logs)
+
+
+@dataclass(frozen=True)
+class LinearPopulationGame:
+    """F(x) = A x: random matching in a symmetric normal-form game."""
+
+    payoffs: Matrix
+
+    def __call__(self, x: Vector) -> Vector:
+        return self.payoffs @ x
+
+    def gradient(self, action: int) -> Vector:
+        return self.payoffs[action]
+
+    def hessian(self, action: int) -> Matrix:
+        n = self.payoffs.shape[0]
+        return np.zeros((n, n))
+
+
+@dataclass(frozen=True)
+class LogitRule:
+    game: LinearPopulationGame
+    noise: float  # η
+
+    def __call__(self, x: Vector) -> Vector:
+        return Simplex.softmax(self.game(x) / self.noise)
+
+
+class SampledChoice(ABC):
+    """E[choice(F(z/k))] over samples z ~ Multinomial(k, x), computed exactly by enumeration."""
+
+    game: LinearPopulationGame
+    sample_size: int
+
+    @abstractmethod
+    def choose(self, payoffs: Vector) -> Vector:
+        """Choice probabilities of an agent who believes the population plays its sample."""
+
+    @cached_property
+    def _space(self) -> SampleSpace:
+        return SampleSpace(self.game.payoffs.shape[0], self.sample_size)
+
+    @cached_property
+    def _choices(self) -> Matrix:
+        return np.array(
+            [self.choose(self.game(z / self.sample_size)) for z in self._space.counts]
+        )
+
+    def __call__(self, x: Vector) -> Vector:
+        return self._space.probabilities(x) @ self._choices
+
+
+@dataclass(frozen=True)
+class SamplingLogitRule(SampledChoice):
+    """L^{k,η}(x) = Σ_z M^k(z | x) P^η(z/k)."""
+
+    game: LinearPopulationGame
+    sample_size: int
+    noise: float
+
+    @override
+    def choose(self, payoffs: Vector) -> Vector:
+        return Simplex.softmax(payoffs / self.noise)
+
+
+@dataclass(frozen=True)
+class SamplingBestResponse(SampledChoice):
+    """BR^k(x): best response to the sample, ties split equally (the η → 0 limit)."""
+
+    game: LinearPopulationGame
+    sample_size: int
+
+    @override
+    def choose(self, payoffs: Vector) -> Vector:
+        best = payoffs >= payoffs.max() - 1e-12
+        return best / best.sum()
+
+
+@dataclass(frozen=True)
+class DeltaApproximation:
+    """L̃_i = (1 + v̂_i + q̂_i) P^η_i (Theorem 1), and its two premia."""
+
+    game: LinearPopulationGame
+    sample_size: int
+    noise: float
+
+    @staticmethod
+    def _deviation(values: Vector, weights: Vector) -> Vector:
+        return values - weights @ values
+
+    def premia(self, x: Vector) -> tuple[Vector, Vector]:
+        k, eta = self.sample_size, self.noise
+        p = LogitRule(self.game, eta)(x)
+        sigma = np.diag(x) - np.outer(x, x)
+        n = x.size
+        gradients = np.array([self.game.gradient(i) for i in range(n)])
+        relative = gradients - p @ gradients  # rows: F̂'_i
+        v = np.einsum("ij,jk,ik->i", relative, sigma, relative) / (2 * k * eta**2)
+        q = np.array([np.sum(self.game.hessian(i) * sigma) for i in range(n)]) / (
+            2 * k * eta
+        )
+        return self._deviation(v, p), self._deviation(q, p)
+
+    def __call__(self, x: Vector) -> Vector:
+        v_hat, q_hat = self.premia(x)
+        return (1.0 + v_hat + q_hat) * LogitRule(self.game, self.noise)(x)
+
+    def variance_term(self, x: Vector) -> Vector:
+        """σ̂_i = 2kη² v̂_i, the k- and η-free shape plotted in the paper's Figure 2."""
+        v_hat, _ = self.premia(x)
+        return 2 * self.sample_size * self.noise**2 * v_hat
+
+
+@dataclass(frozen=True)
+class TwoActionFixedPoints:
+    """Fixed points x₁ = L₁(x₁, 1 − x₁) of any rule on a two-action game."""
+
+    grid: int = 4001
+
+    def find(self, rule: SampledChoice | LogitRule | DeltaApproximation) -> list[float]:
+        return GridRoots(self.grid).find(
+            lambda s: float(rule(np.array([s, 1.0 - s]))[0]) - s, 0.0, 1.0
+        )
+
+
+class CoordinationGame:
+    """The paper's running example A = diag(s, t), s > t > 0 (here s = 2, t = 1)."""
+
+    @staticmethod
+    def matrix(s: float = 2.0, t: float = 1.0) -> LinearPopulationGame:
+        return LinearPopulationGame(np.diag([s, t]))
+
+    @staticmethod
+    def unique_for_all_noise(sample_size: int, s: float = 2.0, t: float = 1.0) -> bool:
+        """Proposition 5: a unique, globally stable SLE for every η iff s ≥ (k − 1) t."""
+        return s >= (sample_size - 1) * t

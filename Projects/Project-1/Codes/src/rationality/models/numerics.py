@@ -4,6 +4,8 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
+import numpy as np
+
 
 @dataclass(frozen=True)
 class Bisection:
@@ -47,3 +49,34 @@ class GoldenSection:
                 d = a + self.RATIO * (b - a)
                 fd = fn(d)
         return 0.5 * (a + b)
+
+
+@dataclass(frozen=True)
+class GridRoots:
+    """All roots of a continuous scalar function on [low, high]: sign changes on a grid, then bisection.
+
+    Grid points where |fn| ≤ `tolerance` are kept as roots (this catches exact corner solutions).
+    Roots closer than the grid spacing can be missed; refine the grid if that matters.
+    """
+
+    points: int = 4001
+    tolerance: float = 1e-14
+    merge: float = 1e-7
+
+    def find(
+        self, fn: Callable[[float], float], low: float, high: float
+    ) -> list[float]:
+        xs = np.linspace(low, high, self.points)
+        values = np.array([fn(float(x)) for x in xs])
+        roots = [
+            float(x)
+            for x, v in zip(xs, values, strict=True)
+            if abs(v) <= self.tolerance
+        ]
+        for i in np.flatnonzero(values[:-1] * values[1:] < 0.0):
+            roots.append(Bisection(100).root(fn, float(xs[i]), float(xs[i + 1])))
+        merged: list[float] = []
+        for root in sorted(roots):
+            if not merged or root - merged[-1] > self.merge:
+                merged.append(root)
+        return merged

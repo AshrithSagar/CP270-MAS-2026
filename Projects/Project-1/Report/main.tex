@@ -42,25 +42,38 @@
 Models of bounded rationality describe players who decide with limited precision, information or reasoning, and they can make predictions where Nash equilibrium makes none.
 We use them on the stag hunt, whose two equilibria, everyone hunting stag or everyone hunting hare, Nash equilibrium cannot choose between.
 Logit quantal response equilibrium (QRE) makes precise choices costly, cognitive hierarchy (CH) gives players wrong beliefs about how deeply others reason, and the sampling logit equilibrium (SLE) of \citet{Osawa2026} adds to the cost of QRE beliefs formed from a small sample of the population.
-Precise enough QRE players can sustain cooperation, CH leaves the outcome to its assumption about the least sophisticated players, and SLE players who observe four or fewer others never cooperate, however precise they are.
+Precise enough QRE players can sustain cooperation, and CH leaves the outcome to its assumption about the least sophisticated players.
+SLE players who observe four or fewer others never cooperate, however precise they are, and larger samples need a large cooperative head start.
 \end{abstract}
 
 % =====================================================================
 \section{Introduction}
 
-Our preliminary report argued that observed play departs systematically from Nash equilibrium, described a boundedly rational agent by what it can do, what deciding costs it and what it believes about others, and closed with open questions.
-This report takes up two of them: how the equilibria of a model change with its parameters, and so which equilibrium a population reaches; and what happens when two kinds of bound are combined.
+Our preliminary report started from a simple observation: people do not play the way Nash equilibrium predicts, and the gap is systematic rather than random.
+It described a boundedly rational agent by three things, namely what it can do, what deciding costs it, and what it believes about others, and showed that the main models in the literature are particular choices of these.
+It ended with open questions.
+Two of them are the subject of this report.
+The first is how the equilibria of a model change as its parameters change, which decides which equilibrium a population actually reaches.
+The second is what happens when two kinds of bound act together.
 
-The stag hunt is a natural test case for both.
-Each of two players hunts stag or hare; stag pays $4$ if the partner also hunts stag and $0$ otherwise, and hare always pays $3$.
-All-stag and all-hare are both Nash equilibria \citep{Skyrms2004}, the first better for everyone and the second safe, much as with adopting a new standard or joining a collective action.
-We ask whether a population can sustain cooperation when bounded rationality enters through the cost of deciding, through beliefs about others, or through both.
+Both questions are sharpest in games with more than one equilibrium, and the simplest such game is the stag hunt.
+Each of two players hunts stag or hare.
+Stag pays $4$ if the partner also hunts stag and $0$ otherwise, while hare always pays $3$.
+All-stag and all-hare are both Nash equilibria \citep{Skyrms2004}: everyone does better if all hunt stag, but stag is risky and hare is safe.
+The same tension appears when a new standard is worth adopting only if others adopt it too, or when a collective action succeeds only if enough people join.
+Nash equilibrium cannot say which outcome will occur.
+We ask what happens when bounded rationality enters through the cost of deciding, through beliefs about others, or through both: can the population still sustain cooperation?
 
 % =====================================================================
 \section{Setup}\label{sec:setup}
 
-As in the preliminary report, agent $i$ is a triple $(\Pi_i,C_i,B_i)$ of feasible rules, cost and belief operator, and responds with $R_i(\beta_i)=\argmax_{\pi_i\in\Pi_i}U_i(\pi_i,\beta_i)-C_i(\pi_i)$ to the model $\beta_i=B_i(\pi_{-i})$ of others; an equilibrium is a profile that reproduces itself.
-\Cref{tab:models} places the three models.
+We keep the formulation of the preliminary report.
+Agent $i$ is a triple $(\Pi_i,C_i,B_i)$ of feasible rules, cost and belief operator, and responds to its model $\beta_i=B_i(\pi_{-i})$ of the others with
+\[
+  R_i(\beta_i)=\argmax_{\pi_i\in\Pi_i}\ U_i(\pi_i,\beta_i)-C_i(\pi_i).
+\]
+An equilibrium is a profile that reproduces itself.
+\Cref{tab:models} places the three models we compare: QRE bounds only the cost, CH only the beliefs, and SLE both.
 
 \begin{table}[!htb]
   \centering\small
@@ -76,39 +89,61 @@ As in the preliminary report, agent $i$ is a triple $(\Pi_i,C_i,B_i)$ of feasibl
   \caption{The three models as choices of cost and beliefs; none restricts $\Pi_i$.}\label{tab:models}
 \end{table}
 
-A large population plays the stag hunt in randomly matched pairs, and $x$ is the share hunting stag, so stag earns $4x$ on average against $3$ for hare and is the better choice exactly when $x>\tfrac34$.
-Each model gives the share $R(x)$ that chooses stag when the current share is $x$; an equilibrium is a fixed point $x=R(x)$, stable if $R'(x)<1$.
-A model \emph{allows cooperation} if it has a stable equilibrium above $\tfrac34$, which is then separated from the hare equilibrium by an unstable \emph{tipping point}: above it the stag share grows, below it the share falls.
-With $\ell(v)=1/(1+e^{-v})$, logit QRE gives $R(x)=\ell\bigl(\lambda(4x-3)\bigr)$ for precision $\lambda$.
-Under SLE a player observes $k$ random members of the population, $z\sim\mathrm{Bin}(k,x)$ of whom hunt stag, treats $z/k$ as the state and chooses by logit:
+\paragraph{A population of stag hunters.}
+To ask which equilibrium is reached, it helps to think of a large population rather than two players.
+Pairs are matched at random, and $x$ denotes the share of the population hunting stag.
+A stag hunter then earns $4x$ on average and a hare hunter $3$, so stag is the better choice exactly when more than three quarters of the population hunt stag.
+Each model specifies the share $R(x)$ of players who choose stag given the current share $x$.
+An equilibrium is a fixed point $x=R(x)$, and it is stable if $R'(x)<1$, so that small deviations die out.
+We say a model \emph{allows cooperation} if it has a stable equilibrium above $\tfrac34$.
+Such an equilibrium always comes with an unstable one between it and the hare equilibrium, which we call the \emph{tipping point}: a population above it moves towards cooperation, one below it towards hare.
+
+\paragraph{The three models.}
+Write $\ell(v)=1/(1+e^{-v})$.
+Under logit QRE players know $x$ and choose with precision $\lambda$, so $R(x)=\ell\bigl(\lambda(4x-3)\bigr)$.
+SLE drops the assumption that players know $x$.
+A player observes $k$ random members of the population, of whom $z\sim\mathrm{Bin}(k,x)$ hunt stag, takes $z/k$ as its estimate of $x$, and then chooses by logit.
+Averaging over samples,
 \begin{equation}\label{eq:sle}
   R(x)=\sum_{z=0}^{k}\binom{k}{z}x^z(1-x)^{k-z}\,\ell\bigl(\lambda(4z/k-3)\bigr).
 \end{equation}
-Large samples give QRE back, and without choice noise players best-respond to their sample \citep{OsborneRubinstein2003}.
-Under CH, levels have Poisson($\tau$) shares, level~$0$ hunts stag with probability $a$ ($a=\tfrac12$ if it picks at random), and each higher level best-responds to the mix of levels below it.
+With large samples this is QRE again, and without choice noise players best-respond to what they saw \citep{OsborneRubinstein2003}.
+Under CH, levels have Poisson($\tau$) shares, level~$0$ hunts stag with some probability $a$ ($a=\tfrac12$ if it picks at random), and each higher level best-responds to the mix of levels below it.
 
-We evaluate the maps exactly, summing over all samples in \eqref{eq:sle}, locate equilibria by sign changes of $R(x)-x$ on a fine grid, and follow QRE equilibria in $\lambda$ by numerical continuation.
-To check the predictions in a finite population we also simulate $2000$ agents, each of whom, every period with probability $0.1$, samples others and chooses by logit.
+\paragraph{Computation.}
+We evaluate these maps exactly, summing over every possible sample in \eqref{eq:sle}, locate equilibria by sign changes of $R(x)-x$ on a fine grid, and follow the QRE equilibria in $\lambda$ by numerical continuation.
+Because the analysis treats the population as infinite, we also simulate $2000$ agents to check that a finite population behaves as predicted; each period, every agent revises with probability $0.1$ by sampling others and choosing by logit.
 
 % =====================================================================
 \section{Results}
 
-\subsection{QRE and CH}
+\subsection{The two classical models}
 
-The preliminary report found that the cooperative QRE appears only at a fold, $\lambda^*\approx\SleStagFoldLogit$ (\cref{fig:main}, left).
-Below it the only equilibrium lies under $\tfrac12$; none can lie in $(\tfrac12,\tfrac34]$, where stag earns no more than hare.
-A population that starts from uniform play therefore stays on the hare branch, and reaches cooperation only from above the tipping point, which approaches the mixed Nash equilibrium $\tfrac34$ as $\lambda$ grows.
+The preliminary report already found the cooperative QRE, which exists only beyond a fold at $\lambda^*\approx\SleStagFoldLogit$ (\cref{fig:main}, left).
+What the full picture adds is how a population moves.
+Below $\lambda^*$ the only equilibrium lies under $\tfrac12$, and no equilibrium can ever lie between $\tfrac12$ and $\tfrac34$, since there stag earns no more than hare.
+A population that starts from uniform play and grows more precise therefore stays on the hare branch.
+It reaches cooperation only if it starts above the tipping point, and as $\lambda$ grows this point falls to the mixed Nash equilibrium $\tfrac34$.
 
-For CH it found $P(\text{stag})=\tfrac12e^{-\tau}$: with $a=\tfrac12<\tfrac34$ level~$1$ hunts hare, and every higher level, expecting at most half its opponents on stag, does too.
-The same argument with $a>\tfrac34$ makes every level hunt stag, so in the stag hunt the outcome under CH is set by the assumption about level~$0$, and $\tau$ only scales the remaining stag share.
+The preliminary report also found $P(\text{stag})=\tfrac12e^{-\tau}$ under CH.
+The argument behind it shows where the result comes from.
+With $a=\tfrac12<\tfrac34$, level~$1$ hunts hare, and every higher level, which expects at most half of its opponents on stag, hunts hare as well.
+Had level~$0$ hunted stag with probability above $\tfrac34$, every level would have hunted stag instead.
+So in the stag hunt CH predicts whatever its level-$0$ assumption implies, and the depth $\tau$ only scales the number of stray stag hunters.
 
-\subsection{SLE}\label{sec:sle}
+Neither model questions what players know about the population; QRE even assumes they know it exactly.
+SLE relaxes exactly this.
+
+\subsection{Sampling logit equilibrium}\label{sec:sle}
+
+\citet{Osawa2026} shows that small samples can remove all equilibria but one.
 
 \begin{proposition}[{\citealp[Prop.~5]{Osawa2026}}]\label{prop:osawa}
   In the coordination game $\diag(s,t)$ with $s>t>0$, the SLE is unique for every precision if and only if $s\ge(k-1)t$, and it then tends to all players choosing the first action as $\lambda\to\infty$.
 \end{proposition}
 
-We first reproduced the paper's response curves for $\diag(2,1)$ and confirmed the proposition there (one equilibrium for $k\le3$, three for $k=5$).
+Before applying it, we reproduced the paper's response curves for $\diag(2,1)$ and confirmed the proposition there, finding one equilibrium for $k\le3$ and three for $k=5$.
+The stag hunt is not written in this form, but it can be.
 
 \begin{corollary}\label{cor:k4}
   If players observe $k\le4$ others, the stag hunt has a unique equilibrium at every precision, tending to all-hare: cooperation is never sustained.
@@ -117,13 +152,17 @@ We first reproduced the paper's response curves for $\diag(2,1)$ and confirmed t
   Logit choice depends only on payoff differences, so subtracting $3$ from both actions' payoffs against a stag partner changes no choice. Listing hare first, the game becomes $\diag(3,1)$, and $3\ge k-1$ exactly when $k\le4$.
 \end{proof}
 
-For $2\le k\le4$ the reason is visible without noise: stag needs more than $\tfrac34$ of the sample on stag, that is the whole sample, which happens with probability $x^k<x$.
-Numerically every $k\le4$ has a single equilibrium for all $\lambda\le20$, and simulated populations starting at $95\%$ stag collapse to hare (\cref{fig:main}, middle).
+For $2\le k\le4$ the reason is easy to see even without noise.
+Stag is worth hunting only if more than three quarters of the sample hunt stag, and in a sample of at most four that means all of them.
+This happens with probability $x^k$, which is less than $x$, so each round fewer players choose stag than currently hunt it.
+Our computations agree: every $k\le4$ has a single equilibrium for all $\lambda\le20$, and simulated populations that start with $95\%$ stag hunters collapse to hare (\cref{fig:main}, middle).
 
-With five or more observations cooperation is possible, but it needs more precision than under QRE (\cref{tab:compare}) and a larger cooperative start.
-At $\lambda=\BasinPrecision$ the tipping point is $\BasinTipFive$, $\BasinTipTen$ and $\BasinTipTwenty$ for $k=5,10,20$.
-Simulated populations started at stag shares $0.80,0.81,\dots,0.99$ ended on the predicted side in $\BasinAgree$ of $\BasinTotal$ runs, leaving out starts within $0.01$ of the tipping point.
-As precision grows, the QRE tipping point falls to $\tfrac34$ but the one for $k=5$ stays near $0.87$ (\cref{fig:main}, right), since even a player who makes no mistakes needs four of five observed partners on stag.
+From five observations on, cooperation becomes possible again, but it is harder to reach than under QRE.
+It needs more precision (\cref{tab:compare}), and it needs a larger cooperative start: at $\lambda=\BasinPrecision$ the tipping point is $\BasinTipFive$, $\BasinTipTen$ and $\BasinTipTwenty$ for $k=5$, $10$ and $20$.
+The agent simulations follow these predictions closely.
+Started at every stag share from $0.80$ to $0.99$, the populations ended on the predicted side of the tipping point in $\BasinAgree$ of $\BasinTotal$ runs (we leave out starts within $0.01$ of it, where chance can tip either way).
+Precision helps less than one might expect.
+As $\lambda$ grows, the QRE tipping point falls to $\tfrac34$, but the one for $k=5$ stays near $0.87$ (\cref{fig:main}, right), since even a player who never errs hunts stag only after seeing four stag hunters among five.
 
 \begin{figure}[!htb]
   \centering
@@ -156,11 +195,14 @@ As precision grows, the QRE tipping point falls to $\tfrac34$ but the one for $k
   \caption{Left: logit QRE of the stag hunt; the branch from uniform play (blue) and the cooperative branch (red), born at the fold (dot). Middle: agents with sampled beliefs at $\lambda=\SleAgentPrecision$; samples of at most four lose cooperation. Right: the stag share above which cooperation grows; dashed: the mixed Nash equilibrium $\tfrac34$.}\label{fig:main}
 \end{figure}
 
-We also relaxed two simplifications.
-If a share $q$ of players observes only $\ExtSmallSample$ others and the rest observe $k$, the response is the weighted average of the two maps; at $\lambda=\ExtPrecision$ cooperation survives only for $q\le\MixShareTen$ ($k=10$) or $q\le\MixShareTwenty$ ($k=20$).
-In a finite population where one of $N$ agents revises at a time, the number of stag hunters is a birth--death chain with an exact stationary distribution.
-With $N=10$ and $\lambda=\ExtPrecision$ it spends about $10^{\LongRunFive}$ times longer near all-hare than near all-stag for $k=5$, and $10^{\LongRunLogit}$ times under QRE, with the ratio growing exponentially in $N$.
-Hare, the risk-dominant equilibrium, is thus selected in the very long run, though on any practical time scale the starting point decides.
+Two simplifications remain, and we relaxed both briefly.
+First, real populations are unlikely to share one sample size.
+If a share $q$ of players observes only $\ExtSmallSample$ others while the rest observe $k$, the population response is the weighted average of the two maps.
+At $\lambda=\ExtPrecision$, cooperation survives only while $q\le\MixShareTen$ for $k=10$, or $q\le\MixShareTwenty$ for $k=20$, so about a third of poorly informed players is enough to remove it for everyone.
+Second, in a finite population random revisions occasionally carry the population from one equilibrium to the other.
+If one of $N$ agents revises at a time, the number of stag hunters is a birth--death chain, and its long-run distribution can be computed exactly.
+With only $N=10$ agents and $\lambda=\ExtPrecision$, the population spends about $10^{\LongRunFive}$ times longer near all-hare than near all-stag for $k=5$, and $10^{\LongRunLogit}$ times under QRE, and the ratio grows exponentially with $N$.
+In the very long run, hare, the risk-dominant equilibrium, is selected; on any practical time scale the starting point decides, which is what the tipping points measure.
 
 \begin{table}[!htb]
   \centering\small
@@ -180,16 +222,20 @@ Hare, the risk-dominant equilibrium, is thus selected in the very long run, thou
 % =====================================================================
 \section{Discussion}
 
-The models disagree about cooperation according to where they place the bound (\cref{tab:compare}).
-A cost on precision only delays cooperation.
-Beliefs from a small sample tilt players towards the safe action, because a short sample rarely shows enough stag hunters, and precision cannot undo this; a minority of poorly informed players is enough to remove cooperation for everyone.
-In the stag hunt, how much of the population players observe therefore matters as much as how precise they are.
-Beliefs about others' reasoning hand the outcome to the level-$0$ assumption.
+\Cref{tab:compare} brings the results together, and the differences between the models follow from where each places the bound.
+When the bound is a cost on precision, cooperation is only delayed: precise enough players sustain it, and their tipping point approaches the Nash value.
+When the bound is on information, it does more damage.
+A short sample rarely shows enough stag hunters to make stag worthwhile, so the population is tilted towards the safe action, and greater precision cannot undo this; a minority of poorly informed players is enough to remove cooperation for everyone.
+In the stag hunt, how much of the population players observe matters as much as how precise they are.
+When the bound is on beliefs about others' reasoning, as in CH, the result is decided by the assumption about level~$0$.
 
-This also refines the identification observation of the preliminary report: QRE and CH fit the same stag frequencies below $\tfrac12$, but only QRE reaches frequencies above $\tfrac34$.
+The comparison also sharpens the identification observation of the preliminary report.
+There we noted that QRE and CH produce the same stag frequencies below $\tfrac12$, so such data cannot tell a cost from a belief explanation.
+They do differ above $\tfrac34$, which QRE reaches on its cooperative branch and CH with a random level~$0$ never does.
 
 \paragraph{Limitations.}
-Players share one precision (and, apart from the mixed case, one sample size), the main analysis treats the population as infinite, CH level shares are fixed to Poisson, and no experimental data are fitted; estimating the models on laboratory coordination games is the natural next step.
+All players share one precision and, apart from the mixed case, one sample size; the main analysis treats the population as infinite; CH level shares are fixed to Poisson; and no experimental data are fitted.
+Estimating the models on laboratory coordination games is the natural next step.
 
 \small
 \setlength{\bibsep}{2pt}

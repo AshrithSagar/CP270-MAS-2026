@@ -357,3 +357,23 @@ class TestSamplingAgents:
         ten = SamplingAgents(game, 10, 0.1, agents=1000).path(start, 150)[-1, 0]
         assert four < 0.05
         assert ten > 0.9
+
+
+class TestSamplingExtensions:
+    def test_mixed_rule_and_long_run_selection(self) -> None:
+        import numpy as np
+
+        from rationality.replications.sampling_logit import (
+            BirthDeathSelection,
+            LinearPopulationGame,
+            MixedSamplingRule,
+            SamplingLogitRule,
+        )
+
+        game = LinearPopulationGame(np.array([[4.0, 0.0], [3.0, 3.0]]))
+        small, large = SamplingLogitRule(game, 3, 0.1), SamplingLogitRule(game, 10, 0.1)
+        x = np.array([0.9, 0.1])
+        pure = MixedSamplingRule((small, large), (0.0, 1.0))
+        assert np.allclose(pure(x), large(x))
+        # In the long run a small population spends far more time near all-hare.
+        assert BirthDeathSelection(large, 10).log10_time_ratio() > 5

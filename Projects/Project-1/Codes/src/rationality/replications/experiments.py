@@ -39,10 +39,12 @@ from .robust_inattention import (
     RobustUninformedChoice,
 )
 from .sampling_logit import (
+    BirthDeathSelection,
     CoordinationGame,
     DeltaApproximation,
     LinearPopulationGame,
     LogitRule,
+    MixedSamplingRule,
     SamplingAgents,
     SamplingBestResponse,
     SamplingLogitRule,
@@ -815,6 +817,68 @@ class SamplingStagHuntBasins(Experiment):
 
 
 # ---------------------------------------------------------------------------------------------
+class SamplingStagHuntExtensions(Experiment):
+    """Stag hunt SLE: mixed sample sizes, and long-run selection in small populations."""
+
+    STAG: ClassVar[np.ndarray] = np.array([[4.0, 0.0], [3.0, 3.0]])
+    LABELS: ClassVar[dict[int, str]] = {0: "Logit", 5: "Five", 10: "Ten", 20: "Twenty"}
+
+    def __init__(self, precision: float = 10.0, small_sample: int = 3) -> None:
+        self.precision, self.small_sample = precision, small_sample
+        self.game = LinearPopulationGame(self.STAG)
+        self.finder = TwoActionFixedPoints(4001)
+
+    @property
+    @override
+    def title(self) -> str:
+        return "SLE stag hunt: mixed sample sizes and long-run selection"
+
+    def _rule(self, k: int) -> SamplingLogitRule | LogitRule:
+        noise = 1.0 / self.precision
+        return (
+            LogitRule(self.game, noise)
+            if k == 0
+            else SamplingLogitRule(self.game, k, noise)
+        )
+
+    def critical_share(self, large: int) -> float:
+        """Largest share of small-sample agents for which cooperation is still an equilibrium."""
+        small, big = self._rule(self.small_sample), self._rule(large)
+
+        def cooperative(q: float) -> bool:
+            mixed = MixedSamplingRule((small, big), (q, 1.0 - q))
+            return len(self.finder.find(mixed)) >= 3
+
+        low, high = 0.0, 1.0
+        for _ in range(30):
+            middle = (low + high) / 2
+            low, high = (middle, high) if cooperative(middle) else (low, middle)
+        return low
+
+    @override
+    def run(self) -> ExperimentResult:
+        facts: list[Fact] = [
+            Fact("ExtPrecision", self.precision, 0),
+            Fact("ExtSmallSample", self.small_sample),
+        ]
+        for large in (10, 20):
+            facts.append(
+                Fact(f"MixShare{self.LABELS[large]}", self.critical_share(large), 2)
+            )
+        rows = []
+        for k in (5, 10, 0):
+            for agents in (10, 20, 50, 100):
+                ratio = BirthDeathSelection(self._rule(k), agents).log10_time_ratio()
+                rows.append((float(k), float(agents), ratio))
+                if agents == 10:
+                    facts.append(Fact(f"LongRun{self.LABELS[k]}", ratio, 0))
+        return ExperimentResult(
+            tables=[DataTable("longrun", ("k", "agents", "log10ratio"), tuple(rows))],
+            facts=facts,
+        )
+
+
+# ---------------------------------------------------------------------------------------------
 class RobustInattentionReplication(Experiment):
     """Hansen, Miao and Xing (2025): Section 5 figures, plus robustness in our safe-option problem."""
 
@@ -1098,6 +1162,7 @@ class ReplicationCatalogue:
             SamplingStagHunt(),
             SamplingStagHuntAgents(),
             SamplingStagHuntBasins(),
+            SamplingStagHuntExtensions(),
             RobustInattentionReplication(),
             CorrelatedQREReplication(),
         ]

@@ -240,3 +240,56 @@ class SamplingAgents:
             if t < periods:
                 actions = self.step(actions, rng)
         return shares
+
+
+@dataclass(frozen=True)
+class MixedSamplingRule:
+    """Population response when groups of agents use different rules (e.g. sample sizes)."""
+
+    rules: tuple[SampledChoice | LogitRule, ...]
+    weights: tuple[float, ...]
+
+    def __post_init__(self) -> None:
+        if len(self.rules) != len(self.weights) or abs(sum(self.weights) - 1.0) > 1e-12:
+            raise ValueError("One weight per rule, summing to one.")
+
+    def __call__(self, x: Vector) -> Vector:
+        return sum(
+            (w * rule(x) for rule, w in zip(self.rules, self.weights, strict=True)),
+            np.zeros_like(x),
+        )
+
+
+@dataclass(frozen=True)
+class BirthDeathSelection:
+    """Long-run behaviour of a finite population in a two-action game.
+
+    One agent revises per step, using `rule` on the current state. The number of agents
+    on action 1 is then a birth-death chain, whose stationary distribution is exact:
+    π(n+1)/π(n) = up(n)/down(n+1).
+    """
+
+    rule: SampledChoice | LogitRule
+    agents: int
+
+    def _choose_first(self, n: int) -> float:
+        share = n / self.agents
+        return float(self.rule(np.array([share, 1.0 - share]))[0])
+
+    def log_stationary(self) -> Vector:
+        """Unnormalised log stationary weights of 0..agents agents on action 1."""
+        n_agents = self.agents
+        logs = [0.0]
+        for n in range(n_agents):
+            up = (n_agents - n) / n_agents * self._choose_first(n)
+            down = (n + 1) / n_agents * (1.0 - self._choose_first(n + 1))
+            logs.append(logs[-1] + np.log(up) - np.log(down))
+        return np.array(logs)
+
+    def log10_time_ratio(self) -> float:
+        """log10 of (time with a majority on action 2) / (time with a majority on action 1)."""
+        logs = self.log_stationary()
+        shares = np.arange(self.agents + 1) / self.agents
+        second = np.logaddexp.reduce(logs[shares < 0.5])
+        first = np.logaddexp.reduce(logs[shares > 0.5])
+        return float((second - first) / np.log(10.0))

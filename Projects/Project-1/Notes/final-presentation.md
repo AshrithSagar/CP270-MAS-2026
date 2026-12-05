@@ -1,21 +1,29 @@
 # Final presentation: detailed explanation
 
-Companion to `Presentation/main.tex`. One section per slide, in talk order, with what each graph shows and how it was computed.
+Companion to `Presentation/main.tex` (17 slides + 1 appendix). One section per slide, with what each graph shows and how it was computed.
 
 ---
 
-## Slides 1–3: title, two ways to bound rationality, two test games
+## Slide 2: two ways to bound rationality
 
-- **QRE (noise).** Players know how others play, but choose with noise: logit probabilities ∝ exp(λ·payoff). λ = 0 is uniform play; λ → ∞ is Nash.
-- **CH (depth).** Players choose exactly, but think others reason less.
-- **Stag hunt.** Stag pays 4 if the partner hunts stag, 0 otherwise; hare always pays 3. Stag is the better choice only if P(partner plays stag) > ¾. Nash: all stag, all hare, mixed ¾.
-- **Beauty contest.** N players pick 0–100; the winner is closest to ⅔ of the average. Nash is 0.
+**Noise.**
 
-Population view (needed later). A large population is matched at random. x = share playing stag, so u(stag) = 4x and u(hare) = 3. The symmetric equilibria of the 2-player game are exactly the equilibria of this population game.
+- **QRE** (McKelvey–Palfrey 1995): payoffs are seen with noise, û_i(a) = u_i(a, σ₋ᵢ) + ε_ia, and the player picks the highest noisy payoff. A QRE is a profile that reproduces itself.
+- **Logit QRE** is the case of i.i.d. Gumbel noise with scale 1/λ, which gives σ_i(a) ∝ exp(λ u_i). λ = 0 is uniform play; λ → ∞ is Nash.
 
----
+**Depth.**
 
-## Slide 4: Classical baseline 1, logit QRE in the stag hunt
+- **Level-k** (Nagel 1995; Stahl–Wilson 1995): level 0 follows a fixed rule; level k best-responds to "everyone is level k−1".
+- **CH** (Camerer–Ho–Chong 2004): Poisson(τ) level shares; level k best-responds to a mix of levels 0..k−1, weighted by the shares.
+
+## Slide 3: two test games
+
+- **Stag hunt** (Skyrms 2004): stag pays 4 if the partner plays stag, 0 otherwise; hare pays 3. Stag is better iff P(partner plays stag) > ¾. Nash: all stag, all hare, mix ¾.
+- **⅔-beauty contest** (Nagel 1995): pick 0..100; the winner is closest to ⅔ of the average. Nash is 0. Each step of reasoning multiplies by ⅔.
+
+Population view (used for SLE): a large population is matched at random, x = share playing stag, u(stag) = 4x, u(hare) = 3.
+
+## Slide 4: logit QRE in the stag hunt
 
 **What is computed.** The symmetric logit QRE solves
 
@@ -42,7 +50,31 @@ For each λ we find every solution p. Equivalently, h(p, λ) = log(p/(1−p)) �
 
 ---
 
-## Slide 5: Classical baseline 2, CH in the beauty contest
+## Slide 5: how sharp is λ\*? (rigorous enclosure)
+
+**Context.** The preliminary talk gave λ\* ≈ 3.59 only as a number from a solver, and listed a rigorous enclosure as an open point. This slide closes it.
+
+**Fold equations.** Symmetric QRE solve h(p, λ) = log(p/(1−p)) − λ(4p − 3) = 0. The cooperative branch is born where h = ∂h/∂p = 0. From ∂h/∂p = 1/(p(1−p)) − 4λ = 0 we get λ = 1/(4p(1−p)). Substituting into h:
+
+    g(p) = log(p/(1−p)) − (4p − 3)/(4p(1−p)) = 0.
+
+**Uniqueness.** Direct differentiation gives g'(p) = −(4p−3)(2p−1)/(4p²(1−p)²). This is negative on (¾, 1), so g has at most one root there. On (½, ¾], g is increasing from g(½) = 1 > 0, so there is no root.
+
+**Enclosure.**
+
+- Bisection on g over [49/64, 63/64].
+- All arithmetic is exact rational (`Fraction`).
+- log r is bounded by the series 2·atanh((r−1)/(r+1)), after scaling r by powers of 2 into [⅔, 4/3]. The tail is bounded by a geometric series and the bounds are rounded outward on a 2⁻⁹⁶ grid.
+- A step is accepted only when the sign of g is proved, i.e. the whole interval for g lies on one side of 0.
+- λ = 1/(4p(1−p)) is increasing for p > ½, so enclosing p\* encloses λ\*.
+
+**Result (proved).** p\* ∈ [0.924667635828, 0.924667635829] and λ\* ∈ [3.588994181565, 3.588994181566]. This matches the path follower's 3.5890.
+
+Code: `models/enclosure.py` (`RationalLogarithm`, `StagHuntFoldEnclosure`, `FoldCertificate`); experiment `StagHuntFoldCertificate`.
+
+---
+
+## Slide 6: CH in the beauty contest (τ = 1.5)
 
 **What is computed.** Levels k = 0, 1, 2, … have Poisson(τ) shares f(k) = e^{−τ} τ^k / k!, here with τ = 1.5. The shares are f(0) = 0.22, f(1) = 0.33, f(2) = 0.25, f(3) = 0.13, f(4) = 0.05, …
 
@@ -63,7 +95,25 @@ For each λ we find every solution p. Equivalently, h(p, λ) = log(p/(1−p)) �
 
 ---
 
-## Slide 6: what the classical models leave out
+## Slide 7: CH for other τ
+
+The paper's typical value is τ = 1.5. We also ran τ = 2 and τ = 3.
+
+| τ | level-0 share | CH choices, levels 1–5 | CH average | level-k average |
+|---|---|---|---|---|
+| 1.5 | 0.22 | 33, 27, 24, 23, 22 | 33.5 | 30.2 |
+| 2 | 0.14 | 33, 26, 22, 21, 20 | 29.7 | 25.6 |
+| 3 | 0.05 | 33, 25, 21, 18, 17 | 23.8 | 18.5 |
+
+- Larger τ means fewer level-0 players. Each CH level therefore expects a lower average and picks lower.
+- Level-k choices are always 33, 22, 15, 10, 7, whatever τ is. τ only changes how many players sit at each level.
+- **Graph:** CH predicted distributions for the three τ, as spikes slightly offset so they don't overlap. Mass moves to lower numbers as τ grows.
+
+Experiment: `HierarchyAcrossTau` (tables `tau_levels`, `tau_dist`, `tau_wins`).
+
+---
+
+## Slide 8: two questions
 
 - QRE assumes exact knowledge of the population state; only choices are noisy.
 - CH is a large-population prediction; a session has ~20 players.
@@ -72,11 +122,14 @@ This motivates the two parts of the talk.
 
 ---
 
-## Slide 7: Sampling logit equilibrium (Osawa 2026)
+## Slide 9: Sampling logit equilibrium (Osawa 2026)
 
 Paper: M. Osawa, *Sampling logit equilibrium and endogenous payoff distortion*, arXiv 2603.09539 (2026).
 
 **Model.** Each agent:
+
+(Logit step written out: P(stag | z) = e^{λ·4z/k} / (e^{λ·4z/k} + e^{3λ}) = 1/(1 + e^{−λ(4z/k − 3)}).)
+
 
 1. samples k random members of the population and counts the stag hunters z. With an infinite population, z ~ Binomial(k, x);
 2. treats z/k as the state, so stag is worth 4z/k and hare 3;
@@ -91,7 +144,7 @@ An **SLE** is x with L(x) = x.
 - k → ∞ (perfect sample): logit QRE.
 - λ → ∞ (no choice noise): best reply to the sample (Osborne–Rubinstein sampling equilibrium).
 
-**Graph.** L(x) for k = 3, 4, 5, 10 at λ = 10, with the diagonal L(x) = x.
+**Response-curve graphs (slides 11–12).** L(x) for k = 2, 3, 4 (slide 11) and k = 4, 5, 10 (slide 12) at λ = 10, with the diagonal L(x) = x.
 
 - Equilibria are where a curve crosses the diagonal.
 - Below the diagonal, the stag share falls next period; above it, the share rises.
@@ -102,7 +155,7 @@ Computation: L(x) is evaluated exactly by summing over z, with no Monte Carlo. F
 
 ---
 
-## Slide 8: when is the equilibrium unique? (Proposition 5)
+## Slide 10: when is the equilibrium unique? (Proposition 5)
 
 **Statement (Osawa 2026, Prop. 5).** Coordination game diag(s, t), s > t > 0. The SLE is unique for every precision **iff s ≥ (k−1)t**; it then tends to all-action-1 as noise vanishes. Otherwise there are exactly three SLE for small noise.
 
@@ -124,7 +177,11 @@ Check at k = 4: with one hare in the sample, stag is worth 4·¾ = 3 = hare. Sta
 
 ---
 
-## Slide 9: simulated agents
+## Slides 11–12: simulations, k ≤ 4 and larger samples
+
+Slide 11 shows k = 2, 3, 4 (response curves and agents from 95% stag: all collapse to hare, final shares 0.00). Slide 12 shows k = 4, 5, 10 (response curves and agents).
+
+**High-level reading.** Larger samples make cooperation possible, but only from a start already close to it. For k = 5 at λ = 10 the tipping point is 0.939.
 
 **Simulation.** 2000 agents, λ = 10. Each period every agent revises with probability 10%. A reviser samples k agents from the current population (with replacement), counts the stag hunters, and draws an action from the logit probabilities. The initial actions are drawn from the start share (seed fixed).
 
@@ -145,7 +202,7 @@ Check at k = 4: with one hare in the sample, stag is worth 4·¾ = 3 = hare. Sta
 
 ---
 
-## Slide 10: larger samples, cooperation thresholds
+## Slide 13: how much precision cooperation needs
 
 **What is computed.** For each k and λ we take the most cooperative **stable** SLE (slope of L below 1 at the fixed point). The threshold λ\* is where a cooperative SLE first exists.
 
@@ -163,7 +220,7 @@ Check at k = 4: with one hare in the sample, stag is worth 4·¾ = 3 = hare. Sta
 
 ---
 
-## Slide 11: CH in finite groups, beauty-contest sessions
+## Slide 14: CH in a group of 20
 
 **Simulation.** 2000 sessions of 20 players. Each player draws a level from Poisson(1.5), truncated at level 8.
 
@@ -187,7 +244,7 @@ Check at k = 4: with one hare in the sample, stag is worth 4·¾ = 3 = hare. Sta
 
 ---
 
-## Slide 12: who wins?
+## Slide 15: who wins, CH vs level-k
 
 **What is computed.** The same sessions, run once with CH players and once with level-k players. For each level we compute the chance that a player of that level wins: total prize share won by the level, divided by the average number of players of that level.
 
@@ -207,9 +264,18 @@ Check at k = 4: with one hare in the sample, stag is worth 4·¾ = 3 = hare. Sta
 
 So level-k's belief ("everyone is exactly one step behind me") makes extra reasoning harmful, while CH's belief does not.
 
+**Across τ.**
+
+| | τ = 1.5 | τ = 2 | τ = 3 |
+|---|---|---|---|
+| best level, CH | deepest present | deepest present | deepest present |
+| best level, level-k | 2 | 3 | 4 |
+
+Under level-k, the best level is about one step above the average player (τ). Under CH, deeper is always better.
+
 ---
 
-## Slide 13: stag hunt, all three models
+## Slide 16: stag hunt, when does cooperation exist?
 
 | model | what is bounded | cooperation |
 |---|---|---|
@@ -220,18 +286,22 @@ So level-k's belief ("everyone is exactly one step behind me") makes extra reaso
 
 ---
 
-## Spare slides
+## Slide 17: takeaways
 
-- Can data tell noise from depth? (stag hunt: no; beauty contest: from ≈20 observations)
-- Learning foundations: QRE as the rest point of softmax learning; level-k/CH as truncated learning
-- Proofs; other experiments
+## Appendix: can data tell QRE and CH apart?
+
+**Context.** From the preliminary talk: are noise (QRE) and depth (CH) distinguishable from observed choices?
+
+- **Stag hunt: no.** The data are a single stag frequency. QRE produces every frequency in (0, ½) for some λ, and CH (½e^{−τ}) for some τ, so both fit any data exactly.
+- **Beauty contest: yes.** CH predicts spikes, QRE a smooth hump. We simulate n choices from one model, fit both by maximum likelihood, and count how often the true model fits better. From about 20 choices the right model wins 95% of the time.
 
 ---
 
 ## Where the numbers come from
 
-- **QRE, CH baselines and CH sessions:** `rationality.experiments` (experiments `StagHuntCorrespondence`, `BeautyContestPredictions`, `BeautyContestSessions`), written to `Report/data/`.
+- **QRE, CH baselines, the λ\* enclosure and CH sessions:** `rationality.experiments` (experiments `StagHuntCorrespondence`, `StagHuntFoldCertificate`, `BeautyContestPredictions`, `BeautyContestSessions`, `HierarchyAcrossTau`), written to `Report/data/`.
 - **SLE:** `rationality.replications` (experiments `SamplingLogitReplication`, `SamplingStagHunt`, `SamplingStagHuntAgents`), written to `Report/data/replications/`.
 - **Model classes:**
+  - `models/enclosure.py`: `StagHuntFoldEnclosure`, `RationalLogarithm`, `FoldCertificate`.
   - `models/population.py`: `BeautyContestSession`, `SessionSimulator`, `SessionStatistics`.
   - `replications/sampling_logit.py`: `SamplingLogitRule`, `SamplingAgents`, `TwoActionFixedPoints`.

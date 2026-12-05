@@ -23,7 +23,7 @@
 \input{\datadir/replications/facts.tex}
 
 \pgfplotsset{
-    every axis/.append style={width=0.48\textwidth, height=0.42\textwidth, tick label style={font=\scriptsize}, label style={font=\footnotesize}, legend style={font=\scriptsize, draw=none, fill=white, fill opacity=0.8, text opacity=1}},
+  every axis/.append style={width=0.48\textwidth, height=0.42\textwidth, tick label style={font=\scriptsize}, label style={font=\footnotesize}, legend style={font=\scriptsize, draw=none, fill=white, fill opacity=0.8, text opacity=1}},
 }
 
 \title{Mathematical Models of Bounded Rationality}
@@ -34,391 +34,485 @@
 \begin{document}
 
 \begin{frame}
-    \titlepage
+  \titlepage
 \end{frame}
 
 % ---------------------------------------------------------------------
 \begin{frame}{Two ways to bound rationality}
-    \begin{columns}[T]
-        \column{0.49\textwidth}
-        \begin{block}{Noise: logit QRE}
-            Players know what others do, but respond with noise:
-            \[\sigma_i=\softmax\bigl(\lambda\,u_i(\sigma_{-i})\bigr).\]
-            $\lambda=0$: uniform play; $\lambda\to\infty$: Nash.
-        \end{block}
+  \small
+  \begin{columns}[T]
+    \column{0.49\textwidth}
+    \textbf{Noise}
+    \begin{block}{Quantal response equilibrium (QRE)}
+      Payoffs are seen with noise, $\hat u_i(a)=u_i(a,\sigma_{-i})+\varepsilon_{ia}$; each player picks the action with the highest $\hat u_i$.\\
+      A QRE is a profile $\sigma$ that reproduces itself.
+    \end{block}
+    \begin{block}{Logit QRE}
+      $\varepsilon$ i.i.d.\ Gumbel with scale $1/\lambda$:
+      \[\sigma_i(a)=\frac{e^{\lambda u_i(a,\sigma_{-i})}}{\sum_b e^{\lambda u_i(b,\sigma_{-i})}}.\]
+      $\lambda=0$: uniform play; $\lambda\to\infty$: Nash.
+    \end{block}
+    \cit{McKelvey and Palfrey 1995}
 
-        \column{0.49\textwidth}
-        \begin{block}{Depth: cognitive hierarchy (CH)}
-            Players respond without noise, but think others reason less:
-            level $k$ best-responds to a mix of levels $0,\dots,k-1$.
-        \end{block}
-    \end{columns}
-
-    \medskip
-    One template: an agent picks $\pi_i$ to maximise $U_i(\pi_i,\beta_i)-C_i(\pi_i)$.
-    \begin{itemize}
-        \item QRE bounds the \textbf{cost} $C_i$ of being precise.
-        \item CH bounds the \textbf{beliefs} $\beta_i$ about others.
-    \end{itemize}
-
-    \medskip
-    Recent work changes each ingredient. This talk: one recent paper on each side, tested on the same games.
+    \column{0.49\textwidth}
+    \textbf{Depth}
+    \begin{block}{Level-$k$}
+      Level $0$ follows a fixed rule (e.g.\ uniform).\\
+      Level $k$ best-responds to the belief that \emph{everyone} is level $k-1$.
+    \end{block}
+    \begin{block}{Cognitive hierarchy (CH)}
+      Levels have Poisson($\tau$) shares $f(k)$.\\
+      Level $k$ best-responds to a mix of levels $0,\dots,k-1$, weighted by $f$.
+    \end{block}
+    \cit{Nagel 1995; Stahl and Wilson 1995; Camerer, Ho and Chong 2004}
+  \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------------
 \begin{frame}{Two test games}
-    \begin{columns}[T]
-        \column{0.47\textwidth}
-        \textbf{Stag hunt}\quad two hunters, choose at the same time.
-        \begin{center}
-            \begin{tabular}{c|cc}
-                & Stag & Hare \\ \hline
-                Stag & $4,4$ & $0,3$ \\
-                Hare & $3,0$ & $3,3$
-            \end{tabular}
-        \end{center}
-        \begin{itemize}\small
-            \item Stag pays only if the partner also hunts stag; hare is safe.
-            \item Two pure Nash equilibria: (Stag, Stag) is better for both, (Hare, Hare) is safer.
-            \item Mixed Nash: $P(\text{stag})=\tfrac34$.
-        \end{itemize}
-        \textbf{Question:} when do boundedly rational players cooperate?
+  \begin{columns}[T]
+    \column{0.47\textwidth}
+    \textbf{Stag hunt}
+    \begin{center}
+      \begin{tabular}{c|cc}
+        & Stag & Hare \\ \hline
+        Stag & $4,4$ & $0,3$ \\
+        Hare & $3,0$ & $3,3$
+      \end{tabular}
+    \end{center}
+    \begin{itemize}\small
+      \item Stag pays only if the partner hunts stag; hare is safe.
+      \item Stag is better iff $P(\text{partner hunts stag})>\tfrac34$.
+      \item Nash: all stag, all hare, or the mix $\tfrac34$.
+    \end{itemize}
+    \textbf{Question:} when do players cooperate?\\
+    \cit{Skyrms 2004}
 
-        \column{0.5\textwidth}
-        \textbf{$p$-beauty contest}\quad a population game.
-        \begin{itemize}\small
-            \item $N$ players each choose a number in $0,\dots,100$.
-            \item Winner: closest to $\tfrac23$ of the average.
-            \item Nash: everyone plays $0$. Lab subjects average around $35$.
-        \end{itemize}
-        \begin{tikzpicture}
-            \draw[->] (0,0) -- (6.2,0) node[right]{\scriptsize choice};
-            \foreach \x/\l in {0/0, 3/50, 6/100} \draw (\x,0.1)--(\x,-0.1) node[below]{\scriptsize \l};
-            \foreach \x/\l in {3/0, 2/1, 1.33/2, 0.89/3} {
-                \fill[blue] (\x,0) circle (2pt);
-                \node[above, font=\scriptsize, blue] at (\x,0.08) {L\l};
-            }
-            \node[font=\scriptsize, align=left] at (3.4,-0.9) {each step of reasoning multiplies by $\tfrac23$:\\ $50 \to 33 \to 22 \to 15 \to \dots \to 0$};
-        \end{tikzpicture}
-    \end{columns}
+    \column{0.5\textwidth}
+    \textbf{$\tfrac23$-beauty contest}
+    \begin{itemize}\small
+      \item $N$ players each pick a number in $0,\dots,100$.
+      \item Winner: closest to $\tfrac23$ of the average.
+      \item Nash: everyone picks $0$.
+    \end{itemize}
+    \begin{tikzpicture}
+      \draw[->] (0,0) -- (6.2,0) node[right]{\scriptsize choice};
+      \foreach \x/\l in {0/0, 3/50, 6/100} \draw (\x,0.1)--(\x,-0.1) node[below]{\scriptsize \l};
+      \foreach \x/\l in {3/0, 2/1, 1.33/2, 0.89/3} {
+        \fill[blue] (\x,0) circle (2pt);
+        \node[above, font=\scriptsize, blue] at (\x,0.08) {L\l};
+      }
+      \node[font=\scriptsize] at (3.1,-0.75) {each step of reasoning: $\times\tfrac23$};
+    \end{tikzpicture}\\
+    \cit{Nagel 1995}
+  \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{Classical baseline 1: logit QRE}
-    \framesubtitle{McKelvey and Palfrey (1995)}
-    \begin{columns}[c]
-        \column{0.45\textwidth}
-        Each player's payoffs carry i.i.d.\ Gumbel noise of scale $1/\lambda$, so choices are logit; a QRE is the fixed point.
+\begin{frame}{Logit QRE in the stag hunt}
+  \begin{columns}[c]
+    \column{0.45\textwidth}
+    Symmetric equilibria: everyone hunts stag with probability $p$. Logit QRE solves
+    \begin{block}{}
+      \centering $p=\dfrac{1}{1+e^{-\lambda(4p-3)}}$
+    \end{block}
+    We trace all solutions as $\lambda$ grows.
+    \begin{itemize}\small
+      \item \textbf{Blue}: starts at uniform play ($p=\tfrac12$) and falls to hare.
+      \item \textbf{Red}: exists only for $\lambda>\lambda^*\approx3.59$; upper part cooperative, lower part the tipping point.
+    \end{itemize}
+    Below $\lambda^*$ cooperation is impossible; from uniform play, QRE selects hare.
 
-        \medskip
-        \textbf{Highlight in the stag hunt.}
-        \begin{itemize}\small
-            \item Low precision: one equilibrium, mostly hare.
-            \item Cooperation becomes an equilibrium only once $\lambda>\lambda^*=\FoldLambda$ (a fold).
-            \item Starting from uniform play and raising $\lambda$, players stay on the hare branch.
-        \end{itemize}
-        $\lambda^*$ is our benchmark: \textbf{how much precision does cooperation need?}
-
-        \column{0.52\textwidth}
-        \begin{tikzpicture}
-            \begin{axis}[xlabel={precision $\lambda$}, ylabel={$P(\text{stag})$}, xmin=0, xmax=8, ymin=-0.02, ymax=1.02, legend pos=south east, width=\linewidth, height=0.8\linewidth]
-                \addplot[blue, thick] table[x=lambda, y=pstag] {\datadir/stag_principal.dat}; \addlegendentry{branch from uniform play}
-                \addplot[red, thick] table[x=lambda, y=pstag] {\datadir/stag_brancha.dat}; \addlegendentry{cooperative branch}
-                \addplot[black, dashed, domain=0:8] {0.75}; \addlegendentry{mixed Nash}
-                \addplot[only marks, mark=*, mark size=2pt] coordinates {(\FoldLambda, \FoldStag)};
-                \node[font=\scriptsize, anchor=west] at (axis cs:\FoldLambda,0.83) {$\lambda^*$};
-            \end{axis}
-        \end{tikzpicture}
-    \end{columns}
+    \column{0.52\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[xlabel={precision $\lambda$}, ylabel={$P(\text{stag})$}, xmin=0, xmax=8, ymin=-0.02, ymax=1.02, legend pos=south east, width=\linewidth, height=0.8\linewidth]
+        \addplot[blue, thick] table[x=lambda, y=pstag] {\datadir/stag_principal.dat}; \addlegendentry{branch from uniform play}
+        \addplot[red, thick] table[x=lambda, y=pstag] {\datadir/stag_brancha.dat}; \addlegendentry{cooperative branch}
+        \addplot[black, dashed, domain=0:8] {0.75}; \addlegendentry{mixed Nash}
+        \addplot[only marks, mark=*, mark size=2pt] coordinates {(\FoldLambda, \FoldStag)};
+        \node[font=\scriptsize, anchor=west] at (axis cs:\FoldLambda,0.83) {$\lambda^*$};
+      \end{axis}
+    \end{tikzpicture}
+  \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{Classical baseline 2: cognitive hierarchy}
-    \framesubtitle{Camerer, Ho and Chong (2004)}
-    \begin{columns}[c]
-        \column{0.45\textwidth}
-        The population is a mix of levels, with Poisson($\tau$) shares. Level $0$ picks at random; level $k$ best-responds to the levels below it.
+\begin{frame}{How sharp is $\lambda^*$?}
+  \framesubtitle{An open point from the preliminary talk}
+  In the preliminary talk $\lambda^*\approx3.59$ was only a numerical value. It can be pinned down rigorously.
 
-        \medskip
-        \textbf{Highlight in the beauty contest} ($\tau=\BcTau$):
-        \begin{itemize}\small
-            \item level choices $\BcChLevelChoices$ (level-$k$ would give $\BcLevelModes$);
-            \item predicted average $\BcChMean$, close to lab data, far from Nash $0$.
-        \end{itemize}
+  \medskip
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+    \small
+    \textbf{Fold equations.} The red branch is born where the curve $h(p,\lambda)=\log\frac{p}{1-p}-\lambda(4p-3)$ has $h=\partial_p h=0$:
+    \[ \lambda=\frac{1}{4p(1-p)},\quad\text{and}\quad g(p)=\log\tfrac{p}{1-p}-\tfrac{4p-3}{4p(1-p)}=0. \]
+    On $(\tfrac34,1)$,
+    $g'(p)=-\dfrac{(4p-3)(2p-1)}{4p^2(1-p)^2}<0$,
+    so the root is unique.
 
-        \textbf{In the stag hunt} CH never cooperates: level $0$ plays stag half the time, so every higher level plays hare; $P(\text{stag})=\tfrac12e^{-\tau}$.
-
-        \column{0.52\textwidth}
-        \begin{tikzpicture}
-            \begin{axis}[xlabel={choice}, ylabel={share of population}, xmin=0, xmax=60, ymin=0, ymax=0.4, width=\linewidth, height=0.78\linewidth, legend pos=north east]
-                \addplot[blue, ycomb, very thick] table[x=x, y=ch] {\datadir/bc_dist.dat}; \addlegendentry{CH prediction}
-                \addplot[black, dashed] coordinates {(\BcChMean,0) (\BcChMean,0.4)}; \addlegendentry{mean}
-            \end{axis}
-        \end{tikzpicture}
-        {\scriptsize Level $0$ spreads thinly over $0..100$; the spikes are levels $1,2,3,\dots$}
-    \end{columns}
+    \column{0.45\textwidth}
+    \textbf{Enclosure.} Bisection on $g$ in exact rational arithmetic, with proved bounds for $\log$ (series with a bounded tail). Every sign is certified.
+    \begin{block}{Result}
+      \footnotesize
+      $p^*\in[\FoldCertStagLow,\ \FoldCertStagHigh]$\\
+      $\lambda^*\in[\FoldCertLow,\ \FoldCertHigh]$
+    \end{block}
+    It matches the path follower ($\FoldLambda$).
+  \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------------
+\begin{frame}{CH in the beauty contest}
+  \framesubtitle{$\tau=1.5$, the value Camerer, Ho and Chong use}
+  \begin{columns}[c]
+    \column{0.45\textwidth}
+    \begin{itemize}\small
+      \item Level $0$ (share $\TauALevelZero$) picks uniformly: average $50$.
+      \item Level $1$ expects $50$ and picks $33$.
+      \item Level $2$ expects a mix of levels $0$ and $1$ (average $40$) and picks $27$.
+    \end{itemize}
+    \begin{center}
+      \small
+      \begin{tabular}{lc}
+        \toprule
+        & levels $1$--$5$ \\
+        \midrule
+        CH & $\TauAChChoices$ \\
+        level-$k$ & $\TauALkChoices$ \\
+        \bottomrule
+      \end{tabular}
+    \end{center}
+    CH settles near $22$; level-$k$ goes towards $0$. Population average $\TauAChMean$ (Nash $0$).
+
+    \column{0.52\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[xlabel={choice}, ylabel={share of population}, xmin=0, xmax=60, ymin=0, ymax=0.4, width=\linewidth, height=0.78\linewidth, legend pos=north east]
+        \addplot[blue, ycomb, very thick] table[x=x, y=a] {\datadir/tau_dist.dat}; \addlegendentry{CH prediction}
+        \addplot[black, dashed] coordinates {(\TauAChMean,0) (\TauAChMean,0.4)}; \addlegendentry{average}
+      \end{axis}
+    \end{tikzpicture}
+    {\scriptsize Each spike is one level, with height = its Poisson share. Level $0$ is the thin floor.}
+  \end{columns}
+\end{frame}
+
 % ---------------------------------------------------------------------
-\begin{frame}{What the classical models leave out}
-    \begin{itemize}
-        \item \textbf{QRE} assumes players know \emph{exactly} how the population plays; only their choice is noisy.
-        \item \textbf{CH} is a prediction for an infinitely large population; a real session has a handful of players.
+\begin{frame}{CH for other $\tau$}
+  \framesubtitle{The paper uses $\tau=1.5$; we also ran $\tau=2$ and $3$}
+  \begin{columns}[c]
+    \column{0.55\textwidth}
+    \begin{center}
+      \footnotesize
+      \begin{tabular}{lccc}
+        \toprule
+        $\tau$ & level-$0$ share & CH levels $1$--$5$ & average \\
+        \midrule
+        $\TauA$ & $\TauALevelZero$ & $\TauAChChoices$ & $\TauAChMean$ \\
+        $\TauB$ & $\TauBLevelZero$ & $\TauBChChoices$ & $\TauBChMean$ \\
+        $\TauC$ & $\TauCLevelZero$ & $\TauCChChoices$ & $\TauCChMean$ \\
+        \midrule
+        \multicolumn{2}{l}{level-$k$ (any $\tau$)} & $\TauALkChoices$ & \\
+        \bottomrule
+      \end{tabular}
+    \end{center}
+    \begin{itemize}\small
+      \item Larger $\tau$: fewer level-$0$ players, so every CH level expects a lower average and picks lower.
+      \item Level-$k$ choices do not depend on $\tau$; only the mix changes (averages $\TauALkMean$, $\TauBLkMean$, $\TauCLkMean$).
     \end{itemize}
 
-    \bigskip
-    \textbf{This talk}
-    \begin{enumerate}
-        \item \textbf{Sampling logit equilibrium} (Osawa 2026): players only see a \emph{sample} of what others do.
-            \begin{itemize}\small
-                \item a uniqueness theorem, checked in the stag hunt by computation and by simulated agents;
-                \item how large a sample cooperation needs.
-            \end{itemize}
-        \item \textbf{CH in finite groups}: simulated beauty-contest sessions.
-            \begin{itemize}\small
-                \item how far one session can be from the prediction;
-                \item which reasoning levels actually win, under CH and under level-$k$.
-            \end{itemize}
-    \end{enumerate}
+    \column{0.42\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[xlabel={choice}, ylabel={share of population}, xmin=10, xmax=40, ymin=0, ymax=0.4, width=\linewidth, height=0.8\linewidth, legend pos=north west]
+        \addplot[blue, ycomb, thick] table[x expr=\thisrow{x}-0.35, y=a] {\datadir/tau_dist.dat}; \addlegendentry{$\tau=\TauA$}
+        \addplot[orange, ycomb, thick] table[x=x, y=b] {\datadir/tau_dist.dat}; \addlegendentry{$\tau=\TauB$}
+        \addplot[red, ycomb, thick] table[x expr=\thisrow{x}+0.35, y=c] {\datadir/tau_dist.dat}; \addlegendentry{$\tau=\TauC$}
+      \end{axis}
+    \end{tikzpicture}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Two questions}
+  \begin{enumerate}
+    \item \textbf{QRE assumes players know exactly how others play.}\\
+      What if they only see a few of them? \quad $\to$ sampling logit equilibrium.
+    \item \textbf{CH is a prediction for an infinite population.}\\
+      What happens in a real group of $20$? Who wins? \quad $\to$ simulated sessions.
+  \end{enumerate}
 \end{frame}
 
 % ---------------------------------------------------------------------
 \section{Sampling logit equilibrium}
 
-\begin{frame}{Sampling logit equilibrium}
-    \framesubtitle{Osawa (2026)}
-    \begin{columns}[T]
-        \column{0.5\textwidth}
-        \small A large population; $x$ = share playing stag. Each agent
-        \begin{enumerate}
-            \item looks at $k$ random members and counts $z$ stag hunters, $z\sim\mathrm{Bin}(k,x)$;
-            \item estimates the state as $z/k$: stag is worth $4z/k$, hare $3$;
-            \item chooses by logit with precision $\lambda$.
-        \end{enumerate}
-        Averaging over samples, the population response is
-        \[
-            L(x)=\sum_{z=0}^{k}\tbinom{k}{z}x^z(1-x)^{k-z}\,\mathrm{logit}_\lambda\!\bigl(\tfrac{4z}{k}\text{ vs }3\bigr).
-        \]
-        \textbf{SLE}: a state that reproduces itself, $x=L(x)$.
-
-        \column{0.47\textwidth}
-        \begin{tikzpicture}
-            \begin{axis}[xlabel={stag share $x$}, ylabel={stag share after revising, $L(x)$}, xmin=0, xmax=1, ymin=0, ymax=1, legend pos=north west, width=\linewidth, height=0.72\linewidth]
-                \addplot[gray, dashed, domain=0:1] {x}; \addlegendentry{$L(x)=x$}
-                \addplot[red, thick] table[x=x, y=k3] {\datadir/replications/sle_stag_response.dat}; \addlegendentry{$k=3$}
-                \addplot[orange, thick] table[x=x, y=k4] {\datadir/replications/sle_stag_response.dat}; \addlegendentry{$k=4$}
-                \addplot[blue, thick] table[x=x, y=k5] {\datadir/replications/sle_stag_response.dat}; \addlegendentry{$k=5$}
-                \addplot[black, thick] table[x=x, y=k10] {\datadir/replications/sle_stag_response.dat}; \addlegendentry{$k=10$}
-            \end{axis}
-        \end{tikzpicture}
-        {\scriptsize Stag hunt, $\lambda=\SleAgentPrecision$. Equilibria are where a curve crosses the diagonal.}
-
-        \medskip
-        {\small $k\to\infty$: logit QRE.\quad $\lambda\to\infty$: best reply to the sample.}
-    \end{columns}
+\begin{frame}{Sampling logit equilibrium (SLE)}
+  \framesubtitle{Osawa 2026}
+  A large population plays the stag hunt; $x$ = share hunting stag. When an agent chooses:
+  \begin{enumerate}
+    \item \textbf{Sample.} Look at $k$ random members; $z$ of them hunt stag, so $z\sim\mathrm{Binomial}(k,x)$.
+    \item \textbf{Estimate.} Treat $z/k$ as the stag share: stag is worth $4z/k$, hare is worth $3$.
+    \item \textbf{Choose by logit} with precision $\lambda$:
+      \[ P(\text{stag}\mid z)=\frac{e^{\lambda\cdot4z/k}}{e^{\lambda\cdot4z/k}+e^{3\lambda}}=\frac{1}{1+e^{-\lambda(4z/k-3)}}. \]
+  \end{enumerate}
+  Averaging over samples, the share that chooses stag is
+  \[ L(x)=\sum_{z=0}^{k}\binom{k}{z}x^z(1-x)^{k-z}\,P(\text{stag}\mid z). \]
+  \begin{block}{}
+    \centering An \textbf{SLE} is a share that reproduces itself: $x=L(x)$.\qquad $k\to\infty$: logit QRE.\quad $\lambda\to\infty$: best reply to the sample.
+  \end{block}
 \end{frame}
 
 % ---------------------------------------------------------------------
 \begin{frame}{When is the equilibrium unique?}
-    \begin{columns}[T]
-        \column{0.55\textwidth}
-        \begin{block}{Proposition 5 (Osawa 2026)}
-            Coordination game $\mathrm{diag}(s,t)$, $s>t>0$. The SLE is unique for \emph{every} precision if and only if
-            \[ s\ \ge\ (k-1)\,t, \]
-            and it then tends to the all-action-1 state.
-        \end{block}
-        {\small Intuition: if a \emph{single} action-1 player in a sample of $k$ already makes action 1 a best reply, the population cannot settle on action 2.}
+  \small
+  \begin{block}{Proposition 5 (Osawa 2026)}
+    In the coordination game where action 1 pays $s$ against action 1, action 2 pays $t$ against action 2, and $0$ otherwise ($s>t>0$), the SLE is unique for \textbf{every} precision if and only if
+    \[ s\ \ge\ (k-1)\,t. \]
+    It then tends to everyone playing action 1.
+  \end{block}
+  \vspace{-4pt}
+  \textbf{Intuition.} If a \emph{single} action-1 player among $k$ already makes action 1 worth playing, the population cannot settle on action 2.
 
-        \textbf{Stag hunt.} Subtracting $3$ in the ``partner plays stag'' column gives $\mathrm{diag}(\text{hare}=3,\ \text{stag}=1)$:
-        $3\ge k-1 \iff k\le 4$: with samples of at most $4$, no cooperative equilibrium at any precision.
-
-        \column{0.4\textwidth}
-        \textbf{Computed}: number of SLE, maximised over precisions $\lambda\le20$.
-        \begin{center}
-            \small
-            \begin{tabular}{ccc}
-                \toprule
-                $k$ & theorem & computed \\
-                \midrule
-                1--4 & unique & 1 \\
-                5--8 & three & 3 \\
-                \bottomrule
-            \end{tabular}
-        \end{center}
-        Consistent with the theorem for every $k$ checked.
-    \end{columns}
+  \textbf{Stag hunt in this form.} Adding a constant to the payoffs against a given partner action changes no choice. Subtract $3$ when the partner hunts stag:
+  \begin{center}
+    \small
+    \begin{tabular}{c|cc}
+      & partner hare & partner stag \\ \hline
+      hare & $3$ & $0$ \\
+      stag & $0$ & $1$
+    \end{tabular}
+    \qquad $\Rightarrow$\qquad action 1 = hare, $s=3$, $t=1$:\quad $3\ge k-1 \iff \boxed{k\le4}$.
+  \end{center}
+  \vspace{-4pt}
+  With samples of at most $4$: no cooperative equilibrium at any precision.
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{Simulated agents}
-    \begin{columns}[c]
-        \column{0.42\textwidth}
-        $2000$ agents, precision $\lambda=\SleAgentPrecision$. Each period $10\%$ revise: sample $k$ others, count stag hunters, choose by logit. Every run starts close to all-stag.
+\begin{frame}{Simulation: samples of $k\le4$}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \textbf{Response curves} ($\lambda=\SleAgentPrecision$). Equilibria are where a curve meets the diagonal.
+    \begin{tikzpicture}
+      \begin{axis}[xlabel={stag share $x$}, ylabel={$L(x)$}, xmin=0, xmax=1, ymin=0, ymax=1, legend pos=north west, width=\linewidth, height=0.68\linewidth]
+        \addplot[gray, dashed, domain=0:1] {x}; \addlegendentry{$L(x)=x$}
+        \addplot[red, thick] table[x=x, y=k2] {\datadir/replications/sle_stag_response.dat}; \addlegendentry{$k=2$}
+        \addplot[orange, thick] table[x=x, y=k3] {\datadir/replications/sle_stag_response.dat}; \addlegendentry{$k=3$}
+        \addplot[brown, thick] table[x=x, y=k4] {\datadir/replications/sle_stag_response.dat}; \addlegendentry{$k=4$}
+      \end{axis}
+    \end{tikzpicture}
+    {\scriptsize Below the diagonal everywhere except at $0$: one equilibrium, all hare. Same count for every $\lambda\le20$.}
 
-        \medskip
-        \begin{itemize}\small
-            \item $k=4$: cooperation collapses (final share $\SleAgentEndFour$), as the theorem says.
-            \item $k=5$ from $95\%$: stays ($\SleAgentEndFive$).
-            \item $k=5$ from $90\%$: collapses ($\SleAgentEndFiveLow$); the tipping point is $\SleAgentMiddleFive$.
-            \item $k=10$: stays ($\SleAgentEndTen$).
-        \end{itemize}
-        The agent population follows the equilibrium picture of the previous slides.
-
-        \column{0.55\textwidth}
-        \begin{tikzpicture}
-            \begin{axis}[xlabel={period}, ylabel={share hunting stag}, xmin=0, xmax=150, ymin=-0.02, ymax=1.02, legend style={at={(0.97,0.5)}, anchor=east}, width=\linewidth, height=0.8\linewidth]
-                \addplot[orange, thick] table[x=t, y=kfour] {\datadir/replications/sle_stag_agents.dat}; \addlegendentry{$k=4$, start $95\%$}
-                \addplot[blue, thick] table[x=t, y=kfive] {\datadir/replications/sle_stag_agents.dat}; \addlegendentry{$k=5$, start $95\%$}
-                \addplot[blue, dashed, thick] table[x=t, y=kfivelow] {\datadir/replications/sle_stag_agents.dat}; \addlegendentry{$k=5$, start $90\%$}
-                \addplot[black, thick] table[x=t, y=kten] {\datadir/replications/sle_stag_agents.dat}; \addlegendentry{$k=10$, start $95\%$}
-            \end{axis}
-        \end{tikzpicture}
-    \end{columns}
+    \column{0.48\textwidth}
+    \textbf{Agents.} $2000$ agents; each period $10\%$ revise (sample, count, choose). Start: $95\%$ stag.
+    \begin{tikzpicture}
+      \begin{axis}[xlabel={period}, ylabel={share hunting stag}, xmin=0, xmax=100, ymin=-0.02, ymax=1.02, legend pos=north east, width=\linewidth, height=0.68\linewidth]
+        \addplot[red, thick] table[x=t, y=ktwo] {\datadir/replications/sle_stag_agents.dat}; \addlegendentry{$k=2$}
+        \addplot[orange, thick] table[x=t, y=kthree] {\datadir/replications/sle_stag_agents.dat}; \addlegendentry{$k=3$}
+        \addplot[brown, thick] table[x=t, y=kfour] {\datadir/replications/sle_stag_agents.dat}; \addlegendentry{$k=4$}
+      \end{axis}
+    \end{tikzpicture}
+    {\scriptsize Cooperation collapses in every case, consistent with Proposition 5.}
+  \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{Larger samples: how much precision cooperation needs}
-    \begin{columns}[c]
-        \column{0.42\textwidth}
-        For $k\ge5$ a cooperative equilibrium appears once precision passes a threshold:
-        \begin{center}
-            \begin{tabular}{lc}
-                \toprule
-                sample size & threshold $\lambda^*$ \\
-                \midrule
-                $k\le4$ & none \\
-                $k=5$ & $\SleStagFoldFive$ \\
-                $k=10$ & $\SleStagFoldTen$ \\
-                $k=50$ & $\SleStagFoldFifty$ \\
-                logit QRE ($k=\infty$) & $\SleStagFoldLogit$ \\
-                \bottomrule
-            \end{tabular}
-        \end{center}
-        The thresholds decrease towards the QRE value as the sample grows.
+\begin{frame}{Simulation: larger samples}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \textbf{Response curves} ($\lambda=\SleAgentPrecision$).
+    \begin{tikzpicture}
+      \begin{axis}[xlabel={stag share $x$}, ylabel={$L(x)$}, xmin=0, xmax=1, ymin=0, ymax=1, legend pos=north west, width=\linewidth, height=0.68\linewidth]
+        \addplot[gray, dashed, domain=0:1] {x}; \addlegendentry{$L(x)=x$}
+        \addplot[brown, thick] table[x=x, y=k4] {\datadir/replications/sle_stag_response.dat}; \addlegendentry{$k=4$}
+        \addplot[blue, thick] table[x=x, y=k5] {\datadir/replications/sle_stag_response.dat}; \addlegendentry{$k=5$}
+        \addplot[black, thick] table[x=x, y=k10] {\datadir/replications/sle_stag_response.dat}; \addlegendentry{$k=10$}
+      \end{axis}
+    \end{tikzpicture}
+    {\scriptsize $k\ge5$: three crossings: hare, a tipping point, cooperation.}
 
-        \column{0.55\textwidth}
-        \begin{tikzpicture}
-            \begin{axis}[xlabel={precision $\lambda$}, ylabel={most cooperative stable $P(\text{stag})$}, xmin=0, xmax=12, ymin=-0.03, ymax=1.03, legend pos=south east, width=\linewidth, height=0.8\linewidth, unbounded coords=jump]
-                \addplot[black, thick, x filter/.expression={\thisrow{k}==0 ? x : nan}] table[x=lambda, y=pstag] {\datadir/replications/sle_stag.dat}; \addlegendentry{QRE}
-                \addplot[blue, thick, x filter/.expression={\thisrow{k}==50 ? x : nan}] table[x=lambda, y=pstag] {\datadir/replications/sle_stag.dat}; \addlegendentry{$k=50$}
-                \addplot[orange, thick, x filter/.expression={\thisrow{k}==10 ? x : nan}] table[x=lambda, y=pstag] {\datadir/replications/sle_stag.dat}; \addlegendentry{$k=10$}
-                \addplot[red, thick, x filter/.expression={\thisrow{k}==5 ? x : nan}] table[x=lambda, y=pstag] {\datadir/replications/sle_stag.dat}; \addlegendentry{$k=5$}
-                \addplot[gray, thick, dashed, x filter/.expression={\thisrow{k}==4 ? x : nan}] table[x=lambda, y=pstag] {\datadir/replications/sle_stag.dat}; \addlegendentry{$k=4$}
-            \end{axis}
-        \end{tikzpicture}
-    \end{columns}
+    \column{0.48\textwidth}
+    \textbf{Agents}, as before.
+    \begin{tikzpicture}
+      \begin{axis}[xlabel={period}, ylabel={share hunting stag}, xmin=0, xmax=100, ymin=-0.02, ymax=1.02, legend style={at={(0.97,0.5)}, anchor=east}, width=\linewidth, height=0.68\linewidth]
+        \addplot[brown, thick] table[x=t, y=kfour] {\datadir/replications/sle_stag_agents.dat}; \addlegendentry{$k=4$, from $95\%$}
+        \addplot[blue, thick] table[x=t, y=kfive] {\datadir/replications/sle_stag_agents.dat}; \addlegendentry{$k=5$, from $95\%$}
+        \addplot[blue, dashed, thick] table[x=t, y=kfivelow] {\datadir/replications/sle_stag_agents.dat}; \addlegendentry{$k=5$, from $90\%$}
+        \addplot[black, thick] table[x=t, y=kten] {\datadir/replications/sle_stag_agents.dat}; \addlegendentry{$k=10$, from $95\%$}
+      \end{axis}
+    \end{tikzpicture}
+    {\scriptsize For $k=5$ the tipping point is $\SleAgentMiddleFive$: cooperation survives from $95\%$, not from $90\%$.}
+  \end{columns}
+
+  \medskip
+  \centering
+  Larger samples make cooperation \emph{possible}, but only from a start that is already close to it.
 \end{frame}
 
 % ---------------------------------------------------------------------
-\section{Cognitive hierarchy in finite groups}
-
-\begin{frame}{Beauty-contest sessions}
-    \begin{columns}[T]
-        \column{0.49\textwidth}
-        $\SessCount$ sessions of $\SessPlayers$ players. Each player draws a level from Poisson($\SessTau$) and plays that level's CH choice; level $0$ picks uniformly.
-        \begin{tikzpicture}
-            \begin{axis}[xlabel={choice}, ylabel={share of choices}, xmin=0, xmax=60, ymin=0, ymax=0.35, width=\linewidth, height=0.62\linewidth, legend pos=north east]
-                \addplot[blue!50, ycomb, very thick] table[x=x, y=sim] {\datadir/sessions_hist.dat}; \addlegendentry{simulated}
-                \addplot[only marks, mark=o, mark size=1.5pt, red, each nth point=1, filter discard warning=false, unbounded coords=discard, y filter/.expression={y>0.01 ? y : nan}] table[x=x, y=pred] {\datadir/sessions_hist.dat}; \addlegendentry{CH prediction}
-            \end{axis}
-        \end{tikzpicture}
-        {\scriptsize Pooled choices match the large-population prediction.}
-
-        \column{0.49\textwidth}
-        \textbf{One session is noisy.} Average guess per session (line) and the middle $90\%$ of sessions (dashed):
-        \begin{tikzpicture}
-            \begin{axis}[xlabel={$\tau$}, ylabel={session average}, xmin=0.5, xmax=3, ymin=15, ymax=55, width=\linewidth, height=0.62\linewidth]
-                \addplot[blue, thick, mark=*] table[x=tau, y=mean] {\datadir/sessions_tau.dat};
-                \addplot[blue, dashed] table[x=tau, y=low] {\datadir/sessions_tau.dat};
-                \addplot[blue, dashed] table[x=tau, y=high] {\datadir/sessions_tau.dat};
-            \end{axis}
-        \end{tikzpicture}
-        {\scriptsize At $\tau=\SessTau$: average $\SessChMean$ (prediction $\BcChMean$), but one session lies anywhere in $[\SessChLow, \SessChHigh]$.}
-    \end{columns}
-\end{frame}
-
-% ---------------------------------------------------------------------
-\begin{frame}{Who wins?}
-    \begin{columns}[c]
-        \column{0.52\textwidth}
-        \begin{tikzpicture}
-            \begin{axis}[ybar, bar width=8pt, xlabel={reasoning level}, ylabel={chance a player of this level wins}, xtick={1,2,3,4,5}, ymin=0, ymax=0.55, width=\linewidth, height=0.85\linewidth, legend pos=north west]
-                \addplot[fill=blue!50] table[x=level, y=ch] {\datadir/sessions_win.dat}; \addlegendentry{CH population}
-                \addplot[fill=red!50] table[x=level, y=lk] {\datadir/sessions_win.dat}; \addlegendentry{level-$k$ population}
-            \end{axis}
-        \end{tikzpicture}
-
-        \column{0.45\textwidth}
-        Same sessions, winner = closest to $\tfrac23$ of the session average.
-        \begin{itemize}
-            \item \textbf{CH}: deeper reasoning always pays; level $5$ wins with probability $\SessChWinFive$. CH players expect a realistic mix of lower levels, so their guesses settle near the actual target.
-            \item \textbf{Level-$k$}: level $\SessLkBestLevel$ is best ($\SessLkWinTwo$); level $4$ almost never wins ($\SessLkWinFour$). Each level assumes everyone is one step behind, so thinking further overshoots.
-            \item Level $1$ almost never wins in either: it ignores that others also reason.
-        \end{itemize}
-    \end{columns}
-\end{frame}
-
-% ---------------------------------------------------------------------
-\begin{frame}{Stag hunt: all three models}
-    \framesubtitle{How much precision does cooperation need?}
+\begin{frame}{How much precision cooperation needs}
+  \begin{columns}[c]
+    \column{0.4\textwidth}
+    Precision at which a cooperative equilibrium first exists:
     \begin{center}
-        \begin{tabular}{lll}
-            \toprule
-            model & what is bounded & cooperation \\
-            \midrule
-            logit QRE & choice is noisy & needs $\lambda>\FoldLambda$ \\
-            SLE, $k\le4$ & small sample of others & never (Proposition 5) \\
-            SLE, $k=5,10,50$ & sample of others & needs $\lambda>\SleStagFoldFive,\ \SleStagFoldTen,\ \SleStagFoldFifty$ \\
-            CH (uniform level $0$) & beliefs about others & never: $P(\text{stag})=\tfrac12e^{-\tau}$ \\
-            \bottomrule
-        \end{tabular}
+      \begin{tabular}{lc}
+        \toprule
+        sample size & $\lambda^*$ \\
+        \midrule
+        $k\le4$ & none \\
+        $k=5$ & $\SleStagFoldFive$ \\
+        $k=10$ & $\SleStagFoldTen$ \\
+        $k=50$ & $\SleStagFoldFifty$ \\
+        QRE ($k=\infty$) & $3.59$ \\
+        \bottomrule
+      \end{tabular}
+    \end{center}
+    Smaller samples need more precision.
+
+    \column{0.57\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[xlabel={precision $\lambda$}, ylabel={most cooperative stable $P(\text{stag})$}, xmin=0, xmax=12, ymin=-0.03, ymax=1.03, legend pos=south east, width=\linewidth, height=0.75\linewidth, unbounded coords=jump]
+        \addplot[black, thick, x filter/.expression={\thisrow{k}==0 ? x : nan}] table[x=lambda, y=pstag] {\datadir/replications/sle_stag.dat}; \addlegendentry{QRE}
+        \addplot[blue, thick, x filter/.expression={\thisrow{k}==50 ? x : nan}] table[x=lambda, y=pstag] {\datadir/replications/sle_stag.dat}; \addlegendentry{$k=50$}
+        \addplot[orange, thick, x filter/.expression={\thisrow{k}==10 ? x : nan}] table[x=lambda, y=pstag] {\datadir/replications/sle_stag.dat}; \addlegendentry{$k=10$}
+        \addplot[red, thick, x filter/.expression={\thisrow{k}==5 ? x : nan}] table[x=lambda, y=pstag] {\datadir/replications/sle_stag.dat}; \addlegendentry{$k=5$}
+        \addplot[brown, thick, dashed, x filter/.expression={\thisrow{k}==4 ? x : nan}] table[x=lambda, y=pstag] {\datadir/replications/sle_stag.dat}; \addlegendentry{$k=4$}
+      \end{axis}
+    \end{tikzpicture}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\section{CH in finite groups}
+
+\begin{frame}{CH in a group of 20}
+  \begin{columns}[T]
+    \column{0.47\textwidth}
+    \begin{block}{One session}
+      \small
+      \begin{enumerate}
+        \item $20$ players; each draws a level from Poisson($\tau$).
+        \item Each plays that level's CH choice (level $0$: uniform).
+        \item Target $=\tfrac23\times$ the session's average; closest wins.
+      \end{enumerate}
+      Repeated for $\SessCount$ sessions.
+    \end{block}
+    \begin{center}
+      \small
+      \begin{tabular}{lccc}
+        \toprule
+        $\tau$ & prediction & sessions & middle $90\%$ \\
+        \midrule
+        $\TauA$ & $\TauAChMean$ & $\TauASessMean$ & $\TauASessLow$--$\TauASessHigh$ \\
+        $\TauB$ & $\TauBChMean$ & $\TauBSessMean$ & $\TauBSessLow$--$\TauBSessHigh$ \\
+        $\TauC$ & $\TauCChMean$ & $\TauCSessMean$ & $\TauCSessLow$--$\TauCSessHigh$ \\
+        \bottomrule
+      \end{tabular}
     \end{center}
 
-    \medskip
-    \begin{itemize}
-        \item Seeing only a few others makes cooperation harder than noisy choice alone.
-        \item CH fails for a different reason: level $0$ plays stag only half the time, and every higher level reacts to that.
+    \column{0.5\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[xlabel={choice}, ylabel={share of choices}, xmin=0, xmax=60, ymin=0, ymax=0.4, width=\linewidth, height=0.72\linewidth, legend pos=north east]
+        \addplot[blue!50, ycomb, very thick] table[x=x, y=sim] {\datadir/sessions_hist.dat}; \addlegendentry{simulated, $\tau=\TauA$}
+        \addplot[only marks, mark=o, mark size=1.5pt, red, unbounded coords=discard, y filter/.expression={y>0.01 ? y : nan}] table[x=x, y=pred] {\datadir/sessions_hist.dat}; \addlegendentry{CH prediction}
+      \end{axis}
+    \end{tikzpicture}
+    \small Right on average, but one session of $20$ is $\pm6$ around it: the ranges for neighbouring $\tau$ overlap.
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Who wins: CH vs level-$k$}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    Same sessions, two belief rules:
+    \begin{itemize}\small
+      \item \textbf{CH}: level $k$ expects a \emph{mix} of lower levels. Choices $\TauAChChoices$.
+      \item \textbf{Level-$k$}: level $k$ expects \emph{all} at $k-1$. Choices $\TauALkChoices$.
     \end{itemize}
+    The actual target is about $22$.
+    \begin{center}
+      \small
+      \begin{tabular}{lccc}
+        \toprule
+        best level & $\tau=\TauA$ & $\TauB$ & $\TauC$ \\
+        \midrule
+        CH & deepest & deepest & deepest \\
+        level-$k$ & $\TauALkBest$ & $\TauBLkBest$ & $\TauCLkBest$ \\
+        \bottomrule
+      \end{tabular}
+    \end{center}
+    \begin{itemize}\small
+      \item CH: thinking further always helps.
+      \item Level-$k$: overthinking loses; the best level is about one step above the average player.
+    \end{itemize}
+
+    \column{0.49\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[ybar, bar width=7pt, xlabel={level}, ylabel={chance a player of this level wins}, xtick={1,2,3,4,5}, ymin=0, ymax=0.55, width=\linewidth, height=0.85\linewidth, legend pos=north west]
+        \addplot[fill=blue!50] table[x=level, y=cha] {\datadir/tau_wins.dat}; \addlegendentry{CH}
+        \addplot[fill=red!50] table[x=level, y=lka] {\datadir/tau_wins.dat}; \addlegendentry{level-$k$}
+      \end{axis}
+    \end{tikzpicture}
+    {\scriptsize $\tau=\TauA$, $\SessCount$ sessions of $\SessPlayers$.}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Stag hunt: when does cooperation exist?}
+  \begin{center}
+    \begin{tabular}{lll}
+      \toprule
+      model & bounded part & cooperation \\
+      \midrule
+      logit QRE & noisy choice & $\lambda>3.59$ \\
+      SLE, $k\le4$ & few observations & never \\
+      SLE, $k=5,\,10,\,50$ & observations & $\lambda>\SleStagFoldFive,\ \SleStagFoldTen,\ \SleStagFoldFifty$ \\
+      CH & beliefs & never: $P(\text{stag})=\tfrac12e^{-\tau}$ \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \medskip
+  \begin{itemize}
+    \item Seeing only a few others is harder on cooperation than noisy choice.
+    \item Under CH, level $0$ hunts stag only half the time, so no higher level ever sees enough stag.
+  \end{itemize}
 \end{frame}
 
 % ---------------------------------------------------------------------
 \begin{frame}{Takeaways}
-    \begin{enumerate}
-        \item \textbf{Classical baselines}: QRE needs precision above $\FoldLambda$ for stag-hunt cooperation; CH predicts a beauty-contest average of $\BcChMean$.
-        \item \textbf{Sampling logit equilibrium}: Proposition 5 gives no cooperation for samples of $k\le4$; our computation and simulated agents are consistent with it. Larger samples need precision $\SleStagFoldFive$ ($k=5$) down to $\SleStagFoldFifty$ ($k=50$).
-        \item \textbf{CH in finite groups}: the prediction holds on average, but one session of $\SessPlayers$ spans $\SessChLow$--$\SessChHigh$. Under CH deeper reasoning wins more; under level-$k$ level $2$ wins most.
-    \end{enumerate}
+  \begin{enumerate}
+    \item Logit QRE: stag-hunt cooperation needs $\lambda^*\in[\FoldCertLow,\FoldCertHigh]$ (proved).
+    \item SLE: with samples of $4$ or fewer, cooperation never survives (Proposition 5, matched by our simulations); larger samples allow it, from a good start.
+    \item CH: right on average, noisy in a group of $20$; deeper thinking always helps under CH, but not under level-$k$.
+  \end{enumerate}
 
-    \bigskip
-    \centering Thank you. Questions?
+  \bigskip
+  \centering Thank you. Questions?
 \end{frame}
 
 % =====================================================================
 \appendix
 
-\begin{frame}{Can data tell noise from depth?}
-    \begin{columns}[T]
-        \column{0.49\textwidth}
-        \textbf{Stag hunt: no.} Every stag frequency in $(0,\tfrac12)$ is fit exactly by one QRE and by one CH.
-        \begin{tikzpicture}
-            \begin{axis}[xlabel={parameter ($\lambda$ or $\tau$)}, ylabel={$P(\text{stag})$}, xmin=0, xmax=4, ymin=0, ymax=0.55, legend pos=north east, width=\linewidth, height=0.6\linewidth]
-                \addplot[blue, thick] table[x=lambda, y=pstag] {\datadir/stag_principal.dat}; \addlegendentry{QRE, $\lambda$}
-                \addplot[red, thick, dashed, domain=0:4, samples=80] {0.5*exp(-x)}; \addlegendentry{CH, $\tau$}
-            \end{axis}
-        \end{tikzpicture}
+\begin{frame}{Appendix: can data tell QRE and CH apart?}
+  \framesubtitle{From the preliminary talk: are noise and depth distinguishable from observed choices?}
+  \begin{columns}[T]
+    \column{0.49\textwidth}
+    \textbf{Stag hunt: no.} Data are just a stag frequency. QRE gives every frequency in $(0,\tfrac12)$ for some $\lambda$, CH ($\tfrac12e^{-\tau}$) for some $\tau$: both fit any data exactly.
+    \begin{tikzpicture}
+      \begin{axis}[xlabel={$\lambda$ or $\tau$}, ylabel={$P(\text{stag})$}, xmin=0, xmax=4, ymin=0, ymax=0.55, legend pos=north east, width=\linewidth, height=0.55\linewidth]
+        \addplot[blue, thick] table[x=lambda, y=pstag] {\datadir/stag_principal.dat}; \addlegendentry{QRE}
+        \addplot[red, thick, dashed, domain=0:4, samples=80] {0.5*exp(-x)}; \addlegendentry{CH}
+      \end{axis}
+    \end{tikzpicture}
 
-        \column{0.49\textwidth}
-        \textbf{Beauty contest: yes.} Simulate $n$ choices from one model, fit both, count how often the true one wins.
-        \begin{tikzpicture}
-            \begin{axis}[xmode=log, log basis x=2, xlabel={sample size $n$}, ylabel={recovery rate}, ymin=0.5, ymax=1.01, legend pos=south east, width=\linewidth, height=0.6\linewidth, xtick={10,20,40,80,160,320}, xticklabels={10,20,40,80,160,320}]
-                \addplot[blue, thick, mark=*] table[x=n, y=ch] {\datadir/recovery.dat}; \addlegendentry{true model CH}
-                \addplot[red, thick, mark=square*] table[x=n, y=qre] {\datadir/recovery.dat}; \addlegendentry{true model QRE}
-            \end{axis}
-        \end{tikzpicture}
-    \end{columns}
-    \centering
-    From about $\RecReliableN$ choices the right model wins $95\%$ of the time: \textbf{whether noise and depth can be told apart depends on the game.}
+    \column{0.49\textwidth}
+    \textbf{Beauty contest: yes.} CH has spikes, QRE one smooth hump. Simulate $n$ choices from one model, fit both, count how often the true one wins:
+    \begin{tikzpicture}
+      \begin{axis}[xmode=log, log basis x=2, xlabel={number of choices $n$}, ylabel={correct model chosen}, ymin=0.5, ymax=1.01, legend pos=south east, width=\linewidth, height=0.55\linewidth, xtick={10,20,40,80,160,320}, xticklabels={10,20,40,80,160,320}]
+        \addplot[blue, thick, mark=*] table[x=n, y=ch] {\datadir/recovery.dat}; \addlegendentry{data from CH}
+        \addplot[red, thick, mark=square*] table[x=n, y=qre] {\datadir/recovery.dat}; \addlegendentry{data from QRE}
+      \end{axis}
+    \end{tikzpicture}
+    {\scriptsize From about $\RecReliableN$ choices the right model wins $95\%$ of the time.}
+  \end{columns}
 \end{frame}
 
 \end{document}

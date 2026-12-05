@@ -1,29 +1,32 @@
 # Talk notes: Mathematical Models of Bounded Rationality
 
-15 minutes + 5 minutes Q&A. 14 main slides. Spare slides after Takeaways. Detailed explanations of every graph: `Notes/final-presentation.md`.
+15 minutes + 5 minutes Q&A. 17 main slides + 1 appendix. Detailed explanations: `Notes/final-presentation.md`.
 
 | # | Slide | Time | Say |
 |---|-------|------|-----|
 | 1 | Title | 0:10 | |
-| 2 | Two ways to bound rationality | 0:50 | QRE: noisy choice. CH: wrong beliefs (others reason less). |
-| 3 | Two test games | 1:00 | Stag hunt: stag needs > ¾ partners on stag. Beauty contest: ⅔ of the average, Nash 0. |
-| 4 | Logit QRE baseline | 1:15 | Blue: from uniform play down to hare. Red appears at the fold λ* = 3.59: upper part cooperative (stable), lower part the tipping point. Below 3.59, no cooperation. |
-| 5 | CH baseline | 1:00 | Spikes = levels (33, 27, 24, 23), heights = Poisson shares; floor = level 0. Mean 33.5. Stag hunt: ½e^(−τ), never cooperates. |
-| 6 | What the classical models leave out | 0:40 | QRE knows the state exactly; CH is an infinite-population prediction. |
-| 7 | SLE | 1:15 | Sample k, count stag, logit on the estimate. L(x) formula; equilibria = diagonal crossings. k = 3, 4 cross once; k = 5, 10 three times. |
-| 8 | Proposition 5 | 1:15 | Unique iff s ≥ (k−1)t. Stag hunt = diag(3, 1), so k ≤ 4. One hare in four makes stag no better. Computation consistent for k = 1..8. |
-| 9 | Simulated agents | 1:00 | 2000 agents. k = 4 collapses from 95% stag; k = 5 stays from 95%, collapses from 90% (tipping point 0.939); k = 10 stays. |
-| 10 | Larger samples | 0:45 | Thresholds 7.63, 4.72, 3.77 → QRE 3.59. Report only. |
-| 11 | Beauty-contest sessions | 1:15 | 20 players, 2000 sessions. Pooled = prediction; a single session spans 28–40 at τ = 1.5. |
-| 12 | Who wins? | 1:15 | CH: deeper is better (level 5: 0.47). Level-k: level 2 best, level 4 ~0. Level 1 never wins. |
-| 13 | Stag hunt: all three models | 0:45 | Table. Small samples are worse than noise alone; CH fails because of level 0. |
-| 14 | Takeaways | 0:40 | |
+| 2 | Two ways to bound rationality | 0:50 | QRE: noisy payoffs, pick the max; logit = Gumbel noise. Level-k: everyone is k−1. CH: a Poisson mix of lower levels. |
+| 3 | Two test games | 0:45 | Stag needs > ¾ partners on stag. Beauty contest: ⅔ of the average, Nash 0. |
+| 4 | Logit QRE in the stag hunt | 1:00 | Blue: from uniform play to hare. Red appears at λ* ≈ 3.59. Below it, no cooperation. |
+| 5 | How sharp is λ*? | 1:00 | Open point from the preliminary talk. Fold equations reduce to g(p) = 0, with g decreasing, so the root is unique. Exact rational bisection with proved log bounds: λ* ∈ [3.588994181565, 3.588994181566]. |
+| 6 | CH in the beauty contest | 0:50 | τ = 1.5: levels 33, 27, 24, 23, 22; level-k 33, 22, 15, … Average 33.5. |
+| 7 | CH for other τ | 0:50 | τ = 2, 3: fewer level 0, lower choices; averages 29.7, 23.8. Level-k choices don't change with τ. |
+| 8 | Two questions | 0:20 | QRE: what if players see only a few others? CH: what happens in a real group? |
+| 9 | SLE | 1:15 | Sample k, count stag, logit on 4z/k vs 3. L(x) is the average over samples; SLE: x = L(x). |
+| 10 | Proposition 5 | 1:00 | Unique iff s ≥ (k−1)t. Shift the column: hare = 3, stag = 1, so k ≤ 4. |
+| 11 | Simulation k ≤ 4 | 0:50 | Curves under the diagonal; agents from 95% stag collapse. Consistent with Prop 5. |
+| 12 | Simulation, larger samples | 0:50 | k ≥ 5: three crossings. k = 5 survives from 95%, not from 90% (tipping point 0.939). |
+| 13 | Precision needed | 0:30 | 7.63, 4.72, 3.77 → QRE 3.59. |
+| 14 | CH in a group of 20 | 1:00 | Session setup. Right on average; one session ±6. |
+| 15 | Who wins | 1:00 | CH: deepest wins. Level-k: best level 2, 3, 4 for τ = 1.5, 2, 3 (one step above the average player). |
+| 16 | Stag hunt summary | 0:30 | Table. |
+| 17 | Takeaways | 0:30 | |
 
-Total ≈ 13:45.
+Total ≈ 13:20.
 
 ## Likely questions
 
-- **Why does k ≤ 4 kill cooperation?** Stag needs at least ¾ of the sample on stag. With k ≤ 4, a single hare in the sample already makes hare at least as good, so the hare share can only grow (Prop. 5).
-- **Why is the k = 5 tipping point 0.939?** It is the middle crossing of L(x) with the diagonal at λ = 10. Above it the stag share grows, below it the share shrinks.
-- **Why does level-k punish deep reasoning?** Level 4 assumes everyone is level 3 (guessing 15), so it guesses 10. The real target is about 22.
-- **Is the simulation needed if CH has a formula?** The formula is for an infinite population. The simulation shows the spread of one session and who actually wins, which the formula does not give.
+- **Is the λ* interval really proved?** Yes. Every logarithm is bounded by a series with an explicit tail bound, in exact rational arithmetic, and each bisection step is taken only when the sign of g is certain. g' < 0 on (¾, 1) gives uniqueness.
+- **Why does k ≤ 4 kill cooperation?** A single hare in the sample already makes hare at least as good.
+- **Why does level-k punish deep reasoning?** Level 4 assumes everyone is level 3 and guesses 10; the real target is about 22.
+- **Why does the best level-k level grow with τ?** The actual average falls as τ grows, so the level whose guess lands near the target moves up.

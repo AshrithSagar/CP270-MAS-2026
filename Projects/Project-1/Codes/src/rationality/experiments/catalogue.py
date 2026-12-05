@@ -1,7 +1,8 @@
 """The experiments reported in Report/main.tex."""
 # src/rationality/experiments/catalogue.py
 
-from math import exp, log
+from fractions import Fraction
+from math import ceil, exp, floor, log
 from typing import override
 
 import numpy as np
@@ -50,6 +51,7 @@ from ..models import (
     TruncatedLearners,
     UniformOffers,
 )
+from ..models.enclosure import StagHuntFoldEnclosure
 from ..models.population import BeautyContestSession, SessionSimulator
 from ..models.simplex import Vector
 from .framework import DataTable, Experiment, ExperimentResult, Fact
@@ -199,9 +201,7 @@ class BeautyContestSessions(Experiment):
     def title(self) -> str:
         return "Beauty contest sessions: finite groups of CH and level-k agents"
 
-    def _simulate(
-        self, model_class: type[CognitiveHierarchy | LevelK], tau: float
-    ):
+    def _simulate(self, model_class: type[CognitiveHierarchy | LevelK], tau: float):
         model = model_class(self.game, PoissonLevels(tau), max_level=self.max_level)
         return SessionSimulator(
             BeautyContestSession(model, self.players), self.sessions
@@ -266,6 +266,127 @@ class BeautyContestSessions(Experiment):
                 Fact("SessLkWinTwo", float(lk_rate[2]), 2),
                 Fact("SessLkWinFour", float(lk_rate[4]), 3),
             ],
+        )
+
+
+class StagHuntFoldCertificate(Experiment):
+    """Proved enclosure of the stag-hunt fold λ* (open question of the preliminary talk)."""
+
+    @property
+    @override
+    def title(self) -> str:
+        return "Stag hunt: rigorous enclosure of the fold λ*"
+
+    @staticmethod
+    def _decimal(value: Fraction, digits: int, upward: bool) -> str:
+        scaled = value * 10**digits
+        whole = ceil(scaled) if upward else floor(scaled)
+        return f"{whole / 10**digits:.{digits}f}"
+
+    @override
+    def run(self) -> ExperimentResult:
+        certificate = StagHuntFoldEnclosure().certify()
+        if not certificate.proved:
+            raise ArithmeticError("Fold enclosure not proved.")
+        lam, stag = certificate.precision, certificate.stag
+        return ExperimentResult(
+            tables=[],
+            facts=[
+                Fact("FoldCertLow", self._decimal(lam.low, 12, upward=False)),
+                Fact("FoldCertHigh", self._decimal(lam.high, 12, upward=True)),
+                Fact("FoldCertStagLow", self._decimal(stag.low, 12, upward=False)),
+                Fact("FoldCertStagHigh", self._decimal(stag.high, 12, upward=True)),
+            ],
+        )
+
+
+class HierarchyAcrossTau(Experiment):
+    """CH and level-k in the beauty contest for τ = 1.5 (the paper's value), 2 and 3."""
+
+    TAUS: tuple[tuple[float, str], ...] = ((1.5, "A"), (2.0, "B"), (3.0, "C"))
+
+    def __init__(
+        self, players: int = 20, sessions: int = 2000, max_level: int = 8
+    ) -> None:
+        self.players, self.sessions, self.max_level = players, sessions, max_level
+        self.game = BeautyContest(p=2.0 / 3.0, grid=np.arange(0.0, 101.0))
+
+    @property
+    @override
+    def title(self) -> str:
+        return "Beauty contest: CH and level-k for τ = 1.5, 2, 3"
+
+    def _model(self, model_class: type[CognitiveHierarchy | LevelK], tau: float):
+        return model_class(self.game, PoissonLevels(tau), max_level=self.max_level)
+
+    def _choices(self, model) -> list[int]:
+        return [
+            int(self.game.grid[np.argmax(s)]) for s in model.level_strategies()[1:6]
+        ]
+
+    @override
+    def run(self) -> ExperimentResult:
+        facts: list[Fact] = []
+        distribution_columns: list[Vector] = []
+        win_columns: list[Vector] = []
+        level_rows = []
+        for tau, tag in self.TAUS:
+            ch, lk = self._model(CognitiveHierarchy, tau), self._model(LevelK, tau)
+            ch_choices, lk_choices = self._choices(ch), self._choices(lk)
+            for level, (a, b) in enumerate(
+                zip(ch_choices, lk_choices, strict=True), start=1
+            ):
+                level_rows.append((tau, float(level), float(a), float(b)))
+            aggregate = ch.aggregate()
+            distribution_columns.append(aggregate)
+            ch_stats = SessionSimulator(
+                BeautyContestSession(ch, self.players), self.sessions
+            ).run()
+            lk_stats = SessionSimulator(
+                BeautyContestSession(lk, self.players), self.sessions
+            ).run()
+            means = ch_stats.session_means()
+            ch_rate = np.nan_to_num(ch_stats.win_rate_per_agent())
+            lk_rate = np.nan_to_num(lk_stats.win_rate_per_agent())
+            win_columns += [ch_rate[1:6], lk_rate[1:6]]
+            facts += [
+                Fact(f"Tau{tag}", tau, 1),
+                Fact(f"Tau{tag}ChChoices", ", ".join(map(str, ch_choices))),
+                Fact(f"Tau{tag}LkChoices", ", ".join(map(str, lk_choices))),
+                Fact(f"Tau{tag}ChMean", self.game.mean(aggregate), 1),
+                Fact(f"Tau{tag}LkMean", self.game.mean(lk.aggregate()), 1),
+                Fact(
+                    f"Tau{tag}LevelZero",
+                    float(PoissonLevels(tau).weights(self.max_level)[0]),
+                    2,
+                ),
+                Fact(f"Tau{tag}SessMean", float(np.mean(means)), 1),
+                Fact(f"Tau{tag}SessLow", float(np.quantile(means, 0.05)), 1),
+                Fact(f"Tau{tag}SessHigh", float(np.quantile(means, 0.95)), 1),
+                Fact(f"Tau{tag}ChBest", int(np.argmax(ch_rate[1:]) + 1)),
+                Fact(f"Tau{tag}LkBest", int(np.argmax(lk_rate[1:]) + 1)),
+            ]
+        distribution = tuple(
+            (float(x), *(float(c[i]) for c in distribution_columns))
+            for i, x in enumerate(self.game.grid)
+        )
+        wins = tuple(
+            (float(level), *(float(c[level - 1]) for c in win_columns))
+            for level in range(1, 6)
+        )
+        return ExperimentResult(
+            tables=[
+                DataTable(
+                    "tau_levels", ("tau", "level", "ch", "lk"), tuple(level_rows)
+                ),
+                DataTable("tau_dist", ("x", "a", "b", "c"), distribution),
+                DataTable(
+                    "tau_wins",
+                    ("level", "cha", "lka", "chb", "lkb", "chc", "lkc"),
+                    wins,
+                ),
+            ],
+            facts=facts,
         )
 
 
@@ -802,4 +923,6 @@ class Catalogue:
             DepthLearningFoundations(),
             OwnPayoffEffect(),
             BeautyContestSessions(),
+            StagHuntFoldCertificate(),
+            HierarchyAcrossTau(),
         ]

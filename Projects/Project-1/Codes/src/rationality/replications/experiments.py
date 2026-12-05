@@ -676,6 +676,8 @@ class SamplingStagHuntAgents(Experiment):
             for x in grid
         )
         runs = {
+            "ktwo": (2, 0.95),
+            "kthree": (3, 0.95),
             "kfour": (4, 0.95),
             "kfive": (5, 0.95),
             "kfivelow": (5, 0.90),
@@ -707,6 +709,8 @@ class SamplingStagHuntAgents(Experiment):
             facts=[
                 Fact("SleAgentPrecision", self.precision, 0),
                 Fact("SleAgentMiddleFive", middle, 3),
+                Fact("SleAgentEndTwo", float(paths["ktwo"][-50:].mean()), 2),
+                Fact("SleAgentEndThree", float(paths["kthree"][-50:].mean()), 2),
                 Fact("SleAgentEndFour", float(paths["kfour"][-50:].mean()), 2),
                 Fact("SleAgentEndFive", float(paths["kfive"][-50:].mean()), 2),
                 Fact("SleAgentEndFiveLow", float(paths["kfivelow"][-50:].mean()), 2),

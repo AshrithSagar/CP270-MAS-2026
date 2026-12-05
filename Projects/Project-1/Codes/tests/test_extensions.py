@@ -220,3 +220,19 @@ class TestBeautyContestSessions:
         predicted = game.mean(model.aggregate())
         assert abs(stats.session_means().mean() - predicted) < 1.0
         assert abs(stats.win_share_by_level().sum() - 1.0) < 1e-9
+
+
+class TestFoldEnclosure:
+    def test_enclosure_is_proved_and_contains_numerical_fold(self) -> None:
+        from rationality.models.enclosure import StagHuntFoldEnclosure
+
+        certificate = StagHuntFoldEnclosure().certify()
+        assert certificate.proved
+        assert float(certificate.precision.width) < 1e-9
+        # The enclosed fold must satisfy the fold equations to floating-point accuracy.
+        import math
+
+        p = float(certificate.stag.low)
+        lam = 1.0 / (4.0 * p * (1.0 - p))
+        assert abs(math.log(p / (1.0 - p)) - lam * (4.0 * p - 3.0)) < 1e-9
+        assert abs(float(certificate.precision.low) - 3.5890) < 1e-3

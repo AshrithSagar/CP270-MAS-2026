@@ -1,6 +1,6 @@
 # Final presentation: detailed explanation
 
-Companion to `Presentation/main.tex`: 15 main slides and 2 appendix slides. One section per slide, with what each graph shows and how it was computed.
+Companion to `Presentation/main.tex`: 18 main slides and 2 appendix slides. One section per slide, with what each graph shows and how it was computed.
 
 ---
 
@@ -55,49 +55,75 @@ Level shares are Poisson(1.5): level 0 is 22%, level 1 is 33%, level 2 is 25%, l
 
 ---
 
-## Slide 8: Sampling logit equilibrium, and a reproduction of the paper's Figure 1
+## Slide 8: Sampling logit equilibrium, the setup
 
-**Model** (Osawa 2026, arXiv 2603.09539). The setting is a population game with state x (action shares) and payoffs F(x). A revising agent:
+(Osawa 2026, arXiv 2603.09539.)
 
-1. samples k others; their action counts are z ~ Multinomial(k, x), and w = z/k;
-2. chooses by logit with noise η on the estimated payoffs F(w).
+**Population game.** A large population chooses among actions 1..n.
 
-The population response is L^{k,η}(x) = E[logit_η F(w)], an average over all possible samples. An **SLE** is x = L^{k,η}(x).
+- The state x gives the share of the population on each action.
+- Payoffs are F(x); under random matching in a matrix game, F(x) = Ax.
 
-**Reproduced figure.** The game is the coordination game diag(2, 1): action 1 pays 2 against action 1, action 2 pays 1 against action 2, and 0 otherwise. x is the share playing action 1; L(x) is the share that chooses action 1 after revising.
+**A revising agent:**
 
-- **Left (k = 5, η = 0.05, 0.25, 1):** as the noise η falls, L approaches the step-shaped "best reply to a sample of 5". With η = 1, L is a gentle S-curve.
-- **Right (η = 0.25, k = 1, 3, 10):** as the sample grows, L approaches plain logit (black). k = 1 is exactly a straight line: with one observation, L(x) = x·P(choose 1 | saw 1) + (1−x)·P(choose 1 | saw 2).
+1. samples k others, with counts z ~ Multinomial(k, x);
+2. estimates the state as w = z/k and its payoffs as F(w);
+3. chooses by logit with noise η: P_i(w) = e^{F_i(w)/η} / Σ_j e^{F_j(w)/η}.
 
-This is the paper's Example 1 / Figure 1, computed exactly by summing over all samples.
+**Sampling logit rule.** L^{k,η}(x) = Σ_z Pr(z | x) P(z/k), the share choosing each action, averaged over all samples.
 
-## Slide 9: adapting SLE to the stag hunt
+**SLE.** A state that reproduces itself, x = L^{k,η}(x). The natural dynamic is ẋ = L(x) − x.
 
-Random matching turns the stag hunt into a population game: x = stag share, u(stag) = 4x, u(hare) = 3. Each agent:
+**Two kinds of error.**
 
-1. samples k members and counts z stag hunters, z ~ Binomial(k, x);
-2. uses z/k as the estimate, so stag is worth 4z/k and hare 3;
-3. chooses stag with logit probability P(stag | z) = e^{λ·4z/k}/(e^{λ·4z/k} + e^{3λ}) = 1/(1 + e^{−λ(4z/k − 3)}), where λ = 1/η is the precision.
+- Sampling gives a wrong picture of others.
+- Logit noise gives a wrong choice.
+- Limits: k → ∞ gives logit QRE; η → 0 gives the best reply to the sample.
+
+## Slide 9: how sampling and noise shape the response (the paper's Figure 1)
+
+The game is the coordination game diag(2, 1): action 1 pays 2 against action 1, action 2 pays 1 against action 2, and 0 otherwise. x is the share on action 1; L(x) is the share choosing action 1 after revising. Everything is computed exactly by summing over samples.
+
+- **Left (k = 5, η = 0.05, 0.25, 1).** Action 1 is the better reply to a sample when at least 2 of the 5 play it (2z/5 > 1·(5−z)/5 ⟺ z > 5/3). With little noise (η = 0.05), L follows the step-shaped best reply to the sample: P(z ≥ 2). With more noise it smooths into an S-curve.
+- **Right (η = 0.25, k = 1, 3, 10).** As the sample grows, L approaches plain logit (black). k = 1 is exactly a straight line: L(x) = x·P(choose 1 | saw 1) + (1−x)·P(choose 1 | saw 2).
+
+## Slide 10: Proposition 5 and the paper's example
+
+**Proposition 5 (Osawa 2026).** For diag(s, t) with s > t > 0, the SLE is unique for every noise level iff s ≥ (k−1)t. Then everyone ends up on the first action, which is the risk-dominant one.
+
+**Intuition.** One first-action player in a sample of k already makes the first action worth playing, so the population can't settle on the second.
+
+**Paper's example, diag(2, 1).** The condition is 2 ≥ k − 1 ⟺ k ≤ 3.
+
+**Graph.** All SLE (share on action 1) against η, for k = 3 and k = 5.
+
+- k = 3: a single SLE for every η, consistent with the proposition.
+- k = 5: three SLE once η < 0.211 (the fold).
+
+For comparison, the fold is at η = 0.293 for k = 20, 0.310 for k = 50, and 0.321 for logit.
+
+## Slide 11: adapting SLE to the stag hunt
+
+Random matching makes the stag hunt a population game: x = stag share, u(stag) = 4x, u(hare) = 3. Each agent:
+
+1. samples k members, z ~ Binomial(k, x);
+2. estimates stag as worth 4z/k against hare's 3;
+3. chooses stag with probability P(stag | z) = 1/(1 + e^{−λ(4z/k − 3)}), where λ = 1/η.
 
 Then L(x) = Σ_z C(k,z) x^z (1−x)^{k−z} P(stag | z), and an SLE is x = L(x).
 
-## Slide 10: Proposition 5 and the stag hunt transformation
+## Slide 12: the stag hunt as a Proposition 5 game
 
-**Proposition 5 (Osawa 2026).** For diag(s, t) with s > t > 0, the SLE is unique for every noise level iff s ≥ (k−1)t; then everyone ends up on the first action.
+Logit depends only on payoff differences, so adding the same constant to every action's payoff against a given partner action changes nothing.
 
-**Intuition.** The smallest non-zero sample share is 1/k. If one first-action player in the sample is already enough to make the first action at least as good, the population can never settle on the second action.
+- [[4, 0], [3, 3]] (rows stag, hare; columns partner stag, partner hare).
+- Subtract 3 in the partner-stag column: [[1, 0], [0, 3]].
+- List hare first: diag(3, 1), so s = 3 (hare) and t = 1 (stag).
+- Uniqueness ⟺ 3 ≥ k − 1 ⟺ **k ≤ 4**.
 
-**Transformation.** In a population game, adding the same constant to every action's payoff against a given partner action changes nothing: logit depends only on payoff differences.
+**Prediction.** For k ≤ 4 there is one SLE at every precision, heading to all-hare. For k ≥ 5 there are three SLE once precision is high enough.
 
-- Stag hunt, rows = my action (stag, hare), columns = partner's action (stag, hare): [[4, 0], [3, 3]].
-- Subtract 3 in the "partner hunts stag" column: [[1, 0], [0, 3]].
-- List hare first: [[3, 0], [0, 1]] = diag(3, 1). So hare is the first action, with s = 3 and t = 1.
-- Uniqueness holds iff 3 ≥ k − 1, i.e. **k ≤ 4**. The unique SLE then goes to all-hare.
-- Check at k = 4: one hare among 4 makes stag worth 4·¾ = 3, equal to hare, so stag is never strictly better.
-
----
-
-## Slide 11: simulation, samples of k ≤ 4 (explained in detail)
+## Slide 13: simulation, samples of k ≤ 4 (simulations match Proposition 5)
 
 The slide has two panels, both at precision λ = 10 (η = 0.1).
 
@@ -124,18 +150,39 @@ The slide has two panels, both at precision λ = 10 (η = 0.1).
 - **What it shows.** All three collapse to hare (final share 0.00), even from 95% stag. The finite population follows the response curves: every period the stag share moves down, as the curve says it should.
 - **Conclusion.** Consistent with Proposition 5: with samples of 4 or fewer, cooperation never survives, whatever the precision and however cooperative the start.
 
-## Slide 12: simulation, larger samples
+## Slide 14: samples of k ≥ 5, where does the population end up?
 
-Same two panels, with k = 4, 5, 10.
+**Experiment.**
 
-- **Response curves.** For k = 5 and 10 the curve rises steeply near x = 1 and crosses the diagonal three times: near 0 (hare, stable), in the middle (tipping point, unstable), and near 1 (cooperation, stable). For k = 5 at λ = 10 the middle crossing is at 0.939.
-- **Agents.**
-  - k = 5 from 95% stays at stag, since it starts above the tipping point.
-  - k = 5 from 90% collapses, since it starts below.
-  - k = 10 from 95% stays.
-- **Reading.** Larger samples make cooperation possible, but only if the population already starts close to it.
+- Precision λ = 10, sample sizes k = 5, 6, 8, 10, 20.
+- For each k, agent runs (2000 agents, 300 periods) start from every stag share 0.80, 0.81, …, 0.99.
+- A run "ends cooperating" if its average stag share over the last 50 periods is above ½.
 
-## Slide 13: how much precision cooperation needs (explained in detail)
+**Graph.**
+
+- Green dots: runs that end cooperating. Red crosses: runs that end on hare.
+- The black line is the **tipping point** from theory: the middle SLE (the unstable crossing of L(x) with the diagonal).
+
+**Numbers.** Tipping points at λ = 10: 0.939 (k = 5), 0.928 (k = 6), 0.917 (k = 8), 0.887 (k = 10), 0.844 (k = 20).
+
+**Agreement.** Excluding starts within 0.01 of the tipping point (where randomness can push either way), agents land on the side that theory predicts in 90 of 90 runs.
+
+**Reading.** Larger samples need a smaller cooperative majority to start with, but always a large one.
+
+## Slide 15: how the tipping point moves with precision
+
+**What is plotted.** The tipping point (middle SLE) against λ from 3 to 20, for k = 5, 10, 20, 50 and for QRE. The dashed line is the mixed Nash equilibrium, ¾.
+
+**Reading.**
+
+- Each curve begins at the precision where cooperation first becomes possible, then falls as precision grows.
+- QRE approaches ¾: 0.765 at λ = 20.
+- Small samples stay high: k = 5 is still at 0.878 at λ = 20.
+  - Even with no choice noise, a sample-of-5 agent plays stag only if at least 4 of the 5 sampled hunt stag.
+  - The tipping point then solves P(Binomial(5, x) ≥ 4) = x, which gives about 0.87.
+- **Conclusion.** Precision removes noise in choices, not noise in observations. With few observations, cooperation needs a much larger head start.
+
+## Slide 16: how much precision cooperation needs
 
 **Question.** For a given sample size k, how precise must agents be before a cooperative equilibrium exists at all?
 
@@ -159,7 +206,13 @@ The threshold λ\* is located precisely with a bisection on "number of equilibri
 - The smaller the sample, the more precision cooperation needs, and below k = 5 no precision is enough.
 - As k grows the thresholds approach the QRE value, as expected, because with a perfect sample SLE is logit QRE.
 
-## Slide 14: stag hunt, when does cooperation exist?
+**What it means (box on the slide).** Observing only a few others is a second kind of error, different from noisy choice.
+
+- More precision removes choice noise, but it does nothing about small samples. For k ≤ 4 no precision is enough.
+- For larger k, cooperation needs both more precision and a larger cooperative head start than QRE suggests (slides 14–15).
+
+
+## Slide 17: stag hunt, when does cooperation exist?
 
 | model | bounded part | cooperation |
 |---|---|---|
@@ -170,7 +223,7 @@ The threshold λ\* is located precisely with a bisection on "number of equilibri
 
 **CH.** Level 0 plays stag with probability ½, so level 1 sees ½ < ¾ and plays hare. Every higher level expects a mix of level 0 and hare players, so it never sees enough stag.
 
-## Slide 15: takeaways
+## Slide 18: takeaways
 
 ---
 
@@ -228,9 +281,10 @@ The threshold λ\* is located precisely with a bisection on "number of equilibri
   - `StagHuntFoldCertificate` (appendix 1)
   - `ModelRecovery` (appendix 2)
 - **Replications (`rationality.replications`, written to `Report/data/replications/`):**
-  - `SamplingLogitReplication` (slide 8, Figure 1)
-  - `SamplingStagHuntAgents` (slides 11–12)
-  - `SamplingStagHunt` (slide 13)
+  - `SamplingLogitReplication` (slides 9–10: Figure 1 and the diag(2,1) branches)
+  - `SamplingStagHuntAgents` (slide 13)
+  - `SamplingStagHuntBasins` (slides 14–15)
+  - `SamplingStagHunt` (slide 16)
 - **Model classes:**
   - `models/enclosure.py`
   - `models/hierarchy.py`

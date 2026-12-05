@@ -721,6 +721,100 @@ class SamplingStagHuntAgents(Experiment):
 
 
 # ---------------------------------------------------------------------------------------------
+class SamplingStagHuntBasins(Experiment):
+    """Stag hunt with k >= 5: which starting shares lead to cooperation, in theory and with agents."""
+
+    STAG: ClassVar[np.ndarray] = np.array([[4.0, 0.0], [3.0, 3.0]])
+    SAMPLES: ClassVar[tuple[int, ...]] = (5, 6, 8, 10, 20)
+    LABELS: ClassVar[dict[int, str]] = {
+        5: "Five",
+        6: "Six",
+        8: "Eight",
+        10: "Ten",
+        20: "Twenty",
+        50: "Fifty",
+    }
+
+    def __init__(self, precision: float = 10.0, periods: int = 300) -> None:
+        self.precision, self.periods = precision, periods
+        self.game = LinearPopulationGame(self.STAG)
+        self.finder = TwoActionFixedPoints(4001)
+
+    @property
+    @override
+    def title(self) -> str:
+        return "SLE stag hunt, k >= 5: basins of cooperation"
+
+    def _rule(self, k: int, precision: float) -> SamplingLogitRule | LogitRule:
+        noise = 1.0 / precision
+        return (
+            LogitRule(self.game, noise)
+            if k == 0
+            else SamplingLogitRule(self.game, k, noise)
+        )
+
+    def tipping_point(self, k: int, precision: float) -> float:
+        """The unstable middle SLE (nan if there is only one SLE)."""
+        roots = sorted(self.finder.find(self._rule(k, precision)))
+        return roots[1] if len(roots) >= 3 else float("nan")
+
+    @override
+    def run(self) -> ExperimentResult:
+        starts = np.round(np.arange(0.80, 0.995, 0.01), 2)
+        grid_rows, agree, total = [], 0, 0
+        for k in self.SAMPLES:
+            tip = self.tipping_point(k, self.precision)
+            agents = SamplingAgents(self.game, k, 1.0 / self.precision)
+            for start in starts:
+                final = float(
+                    agents.path(np.array([start, 1.0 - start]), self.periods, seed=7)[
+                        -50:, 0
+                    ].mean()
+                )
+                cooperative = final > 0.5
+                grid_rows.append((float(k), float(start), final, float(cooperative)))
+                if abs(start - tip) > 0.01:
+                    total += 1
+                    agree += int(cooperative == (start > tip))
+        tips = tuple(
+            (float(k), self.tipping_point(k, self.precision)) for k in self.SAMPLES
+        )
+        precisions = np.arange(3.0, 20.01, 0.25)
+        tip_rows = tuple(
+            (
+                float(lam),
+                *(self.tipping_point(k, float(lam)) for k in (5, 10, 20, 50, 0)),
+            )
+            for lam in precisions
+        )
+        facts = [
+            Fact(f"BasinTip{self.LABELS[k]}", tip, 3)
+            for k, tip in ((int(k), t) for k, t in tips)
+        ]
+        facts += [
+            Fact("BasinPrecision", self.precision, 0),
+            Fact("BasinAgree", agree),
+            Fact("BasinTotal", total),
+            Fact("BasinTipFiveAtTwenty", self.tipping_point(5, 20.0), 3),
+            Fact("BasinTipLogitAtTwenty", self.tipping_point(0, 20.0), 3),
+        ]
+        return ExperimentResult(
+            tables=[
+                DataTable(
+                    "basin_grid", ("k", "start", "final", "coop"), tuple(grid_rows)
+                ),
+                DataTable("basin_tips", ("k", "tip"), tips),
+                DataTable(
+                    "basin_tip_lambda",
+                    ("lambda", "k5", "k10", "k20", "k50", "logit"),
+                    tip_rows,
+                ),
+            ],
+            facts=facts,
+        )
+
+
+# ---------------------------------------------------------------------------------------------
 class RobustInattentionReplication(Experiment):
     """Hansen, Miao and Xing (2025): Section 5 figures, plus robustness in our safe-option problem."""
 
@@ -1003,6 +1097,7 @@ class ReplicationCatalogue:
             SamplingLogitReplication(),
             SamplingStagHunt(),
             SamplingStagHuntAgents(),
+            SamplingStagHuntBasins(),
             RobustInattentionReplication(),
             CorrelatedQREReplication(),
         ]

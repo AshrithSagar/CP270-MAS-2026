@@ -1,6 +1,6 @@
 # Talk notes: Mathematical Models of Bounded Rationality
 
-15 minutes + 5 minutes Q&A. 15 main slides + 2 appendix slides. Detailed explanations: `Notes/final-presentation.md`.
+15 minutes + 5 minutes Q&A. 18 main slides + 2 appendix slides. Detailed explanations: `Notes/final-presentation.md`.
 
 | # | Slide | Time | Say |
 |---|-------|------|-----|
@@ -11,16 +11,19 @@
 | 5 | Level-k, beauty contest | 0:50 | 33, 22, 15, 10, 7 → 0. Average 30.2. |
 | 6 | CH, beauty contest | 0:50 | Mix of lower levels: 33, 27, 24, 23, 22. Average 33.5; falls with τ. |
 | 7 | Two questions | 0:20 | |
-| 8 | SLE + paper's Figure 1 | 1:15 | Definition. Left: less noise → best reply to the sample. Right: bigger sample → logit. |
-| 9 | Adapting to the stag hunt | 1:00 | Sample, estimate 4z/k, logit; L(x) formula. |
-| 10 | Proposition 5 | 1:00 | Unique iff s ≥ (k−1)t. Stag hunt → diag(hare 3, stag 1), so k ≤ 4. |
-| 11 | Simulation, k ≤ 4 | 1:00 | Curves under the diagonal; agents from 95% collapse. Matches Prop 5. |
-| 12 | Simulation, larger k | 1:00 | Three crossings; k = 5 survives from 95%, not 90% (tipping point 0.939). |
-| 13 | Precision needed | 0:45 | 7.63, 4.72, 3.77 → QRE 3.59; k ≤ 4 never. |
-| 14 | Stag hunt table | 0:40 | |
-| 15 | Takeaways | 0:30 | |
+| 8 | SLE setup | 1:00 | Population game; sample k, estimate w = z/k, logit; L(x); SLE x = L(x). |
+| 9 | Response curves | 0:50 | Less noise → step (best reply to the sample); bigger sample → logit. |
+| 10 | Proposition 5 | 1:00 | Unique iff s ≥ (k−1)t. Paper's diag(2,1): k ≤ 3; graph: k = 3 one SLE, k = 5 three below η = 0.211. |
+| 11 | Adapting to the stag hunt | 0:50 | Sample, estimate 4z/k, logit; L(x). |
+| 12 | Stag hunt as diag(3,1) | 0:40 | Column shift; k ≤ 4. |
+| 13 | Simulation k ≤ 4 | 0:50 | Simulations match Prop 5: curves under the diagonal; agents collapse. |
+| 14 | k ≥ 5: basins | 1:00 | Tipping points 0.94 → 0.84 as k grows; agents agree 90/90. |
+| 15 | Tipping point vs precision | 0:50 | QRE → ¾; k = 5 stays at 0.88. Precision fixes choices, not observations. |
+| 16 | Precision needed | 0:50 | 7.63, 4.72, 3.77 → 3.59; "What it means" box. |
+| 17 | Stag hunt table | 0:30 | |
+| 18 | Takeaways | 0:30 | |
 
-Total ≈ 12:30.
+Total ≈ 14:30.
 
 ## Likely questions
 

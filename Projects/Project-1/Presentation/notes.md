@@ -14,8 +14,8 @@
 | 8 | SLE setup | 1:00 | Population game; sample k, estimate w = z/k, logit; L(x); SLE x = L(x). |
 | 9 | Response curves | 0:50 | Less noise → step (best reply to the sample); bigger sample → logit. |
 | 10 | Proposition 5 | 1:00 | Unique iff s ≥ (k−1)t. Paper's diag(2,1): k ≤ 3; graph: k = 3 one SLE, k = 5 three below η = 0.211. |
-| 11 | Adapting to the stag hunt | 0:50 | Sample, estimate 4z/k, logit; L(x). |
-| 12 | Stag hunt as diag(3,1) | 0:40 | Column shift; k ≤ 4. |
+| 11 | Prop 5 in the stag hunt | 0:40 | Column shift → diag(3,1); k ≤ 4 means no cooperation. |
+| 12 | SLE in the stag hunt | 0:40 | Sample, estimate 4z/k, logit; L(x); computed exactly and simulated. |
 | 13 | Simulation k ≤ 4 | 0:50 | Simulations match Prop 5: curves under the diagonal; agents collapse. |
 | 14 | k ≥ 5: basins | 1:00 | Tipping points 0.94 → 0.84 as k grows; agents agree 90/90. |
 | 15 | Tipping point vs precision | 0:50 | QRE → ¾; k = 5 stays at 0.88. Precision fixes choices, not observations. |

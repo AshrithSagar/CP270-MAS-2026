@@ -236,7 +236,7 @@
 
 \begin{frame}{How sampling and noise shape the response}
     \small
-    Coordination game $\mathrm{diag}(2,1)$ (action $1$ pays $2$ against itself, action $2$ pays $1$); $x$ = share on action $1$, $L(x)$ = share choosing it after revising.
+    Coordination game $\mathrm{diag}(2,1)$; $x$ = share on action $1$, $L(x)$ = share choosing it after revising.
     \begin{center}
         \begin{tikzpicture}
             \begin{axis}[name=a, xlabel={$x$}, ylabel={$L(x)$}, xmin=0, xmax=1, ymin=0, ymax=1, width=0.4\textwidth, height=0.3\textwidth, legend style={at={(1.02,0.5)}, anchor=west, font=\tiny}, title={\scriptsize $k=5$: smaller $\eta$ $\to$ best reply to the sample}]
@@ -268,7 +268,7 @@
         Intuition: one first-action player in a sample of $k$ is already enough to make the first action worth playing.
 
         \medskip
-        \textbf{Paper's example} $\mathrm{diag}(2,1)$: $2\ge k-1\iff k\le3$.
+        $\mathrm{diag}(2,1)$: $2\ge k-1\iff k\le3$.
 
         \column{0.47\textwidth}
         \begin{tikzpicture}
@@ -281,38 +281,37 @@
     \end{columns}
 \end{frame}
 
-\begin{frame}{Adapting SLE to the stag hunt}
-    A large population is randomly matched; $x$ = share hunting stag, so stag earns $4x$ and hare $3$. When an agent chooses:
-    \begin{enumerate}
-        \item \textbf{Sample.} Look at $k$ random members; $z$ of them hunt stag, $z\sim\mathrm{Binomial}(k,x)$.
-        \item \textbf{Estimate.} Treat $z/k$ as the stag share: stag is worth $4z/k$, hare $3$.
-        \item \textbf{Choose by logit} with precision $\lambda=1/\eta$:
-            \[ P(\text{stag}\mid z)=\frac{e^{\lambda\cdot4z/k}}{e^{\lambda\cdot4z/k}+e^{3\lambda}}=\frac{1}{1+e^{-\lambda(4z/k-3)}}. \]
-    \end{enumerate}
-    Averaging over samples:
-    \[ L(x)=\sum_{z=0}^{k}\binom{k}{z}x^z(1-x)^{k-z}\,P(\text{stag}\mid z),\qquad\text{SLE: } x=L(x). \]
+\begin{frame}{Proposition 5 in the stag hunt}
+    Adding a constant to all payoffs against one partner action changes no choice. Subtract $3$ against a stag partner and list hare first:
+    \[
+        \begin{pmatrix} 4 & 0\\ 3 & 3 \end{pmatrix}_{\text{stag, hare}}
+        \ \longrightarrow\
+        \begin{pmatrix} 3 & 0\\ 0 & 1 \end{pmatrix}_{\text{hare, stag}}
+        =\mathrm{diag}(3,1),\qquad s=3,\ t=1.
+    \]
+    \begin{block}{Prediction}
+        Unique SLE $\iff 3\ge k-1 \iff k\le4$.
+        \begin{itemize}
+            \item $k\le4$: one SLE at every precision, heading to all-hare. \textbf{No cooperation.}
+            \item $k\ge5$: three SLE once precision is high enough.
+        \end{itemize}
+    \end{block}
 \end{frame}
 
 % ---------------------------------------------------------------------
 
-\begin{frame}{The stag hunt as a Proposition 5 game}
-    \small
-    \begin{block}{The stag hunt in this form}
-        Adding a constant to all payoffs against one partner action changes no choice. Subtract $3$ against a stag partner and list hare first:
-        \[
-            \begin{pmatrix} 4 & 0\\ 3 & 3
-            \end{pmatrix}_{\text{stag, hare}}
-            \ \longrightarrow\
-            \begin{pmatrix} 3 & 0\\ 0 & 1
-            \end{pmatrix}_{\text{hare, stag}}
-            =\mathrm{diag}(3,1),\qquad s=3,\ t=1.
-        \]
-        Uniqueness $\iff 3\ge k-1 \iff k\le4$: \textbf{with samples of at most $4$, no cooperative equilibrium at any precision.}
-    \end{block}
-
-    \medskip
-    So Proposition 5 predicts: for $k\le4$, one SLE at every precision, heading to all-hare. For $k\ge5$, three SLE once precision is high enough.
+\begin{frame}{SLE in the stag hunt}
+    $x$ = share hunting stag. A revising agent
+    \begin{enumerate}
+        \item samples $k$ others: $z\sim\mathrm{Binomial}(k,x)$ hunt stag;
+        \item estimates stag as worth $4z/k$, hare $3$;
+        \item chooses stag with $P(\text{stag}\mid z)=\dfrac{1}{1+e^{-\lambda(4z/k-3)}}$ \ (precision $\lambda=1/\eta$).
+    \end{enumerate}
+    \[ L(x)=\sum_{z=0}^{k}\binom{k}{z}x^z(1-x)^{k-z}\,P(\text{stag}\mid z),\qquad\textbf{SLE: } x=L(x). \]
+    We compute $L$ exactly and also simulate $2000$ agents revising this way.
 \end{frame}
+
+% ---------------------------------------------------------------------
 
 \begin{frame}{Simulation: samples of $k\le4$}
     \begin{columns}[T]

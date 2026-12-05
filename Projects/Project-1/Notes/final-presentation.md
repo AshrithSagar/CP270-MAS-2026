@@ -102,26 +102,30 @@ The game is the coordination game diag(2, 1): action 1 pays 2 against action 1, 
 
 For comparison, the fold is at η = 0.293 for k = 20, 0.310 for k = 50, and 0.321 for logit.
 
-## Slide 11: adapting SLE to the stag hunt
-
-Random matching makes the stag hunt a population game: x = stag share, u(stag) = 4x, u(hare) = 3. Each agent:
-
-1. samples k members, z ~ Binomial(k, x);
-2. estimates stag as worth 4z/k against hare's 3;
-3. chooses stag with probability P(stag | z) = 1/(1 + e^{−λ(4z/k − 3)}), where λ = 1/η.
-
-Then L(x) = Σ_z C(k,z) x^z (1−x)^{k−z} P(stag | z), and an SLE is x = L(x).
-
-## Slide 12: the stag hunt as a Proposition 5 game
+## Slide 11: Proposition 5 in the stag hunt
 
 Logit depends only on payoff differences, so adding the same constant to every action's payoff against a given partner action changes nothing.
 
 - [[4, 0], [3, 3]] (rows stag, hare; columns partner stag, partner hare).
 - Subtract 3 in the partner-stag column: [[1, 0], [0, 3]].
 - List hare first: diag(3, 1), so s = 3 (hare) and t = 1 (stag).
-- Uniqueness ⟺ 3 ≥ k − 1 ⟺ **k ≤ 4**.
 
-**Prediction.** For k ≤ 4 there is one SLE at every precision, heading to all-hare. For k ≥ 5 there are three SLE once precision is high enough.
+**Prediction.** Unique SLE ⟺ 3 ≥ k − 1 ⟺ k ≤ 4.
+
+- k ≤ 4: one SLE at every precision, heading to all-hare, so no cooperation.
+- k ≥ 5: three SLE once precision is high enough.
+
+## Slide 12: SLE in the stag hunt
+
+x = stag share. A revising agent:
+
+1. samples k others, z ~ Binomial(k, x);
+2. estimates stag as worth 4z/k, hare as 3;
+3. chooses stag with probability P(stag | z) = 1/(1 + e^{−λ(4z/k − 3)}), where λ = 1/η.
+
+L(x) = Σ_z C(k,z) x^z (1−x)^{k−z} P(stag | z), and an SLE is x = L(x).
+
+We compute L exactly, and also simulate 2000 agents revising this way.
 
 ## Slide 13: simulation, samples of k ≤ 4 (simulations match Proposition 5)
 

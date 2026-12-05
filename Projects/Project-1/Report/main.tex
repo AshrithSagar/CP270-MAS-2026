@@ -148,14 +148,14 @@ As a check on our implementation, we reproduced the paper's response curves for 
   Logit choice depends only on payoff differences, so subtracting $3$ from both actions' payoffs against a stag partner changes no choice. Listing hare first, the game becomes $\diag(3,1)$, and $3\ge k-1$ holds exactly when $k\le4$.
 \end{proof}
 
-Without choice noise the corollary is easy to see.
-Stag is worth hunting only if more than $\tfrac34$ of the sample hunt stag, and for $k\le4$ that means the whole sample, which happens with probability $x^k<x$; the stag share therefore falls every period.
-In our computations every $k\le4$ has a single equilibrium, and simulated populations that start with $95\%$ stag hunters collapse to hare (\cref{fig:main}, middle).
+Without choice noise the corollary is easy to see for $2\le k\le4$.
+Stag is worth hunting only if more than $\tfrac34$ of the sample hunt stag, which then means the whole sample, an event of probability $x^k<x$; the stag share therefore falls every period.
+In our computations every $k\le4$ has a single equilibrium at all precisions up to $20$, and simulated populations that start with $95\%$ stag hunters collapse to hare (\cref{fig:main}, middle).
 
 With five or more observations cooperation becomes possible, but it needs more precision than under QRE; the required precision falls as the sample grows (\cref{tab:compare}).
 It also needs more players to cooperate at the start.
 At $\lambda=\BasinPrecision$ the tipping point is $\BasinTipFive$ for $k=5$, $\BasinTipTen$ for $k=10$ and $\BasinTipTwenty$ for $k=20$.
-Simulated populations started at every stag share from $0.80$ to $0.99$ ended on the side of the tipping point that the calculation predicts in $\BasinAgree$ of $\BasinTotal$ runs.
+We started simulated populations at every stag share from $0.80$ to $0.99$ in steps of $0.01$; leaving out starts within $0.01$ of the tipping point, where chance can push either way, they ended on the side the calculation predicts in $\BasinAgree$ of $\BasinTotal$ runs.
 As precision grows, the tipping point of QRE falls to $\tfrac34$, but for $k=5$ it stays near $0.87$ (\cref{fig:main}, right), because even a player who makes no mistakes hunts stag only if at least four of the five it observed did.
 
 \begin{figure}[!htb]
@@ -220,11 +220,12 @@ Depth does change the answer in the beauty contest: with $\tau=\TauA$ the CH lev
 When precise choice is costly, as in QRE, cooperation is delayed until players are precise enough, and with high precision its tipping point is close to the Nash value $\tfrac34$.
 When beliefs come from a small sample, as in SLE, the sample often shows too few stag hunters to make stag worthwhile, and the population is pushed towards hare, the safer and risk-dominant action.
 For samples of four or fewer no amount of precision helps, and larger samples need both more precision and more initial cooperation than QRE.
-In the stag hunt, then, letting players observe more of the population does more for cooperation than making their choices more precise.
+In the stag hunt, then, how much of the population players observe matters as much as how precise they are; below five observations, precision does not help at all.
 When beliefs concern how deeply others reason, as in CH, the outcome is set by the assumption about level~$0$.
 
 The same comparison bears on the identification question from the preliminary report.
-In the stag hunt, QRE and CH can each produce any stag frequency below $\tfrac12$, so an observed frequency cannot tell a cost from a belief explanation apart; the two models differ in which equilibria they allow, not in the frequencies they can fit.
+In the stag hunt, QRE and CH can each produce any stag frequency below $\tfrac12$, so such a frequency cannot tell a cost from a belief explanation apart.
+They differ above $\tfrac34$: QRE reaches those frequencies on its cooperative branch, and CH with a random level~$0$ never does.
 
 \paragraph{Limitations.}
 All players share one precision and one sample size, and the analysis treats the population as infinitely large.

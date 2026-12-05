@@ -1,6 +1,6 @@
 # Final presentation: detailed explanation
 
-Companion to `Presentation/main.tex`: 18 main slides and 2 appendix slides. One section per slide, with what each graph shows and how it was computed.
+Companion to `Presentation/main.tex`: 18 main slides and 3 appendix slides. One section per slide, with what each graph shows and how it was computed.
 
 ---
 
@@ -274,6 +274,23 @@ The threshold λ\* is located precisely with a bisection on "number of equilibri
   - With 101 possible numbers, the *shape* of the distribution separates the models even when their averages are equal.
   - From about 20 choices the right model wins at least 95% of the time.
 - **Conclusion.** Whether noise and depth can be told apart depends on the game, not only on the models.
+
+---
+
+## Appendix 3: CH in the beauty contest for other τ
+
+Camerer–Ho–Chong typically use τ = 1.5; here τ = 2 and 3 are shown alongside it.
+
+| τ | level-0 share | CH choices, levels 1–5 | CH average | level-k average |
+|---|---|---|---|---|
+| 1.5 | 0.22 | 33, 27, 24, 23, 22 | 33.5 | 30.2 |
+| 2 | 0.14 | 33, 26, 22, 21, 20 | 29.7 | 25.6 |
+| 3 | 0.05 | 33, 25, 21, 18, 17 | 23.8 | 18.5 |
+
+- **Graph.** CH predicted distributions (x-axis 0–100), one colour per τ. Spikes are shifted ±0.6 so they don't overlap.
+- **Reading.**
+  - Larger τ means fewer level-0 players. Every CH level then expects a lower average and picks lower, so mass moves left.
+  - Level-k choices (33, 22, 15, 10, 7) are the same for every τ; only the mix of levels changes.
 
 ---
 

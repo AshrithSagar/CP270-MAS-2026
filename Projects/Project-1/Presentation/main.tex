@@ -26,6 +26,8 @@
     every axis/.append style={width=0.48\textwidth, height=0.42\textwidth, tick label style={font=\scriptsize}, label style={font=\footnotesize}, legend style={font=\scriptsize, draw=none, fill=white, fill opacity=0.8, text opacity=1}},
 }
 
+\pgfplotsset{spike legend/.style={legend image code/.code={\draw[#1, line width=2pt] (0cm,0cm) -- (0.3cm,0cm);}}}
+
 \title{Mathematical Models of Bounded Rationality}
 \author{Ashrith Sagar Yedlapalli}
 \institute{CP270: Multi-Agent Systems, Control and Learning, IISc}
@@ -510,6 +512,40 @@
             \end{axis}
         \end{tikzpicture}
         {\scriptsize From about $\RecReliableN$ choices the right model wins $95\%$ of the time.}
+    \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+
+\begin{frame}{Appendix: CH in the beauty contest for other $\tau$}
+    \begin{columns}[c]
+        \column{0.5\textwidth}
+        \begin{center}
+            \footnotesize
+            \begin{tabular}{lccc}
+                \toprule
+                $\tau$ & level-$0$ share & CH levels $1$--$5$ & average \\
+                \midrule
+                $\TauA$ & $\TauALevelZero$ & $\TauAChChoices$ & $\TauAChMean$ \\
+                $\TauB$ & $\TauBLevelZero$ & $\TauBChChoices$ & $\TauBChMean$ \\
+                $\TauC$ & $\TauCLevelZero$ & $\TauCChChoices$ & $\TauCChMean$ \\
+                \bottomrule
+            \end{tabular}
+        \end{center}
+        \begin{itemize}\small
+            \item Larger $\tau$: fewer level-$0$ players, so every CH level expects a lower average and picks lower.
+            \item Level-$k$ choices do not depend on $\tau$; only the mix changes (averages $\TauALkMean$, $\TauBLkMean$, $\TauCLkMean$).
+        \end{itemize}
+
+        \column{0.47\textwidth}
+        \begin{tikzpicture}
+            \begin{axis}[xlabel={choice}, ylabel={share of population}, xmin=0, xmax=100, ymin=0, ymax=0.4, width=\linewidth, height=0.8\linewidth, legend pos=north east, spike legend]
+                \addplot[blue, ycomb, thick] table[x expr=\thisrow{x}-0.6, y=a] {\datadir/tau_dist.dat}; \addlegendentry{$\tau=\TauA$}
+                \addplot[orange, ycomb, thick] table[x=x, y=b] {\datadir/tau_dist.dat}; \addlegendentry{$\tau=\TauB$}
+                \addplot[red, ycomb, thick] table[x expr=\thisrow{x}+0.6, y=c] {\datadir/tau_dist.dat}; \addlegendentry{$\tau=\TauC$}
+            \end{axis}
+        \end{tikzpicture}
+        {\scriptsize CH predictions; spikes are levels, slightly offset so they do not overlap.}
     \end{columns}
 \end{frame}
 

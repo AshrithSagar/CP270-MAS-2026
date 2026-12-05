@@ -204,3 +204,19 @@ class TestDepthLearning:
         assert np.allclose(
             end, rule.respond(self.GAME.payoffs_against(end)), atol=1e-12
         )
+
+
+class TestBeautyContestSessions:
+    def test_session_mean_matches_ch_prediction(self) -> None:
+        import numpy as np
+
+        from rationality.models.games import BeautyContest
+        from rationality.models.hierarchy import CognitiveHierarchy, PoissonLevels
+        from rationality.models.population import BeautyContestSession, SessionSimulator
+
+        game = BeautyContest(p=2.0 / 3.0, grid=np.arange(0.0, 101.0))
+        model = CognitiveHierarchy(game, PoissonLevels(1.5), max_level=8)
+        stats = SessionSimulator(BeautyContestSession(model, 20), sessions=400).run()
+        predicted = game.mean(model.aggregate())
+        assert abs(stats.session_means().mean() - predicted) < 1.0
+        assert abs(stats.win_share_by_level().sum() - 1.0) < 1e-9

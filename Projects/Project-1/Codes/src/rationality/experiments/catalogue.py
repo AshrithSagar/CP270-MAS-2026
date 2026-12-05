@@ -50,6 +50,7 @@ from ..models import (
     TruncatedLearners,
     UniformOffers,
 )
+from ..models.population import BeautyContestSession, SessionSimulator
 from ..models.simplex import Vector
 from .framework import DataTable, Experiment, ExperimentResult, Fact
 
@@ -171,6 +172,99 @@ class BeautyContestPredictions(Experiment):
                 Fact("BcLevelModes", ", ".join(str(m) for m in modes)),
                 Fact("BcChLevelChoices", ", ".join(str(m) for m in ch_choices)),
                 Fact("BcQreMode", int(game.grid[np.argmax(matched)])),
+            ],
+        )
+
+
+class BeautyContestSessions(Experiment):
+    """Finite groups playing the beauty contest with CH or level-k agents."""
+
+    def __init__(
+        self,
+        tau: float = 1.5,
+        players: int = 20,
+        sessions: int = 2000,
+        max_level: int = 8,
+    ) -> None:
+        self.tau, self.players, self.sessions, self.max_level = (
+            tau,
+            players,
+            sessions,
+            max_level,
+        )
+        self.game = BeautyContest(p=2.0 / 3.0, grid=np.arange(0.0, 101.0))
+
+    @property
+    @override
+    def title(self) -> str:
+        return "Beauty contest sessions: finite groups of CH and level-k agents"
+
+    def _simulate(
+        self, model_class: type[CognitiveHierarchy | LevelK], tau: float
+    ):
+        model = model_class(self.game, PoissonLevels(tau), max_level=self.max_level)
+        return SessionSimulator(
+            BeautyContestSession(model, self.players), self.sessions
+        ).run()
+
+    @override
+    def run(self) -> ExperimentResult:
+        ch = self._simulate(CognitiveHierarchy, self.tau)
+        lk = self._simulate(LevelK, self.tau)
+        predicted = CognitiveHierarchy(
+            self.game, PoissonLevels(self.tau), max_level=self.max_level
+        ).aggregate()
+        histogram = tuple(
+            (float(x), float(a), float(b))
+            for x, a, b in zip(
+                self.game.grid, ch.choice_histogram(), predicted, strict=True
+            )
+        )
+        ch_rate, lk_rate = ch.win_rate_per_agent(), lk.win_rate_per_agent()
+        shown = range(1, 6)
+        win_rows = tuple(
+            (
+                float(k),
+                float(np.nan_to_num(ch_rate[k])),
+                float(np.nan_to_num(lk_rate[k])),
+            )
+            for k in shown
+        )
+        tau_rows = []
+        for tau in (0.5, 1.0, 1.5, 2.0, 2.5, 3.0):
+            means = self._simulate(CognitiveHierarchy, tau).session_means()
+            tau_rows.append(
+                (
+                    tau,
+                    float(np.mean(means)),
+                    float(np.quantile(means, 0.05)),
+                    float(np.quantile(means, 0.95)),
+                )
+            )
+        ch_means = ch.session_means()
+        lk_best = int(np.nanargmax(lk_rate[1:]) + 1)
+        return ExperimentResult(
+            tables=[
+                DataTable("sessions_hist", ("x", "sim", "pred"), histogram),
+                DataTable("sessions_win", ("level", "ch", "lk"), win_rows),
+                DataTable(
+                    "sessions_tau", ("tau", "mean", "low", "high"), tuple(tau_rows)
+                ),
+            ],
+            facts=[
+                Fact("SessPlayers", self.players),
+                Fact("SessCount", self.sessions),
+                Fact("SessTau", self.tau, 1),
+                Fact("SessChMean", float(np.mean(ch_means)), 1),
+                Fact("SessChLow", float(np.quantile(ch_means, 0.05)), 1),
+                Fact("SessChHigh", float(np.quantile(ch_means, 0.95)), 1),
+                Fact("SessLkMean", float(np.mean(lk.session_means())), 1),
+                Fact("SessChWinOne", float(ch_rate[1]), 3),
+                Fact("SessChWinThree", float(ch_rate[3]), 2),
+                Fact("SessChWinFive", float(ch_rate[5]), 2),
+                Fact("SessLkBestLevel", lk_best),
+                Fact("SessLkWinTwo", float(lk_rate[2]), 2),
+                Fact("SessLkWinFour", float(lk_rate[4]), 3),
             ],
         )
 
@@ -707,4 +801,5 @@ class Catalogue:
             FictitiousPlayCycles(),
             DepthLearningFoundations(),
             OwnPayoffEffect(),
+            BeautyContestSessions(),
         ]

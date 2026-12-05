@@ -27,7 +27,7 @@
 \input{data/replications/facts.tex}
 
 \pgfplotsset{
-  every axis/.append style={width=0.36\textwidth, height=0.3\textwidth, tick label style={font=\scriptsize}, label style={font=\footnotesize}, title style={font=\footnotesize}, legend style={font=\scriptsize, draw=none, fill=none}},
+  every axis/.append style={width=0.36\textwidth, height=0.27\textwidth, tick label style={font=\scriptsize}, label style={font=\footnotesize}, title style={font=\footnotesize}, legend style={font=\scriptsize, draw=none, fill=none}},
 }
 
 \title{Mathematical Models of Bounded Rationality}
@@ -52,7 +52,7 @@ Under CH the outcome follows from the assumption about the least sophisticated p
 % =====================================================================
 \section{Introduction}
 
-Our preliminary report started from the observation that people often do not play as Nash equilibrium predicts, and that the differences are systematic.
+Our earlier report started from the observation that people often do not play as Nash equilibrium predicts, and that the differences are systematic.
 It described a boundedly rational agent by three things, namely what it can do, what deciding costs it, and what it believes about others, and showed that the main models in the literature are particular choices of these.
 It ended with open questions, two of which are the subject of this report.
 The first is how the equilibria of a model change as its parameters change, and therefore which equilibrium a population reaches.
@@ -70,7 +70,7 @@ We ask how the list changes when players are boundedly rational, through the cos
 % =====================================================================
 \section{Setup}\label{sec:setup}
 
-We keep the formulation of the preliminary report.
+We keep the earlier formulation.
 Agent $i$ is a triple $(\Pi_i,C_i,B_i)$ of feasible rules, cost and belief operator, and responds to its model $\beta_i=B_i(\pi_{-i})$ of the others with
 \[
   R_i(\beta_i)=\argmax_{\pi_i\in\Pi_i}\ U_i(\pi_i,\beta_i)-C_i(\pi_i).
@@ -123,21 +123,23 @@ Because the analysis treats the population as infinite, we also simulate $2000$ 
 
 \subsection{The two classical models}
 
-The preliminary report found that the cooperative QRE exists only beyond a fold at $\lambda^*\approx\SleStagFoldLogit$ (\cref{fig:main}, left).
+The cooperative QRE exists only beyond a fold at $\lambda^*\approx\SleStagFoldLogit$ (\cref{fig:main}, top left).
 Below $\lambda^*$ the only equilibrium lies under $\tfrac12$, and no equilibrium can lie between $\tfrac12$ and $\tfrac34$, since there stag earns no more than hare.
 Above $\lambda^*$ there are three equilibria, and as $\lambda$ grows they approach the three Nash equilibria: the hare branch tends to $0$, the cooperative branch to $1$, and the tipping point to $\tfrac34$.
 Imprecision therefore changes when cooperation is available, not whether it eventually is.
 It also affects which equilibrium is reached: a population that starts from uniform play and grows more precise stays on the hare branch, and reaches cooperation only if it starts above the tipping point.
 
-The preliminary report also found $P(\text{stag})=\tfrac12e^{-\tau}$ under CH.
-The argument behind it shows where the result comes from.
+Level-$k$ and CH differ in what a level believes.
+Under level-$k$ each level best-responds to the level just below it \citep{StahlWilson1995}, and under CH to the mix of all lower levels.
+The $\tfrac23$-beauty contest \citep{Nagel1995}, in which players pick a number from $0$ to $100$ and the winner is closest to two thirds of the average, shows the difference (\cref{fig:main}, bottom left and middle).
+With $\tau=\TauA$ and a random level~$0$, level-$k$ choices keep shrinking towards the Nash equilibrium $0$ ($\TauALkChoices,\dots$), while CH choices settle near $22$ ($\TauAChChoices$), since every CH level still expects some level-$0$ players around $50$.
+
+In the stag hunt the two models agree, and $P(\text{stag})=\tfrac12e^{-\tau}$.
 With $a=\tfrac12<\tfrac34$, level~$1$ hunts hare, and every higher level, which expects at most half of its opponents on stag, hunts hare as well.
-Had level~$0$ hunted stag with probability above $\tfrac34$, every level would have hunted stag instead.
+Had level~$0$ hunted stag with probability above $\tfrac34$, every level would have hunted stag instead (\cref{fig:main}, bottom right).
 The Poisson shares play no role here: for any level distribution $f$, every level above $0$ still hunts hare, and $P(\text{stag})=a f(0)$.
 So in the stag hunt CH predicts whatever its level-$0$ assumption implies, and the depth $\tau$ only scales the number of stray stag hunters.
 
-Neither model has players estimate the population from what they happen to observe; QRE assumes they know it exactly.
-SLE relaxes this assumption.
 
 \subsection{Sampling logit equilibrium}\label{sec:sle}
 
@@ -161,13 +163,13 @@ Unlike QRE, then, SLE with small samples does not recover the Nash equilibria as
 For $2\le k\le4$ the reason is easy to see even without noise.
 Stag is worth hunting only if more than three quarters of the sample hunt stag, and in a sample of at most four that means all of them.
 This happens with probability $x^k$, which is less than $x$, so each round fewer players choose stag than currently hunt it.
-Our computations agree: every $k\le4$ has a single equilibrium for all $\lambda\le20$, and simulated populations that start with $95\%$ stag hunters collapse to hare (\cref{fig:main}, middle).
+Our computations agree: every $k\le4$ has a single equilibrium for all $\lambda\le20$, and simulated populations that start with $95\%$ stag hunters collapse to hare (\cref{fig:main}, top middle).
 
 From five observations on, cooperation becomes possible again, but it is harder to reach than under QRE.
 It needs more precision (\cref{tab:compare}), and it needs a larger cooperative start: at $\lambda=\BasinPrecision$ the tipping point is $\BasinTipFive$, $\BasinTipTen$ and $\BasinTipTwenty$ for $k=5$, $10$ and $20$.
 The agent simulations follow these predictions closely.
 Started at every stag share from $0.80$ to $0.99$, with $k=5,6,8,10$ and $20$, the populations ended on the predicted side of the tipping point in $\BasinAgree$ of $\BasinTotal$ runs (we leave out starts within $0.01$ of it, where chance can tip either way).
-Unlike the QRE tipping point, which falls to the mixed Nash equilibrium $\tfrac34$ as $\lambda$ grows, the one for $k=5$ levels off near $0.87$ (\cref{fig:main}, right), since even a player who never errs hunts stag only after seeing four stag hunters among five.
+Unlike the QRE tipping point, which falls to the mixed Nash equilibrium $\tfrac34$ as $\lambda$ grows, the one for $k=5$ levels off near $0.87$ (\cref{fig:main}, top right), since even a player who never errs hunts stag only after seeing four stag hunters among five.
 
 \begin{figure}[!htb]
   \centering
@@ -197,7 +199,29 @@ Unlike the QRE tipping point, which falls to the mixed Nash equilibrium $\tfrac3
       \addplot[gray, dashed, domain=3:20] {0.75};
     \end{axis}
   \end{tikzpicture}
-  \caption{Left: logit QRE of the stag hunt; the branch from uniform play (blue) and the cooperative branch (red), born at the fold (dot). Middle: agents with sampled beliefs at $\lambda=\SleAgentPrecision$; samples of at most four lose cooperation. Right: the stag share above which cooperation grows; dashed: the mixed Nash equilibrium $\tfrac34$.}\label{fig:main}
+
+  \medskip
+
+  \begin{tikzpicture}
+    \begin{axis}[xlabel={choice}, ylabel={share of players}, xmin=0, xmax=60, ymin=0, ymax=0.35, title={level-$k$, beauty contest}]
+      \addplot[red, ycomb, thick] table[x=x, y=la] {data/tau_dist.dat};
+      \addplot[black, dashed] coordinates {(\TauALkMean,0) (\TauALkMean,0.35)};
+    \end{axis}
+  \end{tikzpicture}\hfill
+  \begin{tikzpicture}
+    \begin{axis}[xlabel={choice}, xmin=0, xmax=60, ymin=0, ymax=0.35, title={CH, beauty contest}]
+      \addplot[blue, ycomb, thick] table[x=x, y=a] {data/tau_dist.dat};
+      \addplot[black, dashed] coordinates {(\TauAChMean,0) (\TauAChMean,0.35)};
+    \end{axis}
+  \end{tikzpicture}\hfill
+  \begin{tikzpicture}
+    \begin{axis}[xlabel={level-$0$ stag probability $a$}, xmin=0, xmax=1, ymin=-0.02, ymax=1.02, title={stag share, CH and level-$k$}]
+      \addplot[blue, thick, domain=0:0.749, samples=2] {x*exp(-1.5)};
+      \addplot[blue, thick, domain=0.751:1, samples=2] {1-(1-x)*exp(-1.5)};
+      \addplot[gray, dashed] coordinates {(0.75,-0.02) (0.75,1.02)};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Top left: logit QRE of the stag hunt; the branch from uniform play (blue) and the cooperative branch (red), born at the fold (dot). Top middle: agents with sampled beliefs at $\lambda=\SleAgentPrecision$; samples of at most four lose cooperation. Top right: the stag share above which cooperation grows; dashed: the mixed Nash equilibrium $\tfrac34$. Bottom row, with $\tau=\TauA$: level-$k$ and CH choices in the beauty contest (each spike is a level, level~$0$ is the thin floor, dashed: the average), and the stag share in the stag hunt against the level-$0$ assumption.}\label{fig:main}
 \end{figure}
 
 Two simplifications remain, and we relaxed both briefly.
@@ -235,8 +259,8 @@ A minority of poorly informed players is enough to remove it for everyone.
 In the stag hunt, how much of the population players observe therefore matters as much as how precise they are.
 A bound on beliefs about others' reasoning, as in CH, makes the result depend on the assumption about level~$0$.
 
-The comparison also sharpens the identification observation of the preliminary report.
-There we noted that QRE and CH produce the same stag frequencies below $\tfrac12$, so such data cannot tell a cost from a belief explanation.
+The comparison also sharpens an earlier point about identification.
+QRE and CH produce the same stag frequencies below $\tfrac12$, so such data cannot tell a cost from a belief explanation.
 They do differ above $\tfrac34$, which QRE reaches on its cooperative branch and CH with a random level~$0$ never does.
 
 \paragraph{Limitations.}

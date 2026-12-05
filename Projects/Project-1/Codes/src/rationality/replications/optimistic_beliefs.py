@@ -31,17 +31,8 @@ class Sparsemax:
     """Euclidean projection onto the probability simplex (Martins and Astudillo 2016)."""
 
     @staticmethod
-    def threshold(scores: Vector) -> float:
-        z = np.sort(scores)[::-1]
-        cumulative = np.cumsum(z) - 1.0
-        ranks = np.arange(1, z.size + 1)
-        support = z - cumulative / ranks > 0.0
-        size = int(ranks[support][-1])
-        return float(cumulative[size - 1] / size)
-
-    @classmethod
-    def project(cls, scores: Vector) -> Vector:
-        return np.maximum(scores - cls.threshold(scores), 0.0)
+    def project(scores: Vector) -> Vector:
+        return Simplex.project(scores)
 
 
 class MarginalResponse(ResponseRule):

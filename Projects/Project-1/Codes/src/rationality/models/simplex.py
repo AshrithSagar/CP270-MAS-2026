@@ -37,6 +37,15 @@ class Simplex:
         return weights / weights.sum()
 
     @staticmethod
+    def project(point: Vector) -> Vector:
+        """Euclidean projection onto the simplex (sparsemax); can return exact zeros."""
+        z = np.sort(point)[::-1]
+        cumulative = np.cumsum(z) - 1.0
+        ranks = np.arange(1, z.size + 1)
+        size = int(ranks[z - cumulative / ranks > 0.0][-1])
+        return np.maximum(point - cumulative[size - 1] / size, 0.0)
+
+    @staticmethod
     def normalise(weights: Vector) -> Vector:
         total = float(weights.sum())
         if total <= 0.0:

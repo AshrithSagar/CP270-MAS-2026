@@ -4,12 +4,14 @@ Code: `Codes/src/rationality/replications/`, one module per paper. Experiments: 
 
 Every number below comes from `Report/data/replications/facts.tex`. "Paper" values are the authors' reported numbers.
 
-| Module                    | Paper                                                                                         | Triple ingredient                    |
-| ------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------ |
-| `optimistic_beliefs`      | Gui & Taşkesen (2026), _Statistical Equilibrium of Optimistic Beliefs_, arXiv 2502.09569 v3   | C (regulariser from shock marginals) |
-| `limit_qre`               | Compte (2025), _Endogenous Barriers to Learning_, arXiv 2306.16904 v2                         | C, with precision fixed by stability |
-| `satisficing_equilibrium` | Pradelski & Tarbush (2026), _Satisficing Equilibrium_, arXiv 2409.00832 v4                    | Π (top-k actions)                    |
-| `sampling_logit`          | Osawa (2026), _Sampling Logit Equilibrium and Endogenous Payoff Distortion_, arXiv 2603.09539 | B (sampling) + C (logit)             |
+| Module                    | Paper                                                                                         | Triple ingredient                      |
+| ------------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `optimistic_beliefs`      | Gui & Taşkesen (2026), _Statistical Equilibrium of Optimistic Beliefs_, arXiv 2502.09569 v3   | C (regulariser from shock marginals)   |
+| `limit_qre`               | Compte (2025), _Endogenous Barriers to Learning_, arXiv 2306.16904 v2                         | C, with precision fixed by stability   |
+| `satisficing_equilibrium` | Pradelski & Tarbush (2026), _Satisficing Equilibrium_, arXiv 2409.00832 v4                    | Π (top-k actions)                      |
+| `sampling_logit`          | Osawa (2026), _Sampling Logit Equilibrium and Endogenous Payoff Distortion_, arXiv 2603.09539 | B (sampling) + C (logit)               |
+| `robust_inattention`      | Hansen, Miao & Xing (2025), _Robust Inattentive Discrete Choice_, PNAS 122(6)                 | C (information) + B (worst-case prior) |
+| `correlated_qre`          | Zhao, Jain & Subramanian (2026), _Correlated Quantal Response Equilibrium_, arXiv 2610.29020  | C on joint play                        |
 
 ---
 
@@ -123,6 +125,74 @@ Under the literal wording, agents who move in the same period never respond to e
 | Saddle-node "near η ≈ 0.321" (footnote 16)               | 0.321     | 0.321 is the **logit** fold; SLE folds are 0.211 (k = 5), 0.293 (k = 20), 0.310 (k = 50) and approach it as k grows |
 | Theorem 1 approximation error O(k⁻²) at η = 0.5          | O(k⁻²η⁻⁴) | fitted slope −1.90; plain logit error slope −0.95 (O(k⁻¹))                                                          |
 | Large k → logit; small η → sampling best response        | yes       | tested                                                                                                              |
+
+## 5. Robust rational inattention (Hansen, Miao & Xing)
+
+**Implemented**
+
+- Their generalised Arimoto–Blahut algorithm: damped q, p and π updates, with the step halved if it oscillates.
+- The λ = ∞ (no information) max–min choice, by projected gradient ascent.
+- Their Section 5 "correlated options" problem with CRRA-type curvature.
+
+**Replicated**
+
+| Item                                                                                                 | Paper    | Ours                                                                                  |
+| ---------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------- |
+| λ = ∞, r = 7: option 3 enters for θ below                                                            | "θ ≤ 25" | 23.82, equal to the closed form 14/log 1.8                                            |
+| λ = ∞, r = 7: option 2 never chosen                                                                  | yes      | max share 0.000                                                                       |
+| λ = ∞, r = 7.5: randomisation at smaller θ                                                           | yes      | threshold 21.64 (closed form)                                                         |
+| λ = 10: option 2 more attractive at lower θ; prior tilts to state 1; MI stable                       | yes      | q₂ from 0.170 (θ = ∞) to 0.741 (θ = 0.2); π\*(x₁) = 0.747; MI between 0.058 and 0.107 |
+| λ = 10, θ = ∞, curvature: option 2 leaves and option 3 enters near γ = 0.2; option 3 alone above 0.5 | yes      | 0.18 and 0.18; 0.50                                                                   |
+
+**Extension (our safe-option problem, prior (0.7, 0.3)).** Standard RI never uses the safe option. With θ = 2, 1 or 0.5 it enters at μ = 1.18, which is exactly where the standard agent stops acquiring information (μ = 1.181). At μ = 20 its share is 0.15, 0.55 and 0.77 respectively. Hedging takes over exactly where learning stops.
+
+## 6. Correlated QRE (Zhao, Jain & Subramanian)
+
+**Implemented**
+
+- The obedience constraint matrix for any n-player game.
+- The maximum-entropy joint distribution, through the convex dual (projected gradient with backtracking).
+- Common, per-player and per-player-action slacks.
+- Minimum-KL fits as in the paper, plus a principal-branch logit QRE for comparison.
+
+**Checked**
+
+- At zero slack the result is a correlated equilibrium (violation ≤ 1e-8).
+- Large slack gives uniform play.
+- It has maximum entropy among the feasible points (tested).
+
+**Maximum-entropy correlated equilibria (zero slack)**
+
+| Game                        | Joint distribution                                | Mutual information |
+| --------------------------- | ------------------------------------------------- | ------------------ |
+| Stag hunt                   | (0.433, 0.144, 0.144, 0.279): 43% on (Stag, Stag) | 0.085              |
+| Asymmetric matching pennies | the unique Nash equilibrium                       | 0                  |
+| Chicken                     | (0.258, 0.297, 0.297, 0.148)                      | 0.020              |
+
+**Cross-fits** (10 data sets of 500 observations; out-of-sample KL to the generating distribution)
+
+| Data / fitted                      | Stag hunt | Pennies | Chicken |
+| ---------------------------------- | --------- | ------- | ------- |
+| QRE data / CQRE, common slack      | 0.887     | 0.303   | 0.014   |
+| QRE data / CQRE, per player-action | 0.887     | 0.244   | 0.014   |
+| CQRE data / QRE                    | 0.070     | 0.097   | 0.008   |
+| own model                          | ≤ 0.002   | ≤ 0.002 | ≤ 0.002 |
+
+Neither family nests the other, and the extra slack parameters help only in pennies. Without the human data the paper's empirical claim cannot be checked. What we can say is that a better in-sample fit with more parameters does not show that CQRE is the right model.
+
+---
+
+## Patterns across all six replications and our own experiments
+
+1. **Logit is the exception in never excluding an option.** Sparsemax, rational inattention, satisficing and robust choice all give exact zeros and sharp thresholds.
+2. **The kind of noise selects the equilibrium as much as the amount.**
+   - The stag-hunt fold is 3.59, 2.76 or 1 by shock tails alone.
+   - Joint-entropy selection (CQRE) leans towards stag, QRE towards hare.
+   - Endogenous precision (limit QRE) never leaves the hare branch.
+3. **New models are bridges between rows of the triple table:** sampling ↔ QRE, inattention ↔ max–min, logit ↔ sparsemax, Nash ↔ top-k.
+4. **Thresholds coincide where mechanisms meet.** Hedging starts exactly where learning stops, and sampling folds converge to the logit fold.
+5. **Model comparison is structural before it is statistical.** QRE and CQRE misfit each other. QRE vs CH is unidentified in the stag hunt but separable in the beauty contest.
+6. **Definitions matter.** In 3 of 6 papers a stated number or a definition's literal wording does not reproduce, while every qualitative claim does.
 
 ---
 

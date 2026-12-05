@@ -11,7 +11,16 @@ from typing import ClassVar, override
 import numpy as np
 
 from ..experiments.framework import DataTable, Experiment, ExperimentResult, Fact
-from ..models import BimatrixGame, Bisection, ResponseRule
+from ..models import (
+    BimatrixGame,
+    Bisection,
+    BlahutArimotoSolver,
+    GameLibrary,
+    NormalFormGame,
+    RationalInattentionProblem,
+    ResponseRule,
+)
+from .correlated_qre import CorrelatedQRE, JointData, LogitQREModel, ModelFitter, Slack
 from .limit_qre import CompteGames, LimitPrecisionSearch, SymmetricGameSpec
 from .optimistic_beliefs import (
     BranchFollower,
@@ -22,6 +31,12 @@ from .optimistic_beliefs import (
     SymmetricTwoActionCorrespondence,
     TwoByTwoSolver,
     UniformMarginals,
+)
+from .robust_inattention import (
+    CorrelatedOptions,
+    GeneralisedArimotoBlahut,
+    RobustInattentionProblem,
+    RobustUninformedChoice,
 )
 from .sampling_logit import (
     CoordinationGame,
@@ -540,6 +555,279 @@ class SamplingLogitReplication(Experiment):
         return ExperimentResult(tables=tables, facts=facts)
 
 
+# ---------------------------------------------------------------------------------------------
+class RobustInattentionReplication(Experiment):
+    """Hansen, Miao and Xing (2025): Section 5 figures, plus robustness in our safe-option problem."""
+
+    @property
+    @override
+    def title(self) -> str:
+        return "Robust rational inattention (Hansen–Miao–Xing 2025)"
+
+    @staticmethod
+    def _threshold_no_information(r: float) -> float:
+        """λ = ∞: option 3 enters against option 1 when π₁/π₂ > (u₁(x₂) − u₃(x₂))/(u₃(x₁) − u₁(x₁)),
+        with the worst case π ∝ π̂ e^{−u₁/θ}: θ* = (u₁(x₂) − u₁(x₁)) / log(ratio)."""
+        u = CorrelatedOptions(r).utilities()
+        ratio = (u[0, 1] - u[2, 1]) / (u[2, 0] - u[0, 0])
+        return float((u[0, 1] - u[0, 0]) / np.log(ratio))
+
+    @override
+    def run(self) -> ExperimentResult:
+        facts: list[Fact] = []
+        tables: list[DataTable] = []
+        baseline = CorrelatedOptions.baseline()
+        uninformed = RobustUninformedChoice()
+
+        # Figure 1: λ = ∞, risk neutral, r = 7 and 7.5.
+        thetas = np.geomspace(0.5, 200.0, 60)
+        for r, tag in ((7.0, "Seven"), (7.5, "SevenHalf")):
+            values = CorrelatedOptions(r).utilities()
+            rows = []
+            for theta in thetas:
+                p, prior = uninformed.solve(baseline, values, float(theta))
+                rows.append((float(theta), *map(float, p), float(prior[0])))
+            tables.append(
+                DataTable(
+                    f"rri_uninformed_{tag.lower()}",
+                    ("theta", "p1", "p2", "p3", "prior1"),
+                    tuple(rows),
+                )
+            )
+            numeric = Bisection(60).root(
+                lambda th, values=values: (
+                    uninformed.solve(baseline, values, th)[0][2] - 1e-7
+                ),
+                1.0,
+                200.0,
+            )
+            facts += [
+                Fact(f"RriThreshold{tag}", numeric, 2),
+                Fact(f"RriThresholdClosed{tag}", self._threshold_no_information(r), 2),
+                Fact(f"RriMaxOptionTwo{tag}", max(row[2] for row in rows), 3),
+            ]
+
+        # Figure 2: λ = 10, risk neutral, r = 7, θ varies.
+        solver = GeneralisedArimotoBlahut()
+        values = CorrelatedOptions(7.0).utilities()
+        rows = []
+        for theta in [*np.geomspace(0.2, 200.0, 40), np.inf]:
+            sol = solver.solve(
+                RobustInattentionProblem(baseline, values, 10.0, float(theta))
+            )
+            rows.append(
+                (
+                    min(float(theta), 1e4),
+                    *map(float, sol.marginal),
+                    float(sol.worst_prior[0]),
+                    sol.mutual_information,
+                )
+            )
+        tables.append(
+            DataTable(
+                "rri_attention",
+                ("theta", "q1", "q2", "q3", "prior1", "info"),
+                tuple(rows),
+            )
+        )
+        facts += [
+            Fact("RriQTwoStandard", rows[-1][2], 3),
+            Fact("RriQTwoRobust", rows[0][2], 3),
+            Fact("RriPriorRobust", rows[0][4], 3),
+            Fact("RriInfoMin", min(r[5] for r in rows), 3),
+            Fact("RriInfoMax", max(r[5] for r in rows), 3),
+        ]
+
+        # Figure 3: λ = 10, θ = ∞, r = 7, curvature γ varies.
+        rows = []
+        for g in np.linspace(0.0, 0.8, 81):
+            sol = solver.solve(
+                RobustInattentionProblem(
+                    baseline, CorrelatedOptions(7.0, float(g)).utilities(), 10.0, np.inf
+                )
+            )
+            rows.append((float(g), *map(float, sol.marginal), sol.mutual_information))
+        tables.append(
+            DataTable("rri_curvature", ("gamma", "q1", "q2", "q3", "info"), tuple(rows))
+        )
+        option_two_gone = next(r[0] for r in rows if r[2] < 1e-6)
+        option_three_in = next(r[0] for r in rows if r[3] > 1e-6)
+        only_three = next(r[0] for r in rows if r[3] > 1 - 1e-6)
+        facts += [
+            Fact("RriCurvTwoGone", option_two_gone, 2),
+            Fact("RriCurvThreeIn", option_three_in, 2),
+            Fact("RriCurvOnlyThree", only_three, 2),
+        ]
+
+        # Extension: our safe-option problem with an asymmetric baseline prior (0.7, 0.3).
+        safe_values = np.array([[1.0, 0.0], [0.0, 1.0], [0.6, 0.6]])
+        prior = np.array([0.7, 0.3])
+        costs = np.geomspace(0.1, 20.0, 40)
+        robustness = (np.inf, 2.0, 1.0, 0.5)
+        rows = []
+        for mu in costs:
+            row = [float(mu)]
+            for theta in robustness:
+                sol = solver.solve(
+                    RobustInattentionProblem(prior, safe_values, float(mu), theta)
+                )
+                row.append(float(sol.marginal[2]))
+            rows.append(tuple(row))
+        tables.append(
+            DataTable(
+                "rri_safe",
+                ("mu", "standard", "theta2", "theta1", "thetahalf"),
+                tuple(rows),
+            )
+        )
+        facts.append(Fact("RriSafeStandardMax", max(r[1] for r in rows), 3))
+        stop_learning = Bisection(40).root(
+            lambda mu: (
+                BlahutArimotoSolver(tolerance=1e-10, max_iterations=50_000)
+                .solve(RationalInattentionProblem(prior, safe_values, mu))
+                .marginal[1]
+                - 1e-6
+            ),
+            0.5,
+            5.0,
+        )
+        facts.append(Fact("RriStandardStopsLearning", stop_learning, 3))
+        loose = GeneralisedArimotoBlahut(
+            max_iterations=20_000, min_step=0.25, strict=False
+        )
+        for column, (theta, tag) in zip(
+            (2, 3, 4), ((2.0, "Two"), (1.0, "One"), (0.5, "Half")), strict=True
+        ):
+            entry = Bisection(40).root(
+                lambda mu, theta=theta: (
+                    loose.solve(
+                        RobustInattentionProblem(prior, safe_values, mu, theta)
+                    ).marginal[2]
+                    - 1e-7
+                ),
+                0.1,
+                20.0,
+            )
+            facts += [
+                Fact(f"RriSafeEntry{tag}", entry, 3),
+                Fact(f"RriSafeLarge{tag}", rows[-1][column], 2),
+            ]
+        return ExperimentResult(tables=tables, facts=facts)
+
+
+# ---------------------------------------------------------------------------------------------
+class CorrelatedQREReplication(Experiment):
+    """Zhao, Jain and Subramanian (2026): CQRE in three 2×2 games, and QRE/CQRE cross-fits."""
+
+    def __init__(
+        self, seed: int = 20261206, replications: int = 10, sample: int = 500
+    ) -> None:
+        self.seed, self.replications, self.sample = seed, replications, sample
+
+    @property
+    @override
+    def title(self) -> str:
+        return "Correlated QRE (Zhao–Jain–Subramanian 2026)"
+
+    @staticmethod
+    def games() -> dict[str, BimatrixGame]:
+        return {
+            "Stag": GameLibrary.stag_hunt(),
+            "Pennies": GameLibrary.asymmetric_pennies(),
+            "Chicken": BimatrixGame.symmetric(
+                np.array([[6.0, 2.0], [7.0, 0.0]]), "chicken"
+            ),
+        }
+
+    @override
+    def run(self) -> ExperimentResult:
+        rng = np.random.default_rng(self.seed)
+        facts: list[Fact] = []
+        tables: list[DataTable] = []
+        fitter = ModelFitter()
+
+        # CQRE along the common slack ε in each game: γ = 0 is the max-entropy CE.
+        slacks = np.linspace(0.0, 1.0, 41)
+        for tag, game in self.games().items():
+            cqre = CorrelatedQRE(NormalFormGame.from_bimatrix(game.row, game.col))
+            rows = []
+            for eps in slacks:
+                joint = cqre.joint(Slack.COMMON, [float(eps)])
+                rows.append(
+                    (
+                        float(eps),
+                        *map(float, joint.ravel()),
+                        cqre.mutual_information(joint),
+                    )
+                )
+            tables.append(
+                DataTable(
+                    f"cqre_path_{tag.lower()}",
+                    ("eps", "r11", "r12", "r21", "r22", "info"),
+                    tuple(rows),
+                )
+            )
+            ce = cqre.joint(Slack.COMMON, [0.0])
+            facts += [
+                Fact(f"CqreCe{tag}", ", ".join(f"{x:.3f}" for x in ce.ravel())),
+                Fact(f"CqreCeInfo{tag}", cqre.mutual_information(ce), 3),
+                Fact.scientific(
+                    f"CqreCeViolation{tag}", max(cqre.violation(ce), 1e-16), 1
+                ),
+            ]
+
+        # Cross-fits: data from QRE (λ = 1) or from CQRE (common ε = 0.1); fit QRE, CQRE-c, CQRE-pa.
+        rows = []
+        for index, (tag, game) in enumerate(self.games().items()):
+            cqre = CorrelatedQRE(NormalFormGame.from_bimatrix(game.row, game.col))
+            qre = LogitQREModel(game)
+            for source, truth in (
+                ("qre", qre.joint(1.0)),
+                ("cqre", cqre.joint(Slack.COMMON, [0.1])),
+            ):
+                fresh = JointData(truth * 1e6)  # population, for out-of-sample KL
+                scores = np.zeros((self.replications, 6))
+                for rep in range(self.replications):
+                    data = JointData.sample(truth, self.sample, rng)
+                    fits = (
+                        fitter.fit_qre(qre, data),
+                        fitter.fit_cqre(cqre, Slack.COMMON, data),
+                        fitter.fit_cqre(cqre, Slack.PER_ACTION, data),
+                    )
+                    scores[rep] = [f.kl for f in fits] + [
+                        fresh.kl_to(f.joint) for f in fits
+                    ]
+                mean = scores.mean(axis=0)
+                rows.append(
+                    (float(index), 0.0 if source == "qre" else 1.0, *map(float, mean))
+                )
+                word = "Q" if source == "qre" else "C"
+                facts += [
+                    Fact(f"CqreFit{tag}{word}OutQre", mean[3], 3),
+                    Fact(f"CqreFit{tag}{word}OutCommon", mean[4], 3),
+                    Fact(f"CqreFit{tag}{word}OutAction", mean[5], 3),
+                    Fact(f"CqreFit{tag}{word}InAction", mean[2], 3),
+                ]
+        tables.append(
+            DataTable(
+                "cqre_fits",
+                (
+                    "game",
+                    "source",
+                    "inqre",
+                    "incommon",
+                    "inaction",
+                    "outqre",
+                    "outcommon",
+                    "outaction",
+                ),
+                tuple(rows),
+            )
+        )
+        facts += [Fact("CqreReps", self.replications), Fact("CqreSample", self.sample)]
+        return ExperimentResult(tables=tables, facts=facts)
+
+
 class ReplicationCatalogue:
     @staticmethod
     def all() -> list[Experiment]:
@@ -548,4 +836,6 @@ class ReplicationCatalogue:
             LimitQREReplication(),
             SatisficingReplication(),
             SamplingLogitReplication(),
+            RobustInattentionReplication(),
+            CorrelatedQREReplication(),
         ]

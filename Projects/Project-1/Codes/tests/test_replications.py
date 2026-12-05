@@ -4,7 +4,14 @@
 import numpy as np
 import pytest
 
-from rationality.models import BimatrixGame, Simplex
+from rationality.models import (
+    BimatrixGame,
+    BlahutArimotoSolver,
+    NormalFormGame,
+    RationalInattentionProblem,
+    Simplex,
+)
+from rationality.replications.correlated_qre import CorrelatedQRE, Slack
 from rationality.replications.limit_qre import (
     CompteGames,
     LimitPrecisionSearch,
@@ -19,6 +26,12 @@ from rationality.replications.optimistic_beliefs import (
     TwoByTwoSolver,
     UniformMarginals,
 )
+from rationality.replications.robust_inattention import (
+    CorrelatedOptions,
+    GeneralisedArimotoBlahut,
+    RobustInattentionProblem,
+    RobustUninformedChoice,
+)
 from rationality.replications.sampling_logit import (
     CoordinationGame,
     DeltaApproximation,
@@ -28,7 +41,6 @@ from rationality.replications.sampling_logit import (
     TwoActionFixedPoints,
 )
 from rationality.replications.satisficing_equilibrium import (
-    NormalFormGame,
     PaperGames,
     RandomGames,
     SatisficingAnalysis,
@@ -242,3 +254,89 @@ class TestSamplingLogit:
             len(TwoActionFixedPoints(1001).find(SamplingLogitRule(self.GAME, 5, 0.1)))
             == 3
         )
+
+
+class TestRobustInattention:
+    BASE = np.array([0.5, 0.5])
+
+    def test_infinite_robustness_is_standard_ri(self) -> None:
+        values = CorrelatedOptions(7.0).utilities()
+        robust = GeneralisedArimotoBlahut().solve(
+            RobustInattentionProblem(self.BASE, values, 10.0, np.inf)
+        )
+        standard = BlahutArimotoSolver().solve(
+            RationalInattentionProblem(self.BASE, values, 10.0)
+        )
+        assert np.allclose(robust.marginal, standard.marginal, atol=1e-6)
+        assert np.allclose(robust.worst_prior, self.BASE)
+
+    def test_worst_case_prior_is_the_tilt(self) -> None:
+        problem = RobustInattentionProblem(
+            self.BASE, CorrelatedOptions(7.0).utilities(), 10.0, 5.0
+        )
+        sol = GeneralisedArimotoBlahut().solve(problem)
+        assert np.allclose(
+            sol.worst_prior, problem.tilt(problem.state_values(sol.marginal)), atol=1e-8
+        )
+        assert (
+            sol.worst_prior[0] > 0.5
+        )  # tilts toward the state where option 1 pays nothing
+
+    def test_no_information_threshold_matches_closed_form(self) -> None:
+        # Option 3 enters iff exp(14/θ) > 9/5, i.e. θ < 14 / log(1.8) ≈ 23.8 (paper: "θ ≤ 25").
+        values = CorrelatedOptions(7.0).utilities()
+        solver = RobustUninformedChoice()
+        assert solver.solve(self.BASE, values, 25.0)[0][2] == pytest.approx(
+            0.0, abs=1e-9
+        )
+        p, _ = solver.solve(self.BASE, values, 20.0)
+        assert p[2] > 0.05 and p[1] == pytest.approx(0.0, abs=1e-9)
+
+    def test_curvature_drops_option_two(self) -> None:
+        # Paper, Fig. 3: option 2 leaves and option 3 enters around γ = 0.2; option 3 only above 0.5.
+        solver = GeneralisedArimotoBlahut()
+        low = solver.solve(
+            RobustInattentionProblem(
+                self.BASE, CorrelatedOptions(7.0, 0.1).utilities(), 10.0, np.inf
+            )
+        )
+        high = solver.solve(
+            RobustInattentionProblem(
+                self.BASE, CorrelatedOptions(7.0, 0.6).utilities(), 10.0, np.inf
+            )
+        )
+        assert low.marginal[1] > 0.1 and low.marginal[2] < 1e-6
+        assert high.marginal[2] == pytest.approx(1.0, abs=1e-6)
+
+
+class TestCorrelatedQRE:
+    CHICKEN = NormalFormGame.from_bimatrix(
+        np.array([[6.0, 2.0], [7.0, 0.0]]), np.array([[6.0, 7.0], [2.0, 0.0]])
+    )
+
+    def test_zero_slack_gives_a_correlated_equilibrium(self) -> None:
+        cqre = CorrelatedQRE(self.CHICKEN)
+        joint = cqre.joint(Slack.COMMON, [0.0])
+        assert cqre.violation(joint) < 1e-7
+        assert (
+            cqre.mutual_information(joint) > 0.01
+        )  # genuinely correlated, not a product
+
+    def test_large_slack_gives_uniform_play(self) -> None:
+        joint = CorrelatedQRE(self.CHICKEN).joint(Slack.COMMON, [10.0])
+        assert np.allclose(joint, 0.25, atol=1e-8)
+
+    def test_slack_constraint_is_respected(self) -> None:
+        cqre = CorrelatedQRE(self.CHICKEN)
+        joint = cqre.joint(Slack.COMMON, [0.3])
+        assert cqre.violation(joint) <= 0.3 + 1e-7
+
+    def test_max_entropy_beats_other_feasible_points(self) -> None:
+        cqre = CorrelatedQRE(self.CHICKEN)
+        best = cqre.joint(Slack.COMMON, [0.2])
+        entropy = -(best * np.log(best)).sum()
+        rng = np.random.default_rng(5)
+        for _ in range(500):
+            other = rng.dirichlet(np.ones(4)).reshape(2, 2)
+            if cqre.violation(other) <= 0.2:
+                assert -(other * np.log(other)).sum() <= entropy + 1e-8

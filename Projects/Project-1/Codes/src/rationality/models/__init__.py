@@ -12,7 +12,8 @@ Layers (each depends only on those above it):
     search       costly sequential search and satisficing
     automata     repeated games between finite automata with state costs
     misspecification  misspecified models and Berk–Nash equilibrium
-    numerics     bisection, golden section
+    numerics     bisection, golden section, grid roots
+    normal_form  n-agent normal-form games as payoff arrays
 """
 # src/rationality/models/__init__.py
 
@@ -62,6 +63,7 @@ from .misspecification import (
     PowerReturns,
     ScaledPowerModel,
 )
+from .normal_form import NormalFormGame
 from .numerics import Bisection, GoldenSection, GridRoots
 from .qre import LogitQRESolver, QRECorrespondenceTracer, QREPathFollower
 from .responses import BestResponse, LogitResponse, ResponseRule
@@ -111,6 +113,7 @@ __all__ = [
     "MisspecifiedDecisionProblem",
     "ModelRecoveryStudy",
     "MooreMachine",
+    "NormalFormGame",
     "OfferDistribution",
     "OutcomeLaw",
     "ParameterRange",

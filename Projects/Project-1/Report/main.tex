@@ -27,6 +27,7 @@
 
 % Numbers produced by `python -m rationality.experiments` (Codes/). Do not type numbers by hand.
 \input{data/facts.tex}
+\input{data/replications/facts.tex}
 
 \pgfplotsset{
   every axis/.append style={width=0.48\textwidth, height=0.36\textwidth, tick label style={font=\footnotesize}, label style={font=\small}, legend style={font=\footnotesize, draw=none, fill=none}},
@@ -45,7 +46,8 @@ Models of bounded rationality relax these assumptions in a controlled way.
 We survey the main families of such models: satisficing and search, probabilistic choice and quantal response equilibrium (QRE), rational inattention, finite-depth reasoning (level-$k$ and cognitive hierarchy), misspecified beliefs, and limits on memory and computation, together with the learning dynamics that connect them to multi-agent systems.
 We write every model as a triple, a feasible set, a cost and a belief operator, each relaxing one assumption behind Nash equilibrium, combined with a fixed-point, recursive or dynamic solution concept, and we show that an entropy-regularised choice problem links logit choice, QRE, rational inattention and the rest points of standard learning rules.
 The experiments locate the fold of the stag-hunt QRE correspondence, compare QRE with cognitive hierarchy in the beauty contest, show how rational inattention differs from logit choice, check that learning dynamics converge to QRE, and measure how much data is needed to tell QRE from cognitive hierarchy.
-They also show that satisficing is optimal under a search cost, that a cost on automaton states removes grim trigger and leaves a single cooperative equilibrium among three-state machines in the repeated prisoner's dilemma, that a learner with a misspecified model converges to a Berk--Nash equilibrium away from the optimum, and that classical fictitious play cycles in Shapley's game.
+We also reimplement six models published between 2025 and 2026 and identify patterns across them: the shape of the cost, not only its size, decides which options are excluded and which equilibrium is selected, and new models are mostly compositions of existing ingredients.
+The experiments also show that satisficing is optimal under a search cost, that a cost on automaton states removes grim trigger and leaves a single cooperative equilibrium among three-state machines in the repeated prisoner's dilemma, that a learner with a misspecified model converges to a Berk--Nash equilibrium away from the optimum, and that classical fictitious play cycles in Shapley's game.
 \end{abstract}
 
 \tableofcontents
@@ -524,6 +526,108 @@ Play goes round six of the nine cells in a fixed order, in runs whose lengths gr
 \end{figure}
 
 %======================================================================
+\section{Recent models: replications and patterns}\label{sec:recent}
+%======================================================================
+
+The models above are mostly ten to thirty years old. To see where the field is going we surveyed work from 2023 to 2026 (\texttt{Literature/recent-papers.md}) and reimplemented six recent papers, one module each in \texttt{Codes/src/rationality/replications}. \Cref{tab:replications} places them in \cref{def:template} and records what was reproduced. Each replication first recomputes the paper's own examples and then adds one extension that links it to our earlier experiments; all numbers below are produced by \texttt{python -m rationality.replications}.
+
+\begin{table}[t]
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}l l X X@{}}
+\toprule
+Paper & Changes & Reproduced & Did not reproduce as stated \\
+\midrule
+SE-OB \cite{GuiTaskesen2026} & $C$ & clone example (closed form to $10^{-14}$); all equilibria of their games & Game~1: printed matrices give $q^*=1/3$, text says $1/4$ \\
+Limit QRE \cite{Compte2025} & $C$, dynamic & $\beta^*$ in centipede and traveler's dilemma within one grid step; centipede mode $42$; 11--20 mode $18$ & traveler's dilemma ($\Delta=10$) mode $165$ vs.\ $160$ \\
+Satisficing eq.\ \cite{PradelskiTarbush2026} & $\Pi$ & every example list; random-game limits $1-e^{-1}$, $1-e^{-2}$ & top-$k$ dynamic as literally worded can freeze off equilibrium \\
+Sampling logit \cite{Osawa2026} & $B+C$ & Proposition~5; $O(k^{-2})$ approximation & footnoted saddle node $0.321$ is the logit fold, not an SLE fold \\
+Robust RI \cite{HansenMiaoXing2025} & $C+B$ & all three figures (thresholds, curvature effects) & --- \\
+Correlated QRE \cite{ZhaoJainSubramanian2026} & $C$ on joint play & existence, uniqueness, CE limit & human data not available; cross-fits only \\
+\bottomrule
+\end{tabularx}
+\caption{Six recent models, the ingredient of \cref{def:template} each changes, and the outcome of our replication.}\label{tab:replications}
+\end{table}
+
+\subsection{New costs: optimistic beliefs and sparse responses}
+\cite{GuiTaskesen2026} let payoff shocks have known marginals but unknown dependence; an optimistic player chooses the most favourable dependence. The equilibrium is a Nash equilibrium of a game with the concave regulariser $\sum_i\int_{1-p_i}^1F_i^{-1}(t)\,dt$, a new $C$ in our language. Exponential shocks give logit, uniform shocks give $\operatorname{sparsemax}(u/\gamma)$, Pareto shocks interpolate. With one train and $K$ identical buses, logit gives the train a share of $\SeobTrainLogitK$ at $K=1000$ (independence of irrelevant alternatives), uniform shocks keep $\SeobTrainUniformK$, close to the limit $0.1$. In the paper's Game~1 the printed payoff matrices have the equilibrium $(\SeobGameOneP,\SeobGameOneQ)$, not the stated $(16/31,1/4)$.
+
+\emph{Extension.} In the stag hunt with precision $\lambda=1/\gamma$, the fold at which cooperation becomes an equilibrium moves with the shock distribution: $\lambda^*=\SeobStagFoldLogit$ for logit (\cref{sec:stag}), $\SeobStagFoldPareto$ for Pareto shocks ($q=1.5$), and $\SeobStagFoldUniform$ for uniform shocks, where it is exactly $1$ in closed form. With uniform shocks, stag is played with probability exactly zero for $1/3\le\lambda<1$ (\cref{fig:recent}, left): the consideration-set effect of \cref{sec:ri}, now produced by a cost on precision rather than on information.
+
+\subsection{Endogenous precision: limit QRE}
+\cite{Compte2025} raises logit precision from zero and stops at the first $\beta$ at which the discrete-time logit response map loses stability; the play there, the limit QRE, is a prediction with no free parameter. We follow the branch with Newton's method and test stability by the spectral radius of the Jacobian. In the centipede game (linear pie, $a=0.7$) we find $\beta^*=\CompteCentBeta$ and modal exit $\CompteCentMode$ (paper: $0.3$ and $42$); in the traveler's dilemma $\beta^*=\CompteTdTenBeta$, $\CompteTdTwentyFiveBeta$, $\CompteTdEightyBeta$ for $\Delta=10,25,80$ (paper: $0.31$, $0.12$, $0.04$); in the 11--20 game the mode is $\CompteElevenMode$ with $\CompteElevenMass$ of the mass on 17--19 (paper: about $0.70$).
+
+\emph{Extension.} In the stag hunt the branch from uniform play, which leads to hare, never loses stability: the spectral radius peaks at $\CompteStagMaxRadius$ and no barrier appears up to $\beta=\CompteStagSearched$. A learner that becomes precise gradually therefore never reaches the cooperative branch that exists beyond the fold.
+
+\subsection{Restricting choices: satisficing equilibrium}
+\cite{PradelskiTarbush2026} require each agent to play one of her top $k_i$ actions. We reproduce all their example lists: in the 11--20 game the $(2,2)$-equilibria are \SatElevenTwoList; in Double or Dozen and the Halving game the unique one is $(10,10)$. In random games with two actions, a pure Nash equilibrium exists with frequency $\SatNashTen$ at $n=10$ (limit $\SatNashLimit$), and one with a given agent 2-satisficed with frequency $\SatFixedTen$ (limit $\SatFixedLimit$). With three actions a $(2,\dots,2)$-equilibrium existed in every sampled game.
+
+The paper's top-$k$ dynamic lets an agent re-choose only if play changed since her last activation. Read literally (from the profile at her last activation onwards), agents who move in the same period never answer each other, and play can freeze at a profile that is not an equilibrium: the dynamic reached a $(2,\dots,2)$-equilibrium in $\SatLiteralTwo$ of games at $n=2$ and only $\SatLiteralSeven$ at $n=7$. Counting the profile just before her own move as well gives convergence in $\SatInclusiveSeven$ of games, as their Theorem~4 requires.
+
+\subsection{Composing beliefs and costs: sampling logit equilibrium}
+In \cite{Osawa2026} an agent samples $k$ opponents and then chooses by logit with noise $\eta$, which composes a sampling belief operator with an entropy cost. In the coordination game $\operatorname{diag}(2,1)$ we confirm Proposition~5 (a unique equilibrium for every $\eta$ if and only if $k\le3$) and the $O(k^{-2})$ accuracy of their large-sample approximation (fitted slope $\SleSlopeDelta$, against $\SleSlopeLogit$ for plain logit). The saddle node near $\eta\approx0.321$ mentioned in the paper is the fold of the logit equilibrium ($\SleFoldLogit$); the sampling equilibria fold earlier, at $\SleFoldKFive$, $\SleFoldKTwenty$ and $\SleFoldKFifty$ for $k=5,20,50$, and approach it as $k$ grows (\cref{fig:recent}, middle).
+
+\subsection{Doubting the prior: robust rational inattention}
+\cite{HansenMiaoXing2025} add a relative-entropy penalty $\theta$ on distortions of the prior to rational inattention; the worst case tilts the prior towards states with low value. We implement their damped Arimoto--Blahut algorithm on top of our solver. Without information ($\lambda=\infty$) option~3 enters for $\theta<\RriThresholdSeven$ in our computation and in closed form (paper: ``$\theta\le25$''), and option~2 is never chosen. With $\lambda=10$, lowering $\theta$ raises the share of option~2 from $\RriQTwoStandard$ to $\RriQTwoRobust$ while mutual information stays between $\RriInfoMin$ and $\RriInfoMax$. With curvature, option~2 leaves and option~3 enters at $\gamma\approx\RriCurvThreeIn$, and option~3 alone is chosen from $\gamma=\RriCurvOnlyThree$, as in their Figure~3.
+
+\emph{Extension.} In our safe-option problem with an asymmetric prior $(0.7,0.3)$, standard rational inattention never uses the safe option. With robustness it enters at $\mu=\RriSafeEntryOne$, exactly where the standard agent stops acquiring information ($\mu=\RriStandardStopsLearning$), and its share at $\mu=20$ grows from $\RriSafeLargeTwo$ to $\RriSafeLargeHalf$ as $\theta$ falls from $2$ to $0.5$ (\cref{fig:recent}, right). Hedging takes over where learning stops.
+
+\subsection{Entropy on joint play: correlated QRE}
+\cite{ZhaoJainSubramanian2026} relax correlated-equilibrium constraints by a slack and take the maximum-entropy joint distribution. We solve the convex dual. At zero slack the maximum-entropy correlated equilibrium of the stag hunt puts $0.433$ on mutual stag; that of chicken is correlated (mutual information $\CqreCeInfoChicken$). We then generated data from logit QRE ($\lambda=1$) and from CQRE (slack $0.1$), $\CqreReps$ samples of $\CqreSample$ joint observations each, and fitted QRE, CQRE with one common slack and CQRE with one slack per player-action (\cref{tab:cqre}). Neither family nests the other. QRE data are fitted badly by CQRE in the stag hunt, because maximum entropy over correlated equilibria favours stag while QRE favours hare; CQRE data are fitted badly by QRE wherever play is correlated. The extra slack parameters improve the fit only in matching pennies.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}l ccc ccc@{}}
+\toprule
+& \multicolumn{3}{c}{data from logit QRE} & \multicolumn{3}{c}{data from CQRE} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+fitted model & stag hunt & pennies & chicken & stag hunt & pennies & chicken \\
+\midrule
+logit QRE (1 parameter) & \CqreFitStagQOutQre & \CqreFitPenniesQOutQre & \CqreFitChickenQOutQre & \CqreFitStagCOutQre & \CqreFitPenniesCOutQre & \CqreFitChickenCOutQre \\
+CQRE, common slack (1) & \CqreFitStagQOutCommon & \CqreFitPenniesQOutCommon & \CqreFitChickenQOutCommon & \CqreFitStagCOutCommon & \CqreFitPenniesCOutCommon & \CqreFitChickenCOutCommon \\
+CQRE, per player-action (4) & \CqreFitStagQOutAction & \CqreFitPenniesQOutAction & \CqreFitChickenQOutAction & \CqreFitStagCOutAction & \CqreFitPenniesCOutAction & \CqreFitChickenCOutAction \\
+\bottomrule
+\end{tabular}
+\caption{Out-of-sample KL divergence from the generating distribution to the fitted model (mean over \CqreReps{} data sets of \CqreSample{} observations).}\label{tab:cqre}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.34\textwidth, height=0.31\textwidth, xlabel={precision $\lambda$}, ylabel={$P(\text{stag})$}, xmin=0, xmax=6, ymin=-0.03, ymax=1.03, legend pos=south east, legend style={font=\scriptsize}, title={\footnotesize stag hunt, three shock laws}]
+  \addplot[only marks, mark=*, mark size=0.5pt, green!50!black] table[x=lambda, y=pstag] {data/replications/seob_stag_logit.dat}; \addlegendentry{logit}
+  \addplot[only marks, mark=*, mark size=0.5pt, orange] table[x=lambda, y=pstag] {data/replications/seob_stag_pareto.dat}; \addlegendentry{Pareto}
+  \addplot[only marks, mark=*, mark size=0.5pt, blue] table[x=lambda, y=pstag] {data/replications/seob_stag_uniform.dat}; \addlegendentry{uniform}
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=0.34\textwidth, height=0.31\textwidth, xlabel={noise $\eta$}, ylabel={$x_1$}, xmin=0.05, xmax=0.6, ymin=-0.03, ymax=1.03, legend pos=north east, legend style={font=\scriptsize}, title={\footnotesize sampling logit equilibria}]
+  \addplot[only marks, mark=*, mark size=0.5pt, red] table[x=eta, y=x, restrict expr to domain={\thisrow{k}}{5:5}] {data/replications/sle_branches.dat}; \addlegendentry{$k=5$}
+  \addplot[only marks, mark=*, mark size=0.5pt, blue] table[x=eta, y=x, restrict expr to domain={\thisrow{k}}{20:20}] {data/replications/sle_branches.dat}; \addlegendentry{$k=20$}
+  \addplot[only marks, mark=*, mark size=0.5pt, black] table[x=eta, y=x, restrict expr to domain={\thisrow{k}}{0:0}] {data/replications/sle_branches.dat}; \addlegendentry{logit}
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=0.34\textwidth, height=0.31\textwidth, xmode=log, xlabel={information cost $\mu$}, ylabel={$P(\text{safe})$}, ymin=-0.03, ymax=1.03, legend pos=north west, legend style={font=\scriptsize}, title={\footnotesize robust inattention}]
+  \addplot[black, thick] table[x=mu, y=standard] {data/replications/rri_safe.dat}; \addlegendentry{$\theta=\infty$}
+  \addplot[blue, thick] table[x=mu, y=theta2] {data/replications/rri_safe.dat}; \addlegendentry{$\theta=2$}
+  \addplot[red, thick, dashed] table[x=mu, y=thetahalf] {data/replications/rri_safe.dat}; \addlegendentry{$\theta=0.5$}
+\end{axis}
+\end{tikzpicture}
+\caption{Extensions of three replications. Left: symmetric equilibria of the stag hunt when payoff shocks are Gumbel (logit), Pareto ($q=1.5$) or uniform (sparsemax). Middle: equilibria of the coordination game $\operatorname{diag}(2,1)$ under sampling logit choice. Right: probability of the safe option with prior $(0.7,0.3)$ under robust rational inattention.}\label{fig:recent}
+\end{figure}
+
+\subsection{Patterns across the models}\label{sec:patterns}
+Read together, the replications and our own experiments suggest six regularities.
+\begin{enumerate}[nosep, label=(\arabic*)]
+  \item \emph{Logit is the exception in never excluding an option.} Sparse responses, rational inattention, satisficing and robust inattention all produce choice probabilities that are exactly zero, with sharp thresholds ($\lambda=1/3$ and $1$ for sparsemax in the stag hunt, $\mu^*=\RiThreshold$ for inattention, $\theta^*=\RriThresholdSeven$ for robust choice). Smooth, full-support behaviour is a property of the entropy cost, not of bounded rationality in general.
+  \item \emph{The kind of noise selects the equilibrium as much as the amount.} In the stag hunt the precision needed before cooperation exists is $3.59$, $2.76$ or $1$ depending only on the tails of the shocks; joint-entropy selection (CQRE) leans towards stag where QRE leans towards hare; endogenous precision (limit QRE) never leaves the hare branch. Payoffs alone do not determine which equilibrium a bounded model predicts.
+  \item \emph{New models are bridges between rows of \cref{tab:triples}.} Sampling logit interpolates between sampling equilibrium and QRE, robust inattention between inattention and max--min choice, Pareto shocks between logit and sparsemax, satisficing between Nash ($k=1$) and no restriction. The recent literature composes ingredients, as the triple formulation predicts, rather than inventing new ones.
+  \item \emph{Thresholds coincide where mechanisms meet.} The robust safe option enters at the same information cost at which the standard agent stops learning ($\RriSafeEntryOne$ and $\RriStandardStopsLearning$): hedging takes over exactly where learning ends. The folds of sampling equilibria converge to the logit fold as samples grow.
+  \item \emph{Model comparison is structural before it is statistical.} QRE and CQRE are mutually misspecified; QRE and CH coincide on stag-hunt aggregates but separate easily in the beauty contest; extra slack parameters buy little. What can be learned from data depends on the game and on whether the families nest, not only on sample size.
+  \item \emph{Definitions matter.} In three of six papers a stated number or the literal wording of a definition does not reproduce, while every qualitative claim does. Executable, tested definitions, which this project keeps for every model, are cheap insurance.
+\end{enumerate}
+
+%======================================================================
 \section{Extensions}\label{sec:extensions}
 %======================================================================
 
@@ -533,7 +637,7 @@ These are open directions suggested; we have not checked each against the most r
   \item \emph{Depth and noise together.} Quantal CH has two parameters $(\tau,\lambda)$. Mapping where its predictions coincide with QRE or with CH, and where its correspondence has folds, would connect \cref{sec:stag,sec:beauty}; heterogeneous QRE \cite{RogersPalfreyCamerer2009} is the closest existing framework.
   \item \emph{Learning foundations for finite depth.} QRE is the rest point of standard learning rules (\cref{prop:qlearning}); level-$k$ and CH lack comparable foundations. Agents with a bounded look-ahead or opponent-modelling depth \cite{Wen2020} could be analysed for which behaviour they converge to.
   \item \emph{Endogenous effort in multi-agent systems.} Giving agents a budget for computation or information and letting them choose depth \cite{AlaouiPenta2016} or attention \cite{Sims2003} strategically, for example in coordination games, where cheap thinking may help or hurt coordination.
-  \item \emph{Other information costs.} Replacing the KL cost of \cref{prop:gibbs} by $\ell_1$ (sparsity), Wasserstein or Tsallis costs changes the response rule; existence, uniqueness and folds of the resulting equilibria are less studied \cite{Fosgerau2020, Gabaix2014}.
+  \item \emph{Other information costs.} Replacing the KL cost of \cref{prop:gibbs} by $\ell_1$ (sparsity), Wasserstein or Tsallis costs changes the response rule; existence, uniqueness and folds of the resulting equilibria are less studied \cite{Fosgerau2020, Gabaix2014}. The quantile regularisers of \cite{GuiTaskesen2026} are one such family; \cref{sec:recent} shows that they move the stag-hunt fold, and a general account of how the cost's shape moves folds is open.
   \item \emph{Bounded memory through learning.} Training finite-state policies in the repeated prisoner's dilemma with a penalty on states, and checking whether learning reaches the equilibria enumerated in \cref{sec:automata}; finitely repeated games \cite{Neyman1985} and machines with more states are the next cases.
   \item \emph{Networks and large populations.} QRE or CH agents on a network or in a mean-field limit \cite{Eich2024}: how heterogeneity in $\lambda$ or $\tau$ affects which equilibrium the population tips into.
   \item \emph{Machine agents as subjects.} Fitting $\lambda$, $\tau$ or a misspecified model to the play of learning or language-model agents in standard games, and testing whether the estimates are stable across games, as \cite{Georganas2015} do for humans.
@@ -547,6 +651,7 @@ Models of bounded rationality change the classical problem through three ingredi
 An entropy-regularised choice problem links several of them: logit choice, QRE, rational inattention, free-energy decision-making and the rest points of common learning rules.
 Finite-depth reasoning is the other main thread; it rests less on a single optimisation problem and more on experimental evidence.
 Our computations reproduce known properties and add several observations: the stag-hunt QRE correspondence has a single fold at $\lambda^*=\FoldLambda$; rational inattention can switch abruptly between ignoring and choosing an option where logit changes smoothly; whether QRE and CH can be told apart from aggregate data depends strongly on the game; among machines with at most three states, a state cost leaves exactly one cooperative equilibrium in the repeated prisoner's dilemma, enforced by a handshake that is played on the path; and a misspecified learner settles at a Berk--Nash point that costs it $\BnLossPct\%$ of the attainable payoff.
+Reimplementing six recent models showed that every qualitative claim reproduces, that the kind of noise selects equilibria as much as its amount, that among the costs we studied only the entropy cost of logit never excludes an option, and that recent models mostly compose the ingredients of \cref{def:template}.
 
 \bibliographystyle{plain}
 \bibliography{../Literature/survey}
